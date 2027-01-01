@@ -23,7 +23,7 @@ TOO_SMALL = """() => [...document.querySelectorAll("#kp-editor :is(button, a, in
   .filter((el) => el.checkVisibility() && !el.closest("#kp-canvas-root"))
   .filter((el) => !(el.type === "checkbox"))
   .map((el) => [el.id || el.title || el.textContent.trim(), el.getBoundingClientRect()])
-  .filter(([, box]) => box.width < 44 || box.height < 40 || box.left < 0 || box.right > innerWidth)
+  .filter(([, box]) => box.width < 44 || box.height < 44 || box.left < 0 || box.right > innerWidth)
   .map(([name, box]) => `${name} ${box.width}x${box.height} at ${box.left}`)"""
 
 
@@ -99,6 +99,7 @@ async def test_a_phone_edits_a_block_with_the_tools_below_the_page(editor: Any) 
         "data-block-id", "second"
     )
     await expect(tools.get_by_role("button", name="Move up")).to_be_disabled()
+    await expect(tools.get_by_role("button", name="Move down")).to_be_focused()
 
     await tools.get_by_role("button", name="Settings").click()
     sheet = editor.locator("#kp-inspector")
@@ -114,6 +115,7 @@ async def test_a_phone_edits_a_block_with_the_tools_below_the_page(editor: Any) 
 
     await tools.get_by_role("button", name="Delete").click()
     await expect(editor.locator(".kp-canvas-block")).to_have_count(1)
+    await expect(editor.locator("[data-block-id=first]")).to_be_focused()
     await editor.get_by_role("button", name="Undo").click()
     await expect(editor.locator(".kp-canvas-block")).to_have_count(2)
 

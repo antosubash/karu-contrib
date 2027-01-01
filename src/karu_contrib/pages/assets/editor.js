@@ -493,7 +493,7 @@
 
   function toggleDrawer(btn) {
     if (btn.getAttribute("aria-expanded") === "true") {
-      openDrawer("");
+      closeDrawer();
       return;
     }
     const settings = state.selectedId ? "block" : "page";
@@ -1130,7 +1130,8 @@
       if (!target.classList || !target.classList.contains("kp-canvas-block")) return;
       ev.preventDefault();
       selectBlock(target.dataset.blockId);
-      if (isNarrow()) openDrawer("inspector");
+      // Without an opener, the focus goes back to the block.
+      if (isNarrow()) openDrawerFrom(null, "inspector", "block");
     });
 
     canvasRootEl.addEventListener("click", (ev) => {
@@ -1320,8 +1321,14 @@
   function syncBlockTools() {
     if (!blockToolsEl) return;
     const loc = state.selectedId ? findLocation(state.blocks, state.selectedId) : null;
+    const used = blockToolsEl.contains(document.activeElement) ? document.activeElement : null;
     blockToolsEl.classList.toggle("kp-hidden", !loc);
-    if (!loc) return;
+    if (!loc) {
+      // Deleted: the canvas is drawn again next, and keeps the focus that is inside it.
+      const next = used && state.focusAfterRender ? canvasBlock(state.focusAfterRender) : null;
+      if (next) next.focus();
+      return;
+    }
     blockToolsNameEl.textContent = blockLabel(loc.block);
     for (const btn of blockToolsEl.querySelectorAll("[data-block-tool]")) {
       const action = btn.dataset.blockTool;
@@ -1329,6 +1336,7 @@
         (action === "move-up" && loc.index === 0) ||
         (action === "move-down" && loc.index === loc.list.length - 1);
     }
+    if (used && used.disabled) blockToolsEl.querySelector("button:not(:disabled)").focus();
   }
 
   function ensureEmptyCanvasPlaceholder() {
@@ -1359,6 +1367,7 @@
   }
 
   function renderInspector() {
+    syncBlockTools();
     if (!tabBlockEl) return;
     tabBlockEl.textContent = "";
     if (!state.selectedId) {
@@ -2288,6 +2297,11 @@
       const inField =
         ev.target &&
         (["INPUT", "TEXTAREA", "SELECT"].includes(ev.target.tagName) || ev.target.isContentEditable);
+      if (ev.key === "Escape" && isNarrow() && editorEl && editorEl.dataset.drawer) {
+        // First the panel that lies over the canvas, and then the selection.
+        closeDrawer();
+        return;
+      }
       if (inField) return;
 
       // Shortcuts act on the block that has the focus, not on one selected earlier.
@@ -2297,9 +2311,7 @@
       if (focused && focused !== state.selectedId && !moving) selectBlock(focused);
 
       if (ev.key === "Escape") {
-        // First the panel that lies over the canvas, and then the selection.
-        if (isNarrow() && editorEl && editorEl.dataset.drawer) closeDrawer();
-        else selectBlock(null);
+        selectBlock(null);
         return;
       }
 

@@ -36,7 +36,7 @@
       {% else %}
       <h1 id="kp-toolbar-title" class="kp-toolbar-title">{{ page.title }}</h1>
       {% endif %}
-      <p class="kp-page-state">
+      <p class="kp-page-state{% if kind in ("synced", "header", "footer") %} has-note{% endif %}">
         <span id="kp-save-state" class="kp-save-state" role="status" aria-live="polite">{{ _("Saved") }}</span>
         {% if kind == "synced" %}
         <span class="kp-toolbar-slug">{{ _("Saving changes every page that uses this section.") }}</span>
@@ -56,12 +56,12 @@
     {# At the bottom of a phone, and in the line of the title on larger screens. #}
     <div class="kp-bar" role="group" aria-label="{{ _('Tools') }}">
       <button type="button" class="kp-tool kp-phone-only" data-drawer="palette" aria-controls="kp-palette" aria-expanded="false">{{ icon("plus") }}<span>{{ _("Add") }}</span></button>
-      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="layers" aria-controls="kp-inspector" aria-expanded="false">{{ icon("layers") }}<span>{{ _("Order") }}</span></button>
-      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="page" aria-controls="kp-inspector" aria-expanded="false">{{ icon("cog") }}<span>{{ _("Settings") }}</span></button>
+      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="layers" aria-controls="kp-inspector" aria-expanded="false" title="{{ _('Order') }}">{{ icon("layers") }}<span>{{ _("Order") }}</span></button>
+      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="page" aria-controls="kp-inspector" aria-expanded="false" title="{{ _('Settings') }}">{{ icon("cog") }}<span>{{ _("Settings") }}</span></button>
       <button type="button" id="kp-undo-btn" class="kp-tool" disabled title="{{ _('Undo (Ctrl+Z)') }}">{{ icon("undo") }}<span>{{ _("Undo") }}</span></button>
       <button type="button" id="kp-redo-btn" class="kp-tool" disabled title="{{ _('Redo (Ctrl+Shift+Z)') }}">{{ icon("redo") }}<span>{{ _("Redo") }}</span></button>
       {% if kind not in ("synced", "header", "footer", "entry") %}
-      <a id="kp-preview-link" class="kp-tool" href="{{ route_path('pages.previews.show', page.id) }}" target="_blank" rel="noopener">{{ icon("eye") }}<span>{{ _("Preview") }}</span></a>
+      <a id="kp-preview-link" class="kp-tool" href="{{ route_path('pages.previews.show', page.id) }}" target="_blank" rel="noopener" title="{{ _('Preview') }}">{{ icon("eye") }}<span>{{ _("Preview") }}</span></a>
       {% endif %}
     </div>
 
