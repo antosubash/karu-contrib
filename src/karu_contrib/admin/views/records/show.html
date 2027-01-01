@@ -3,7 +3,10 @@
 {% from "admin::records/_cell" import cell %}
 {% block heading %}
 <p class="crumb"><a href="{{ route_path('admin.records.index', section.name) }}">{{ _(section.label) }}</a></p>
-<h1>{{ key }}</h1>
+<div class="page-head">
+  <h1>{{ key }}</h1>
+  {% if edit_url %}<a class="button" href="{{ edit_url }}">{{ _("Edit") }}</a>{% endif %}
+</div>
 {% endblock %}
 {% block content %}
 {% if deleted %}<p class="notice">{{ _("This record is deleted.") }}</p>{% endif %}
@@ -16,7 +19,6 @@
   {% endfor %}
 </dl>
 {% if protected %}<p class="count">{{ _("This account can use the admin panel, so only an operator can change it.") }}</p>{% endif %}
-{% if edit_url %}<p><a class="button" href="{{ edit_url }}">{{ _("Edit") }}</a></p>{% endif %}
 {% if can_operate %}<p><a href="{{ history_url }}">{{ _("Who changed this record") }}</a></p>{% endif %}
 {% if deletion and deletion.deleted %}
 <form class="actions" method="post" action="{{ deletion.url }}">

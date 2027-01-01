@@ -188,7 +188,7 @@ async def _save(*posts: Post) -> None:
 
 def _titles(page: Any) -> list[str]:
     known = ("Apple", "Banana", "Cherry", "100% juice", "100 juices")
-    places = {title: page.text.find(f">{title}</td>") for title in known}
+    places = {title: page.text.find(f">{title}</a></td>") for title in known}
     return sorted((t for t, place in places.items() if place > 0), key=lambda t: places[t])
 
 
@@ -210,6 +210,8 @@ async def test_a_list_is_newest_first_and_can_be_sorted(client: Browser) -> None
     page.assert_see('<table class="sortable">').assert_see('data-label="Sort by"')
     users = await client.get("/admin/data/users")
     users.assert_see('<td class="when" data-label="Created at">')
+    # A phone shows two details of a record, so the rest is marked.
+    users.assert_see('<td class="when extra" data-label="Updated at">')
 
 
 @pytest.mark.parametrize("name", ["review_note", "private_note", "share_token", "nope", "", "tags"])
@@ -248,7 +250,7 @@ async def test_a_long_list_has_pages(client: Browser) -> None:
     page.assert_see_text("30 records").assert_see_text("Page 1 of 2").assert_dont_see("Post 25<")
     page.assert_see('href="/admin/data/blog-posts?q=Post&amp;sort=id&amp;page=2"')
     page = await client.get("/admin/data/blog-posts?q=Post&sort=id&page=2")
-    page.assert_see(">Post 25</td>").assert_dont_see('rel="next"')
+    page.assert_see(">Post 25</a></td>").assert_dont_see('rel="next"')
     (await client.get("/admin/data/blog-posts?page=x")).assert_status(400)
 
 

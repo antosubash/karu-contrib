@@ -118,7 +118,9 @@ async def test_an_operator_uses_an_added_page(tmp_path: Path) -> None:
         assert shown.headers["cache-control"] == "no-store"
         assert "default-src 'self'" in shown.headers["content-security-policy"]
         assert shown.headers["x-frame-options"] == "DENY"
-        overview = (await client.get("/admin")).assert_see('<a href="/admin/teams">Teams</a>')
+        overview = (await client.get("/admin")).assert_see(
+            '<a class="grow" href="/admin/teams">Teams</a>'
+        )
         assert open_links(overview.text) == {"Overview": "/admin"}
         (await client.post("/admin/teams")).assert_redirect("/admin/teams")
         (await client.get("/admin/teams")).assert_see_text("Saved.")
@@ -133,8 +135,7 @@ async def test_the_overview_lists_the_added_pages_of_the_reader(
         shown = (await client.get("/admin")).assert_ok()
         content = shown.text.split('<main id="content"')[1]
         assert ("<h2>More</h2>" in content) is sees
-        assert ('<a href="/admin/teams">Teams</a>' in content) is sees
-        assert ("<h2>The app</h2>" in content) is sees
+        assert ('<a class="grow" href="/admin/teams">Teams</a>' in content) is sees
 
 
 @pytest.mark.parametrize("how", ["view", "router.view"])
@@ -227,7 +228,7 @@ async def test_errors_below_added_pages_are_the_panels(tmp_path: Path) -> None:
 
 async def test_the_menu_and_the_history_are_translated(tmp_path: Path) -> None:
     async with _open(tmp_path, locale="es") as client:
-        (await client.get("/admin")).assert_see('<a href="/admin/teams">Equipos</a>')
+        (await client.get("/admin")).assert_see('<a class="grow" href="/admin/teams">Equipos</a>')
         await client.post("/admin/teams")
         shown = (await client.get("/admin/history")).assert_ok()
         for words in ("Añadió un equipo", "Equipos Blue", "Nombre"):

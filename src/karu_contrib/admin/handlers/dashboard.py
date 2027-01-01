@@ -5,14 +5,19 @@ from __future__ import annotations
 import platform
 
 import karu
-from karu import services_of
+from karu import require_app, services_of
 from karu.auth import allows
 from karu.config.env import is_production_env
+from karu.dates import now
 from karu.web import Request, Response
 
 from karu_contrib.admin.attention import find_problems
+from karu_contrib.admin.display import text_of
 from karu_contrib.admin.pages import page
+from karu_contrib.admin.privacy import without_secrets
 from karu_contrib.admin.settings import Settings
+
+_NEXT_TASKS = 3
 
 
 async def index(request: Request) -> Response:
@@ -23,6 +28,7 @@ async def index(request: Request) -> Response:
         "dashboard",
         {
             "problems": await find_problems() if can_operate else [],
+            "next_tasks": _next_tasks() if can_operate else [],
             "app_name": app.name,
             "environment": app.env,
             "debug_in_production": app.debug and is_production_env(app.env),
@@ -30,3 +36,17 @@ async def index(request: Request) -> Response:
             "python_version": platform.python_version(),
         },
     )
+
+
+def _next_tasks() -> list[dict[str, str]]:
+    """Return the scheduled tasks that run soonest."""
+    tasks = [(task.next_due(now()), task) for task in require_app("karu_admin").schedule.tasks]
+    due = sorted(((when, task) for when, task in tasks if when), key=lambda one: one[0])
+    return [
+        {
+            "name": str(without_secrets(task.display_name())),
+            "about": task.description_text or task.expr,
+            "when": text_of(when),
+        }
+        for when, task in due[:_NEXT_TASKS]
+    ]

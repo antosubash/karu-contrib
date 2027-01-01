@@ -190,9 +190,8 @@ async def test_navigation_back_to_site_aria_and_new_copy() -> None:
         overview = (await client.get("/admin")).assert_ok()
         overview.assert_see('<a href="/">Back to site</a>')
         assert open_links(overview.text) == {"Overview": "/admin"}
-        # Overview main column shows Resources quick-links.
-        overview.assert_see("<h2>Resources</h2>")
-        overview.assert_see('class="resource-links"')
+        # Overview main column shows quick links to the records.
+        overview.assert_see("<h2>Records</h2>")
         overview.assert_see('href="/admin/data/articles">Articles</a>')
 
         listing = (await client.get("/admin/data/articles?sort=title")).assert_ok()

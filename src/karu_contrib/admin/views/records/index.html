@@ -1,15 +1,34 @@
 {% extends "admin::layout" %}
 {% block title %}{{ _(section.label) }}{% endblock %}
+{% from "admin::_icons" import icon %}
 {% from "admin::records/_cell" import cell %}
+{% macro heading(field) %}
+{% set active = sorted_by and sorted_by.name == field.name %}
+<th scope="col"{% if active %} aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}>
+  {%- if field.sortable -%}
+  <a href="{{ link(sort=('-' if active and not descending else '') ~ field.name) }}">{{ _(field.label) }}{% if active %} <span aria-hidden="true">{{ "↓" if descending else "↑" }}</span>{% endif %}</a>
+  {%- else -%}{{ _(field.label) }}{%- endif -%}
+</th>
+{% endmacro %}
+{% block heading %}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="count">{{ ngettext("{n} record", "{n} records", records.total) }}</p>
+  </div>
+  {% if can_create %}<a class="button" href="{{ route_path('admin.changes.create', section.name) }}">{{ icon("plus") }}{{ _("New {name}", name=_(section.singular)) }}</a>{% endif %}
+</div>
+{% endblock %}
 {% block content %}
-{% if can_create %}<p><a class="button" href="{{ route_path('admin.changes.create', section.name) }}">{{ _("New {name}", name=_(section.singular)) }}</a></p>{% endif %}
+{% if searchable or section.restores %}
+<div class="tools">
 {% if searchable %}
 <form class="search" role="search" method="get" action="{{ route_path('admin.records.index', section.name) }}">
-  <label for="q">{{ _("Search") }}</label>
+  <label class="unseen" for="q">{{ _("Search") }}</label>
   <input id="q" name="q" type="search" maxlength="200" value="{{ term }}">
   {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
   {% if deleted %}<input type="hidden" name="deleted" value="1">{% endif %}
-  <button type="submit">{{ _("Search") }}</button>
+  <button class="quiet" type="submit">{{ icon("search") }}{{ _("Search") }}</button>
 </form>
 {% endif %}
 {% if section.restores %}
@@ -18,28 +37,22 @@
   <a href="{{ link(deleted=1, sort=sort) }}"{% if deleted %} aria-current="page"{% endif %}>{{ _("Deleted") }}</a>
 </nav>
 {% endif %}
-<p class="count">{{ ngettext("{n} record", "{n} records", records.total) }}</p>
+</div>
+{% endif %}
 {% if records.items %}
-<div class="scroll" role="region" aria-label="{{ _(section.label) }}" tabindex="0">
+<div class="scroll rows" role="region" aria-label="{{ _(section.label) }}" tabindex="0">
   <table class="sortable">
     <thead>
       <tr data-label="{{ _('Sort by') }}">
-        <th scope="col"><span class="unseen">{{ _("Open") }}</span></th>
-        {% for field in section.listed %}
-        {% set active = sorted_by and sorted_by.name == field.name %}
-        <th scope="col"{% if active %} aria-sort="{{ 'descending' if descending else 'ascending' }}"{% endif %}>
-          {%- if field.sortable -%}
-          <a href="{{ link(sort=('-' if active and not descending else '') ~ field.name) }}">{{ _(field.label) }}{% if active %} <span aria-hidden="true">{{ "↓" if descending else "↑" }}</span>{% endif %}</a>
-          {%- else -%}{{ _(field.label) }}{%- endif -%}
-        </th>
-        {% endfor %}
+        {% if leading %}{{ heading(leading) }}{% else %}<th scope="col"><span class="unseen">{{ _("Name") }}</span></th>{% endif %}
+        {% for field in fields %}{{ heading(field) }}{% endfor %}
       </tr>
     </thead>
     <tbody>
       {% for record in records.items %}
       <tr>
-        <td class="open"><a href="{{ record.url }}" aria-label="{{ _('Open {key}', key=record.key) }}">{{ _("Open") }}</a></td>
-        {% for value in record.cells %}<td{% if value.when %} class="when"{% endif %} data-label="{{ _(section.listed[loop.index0].label) }}">{{ cell(value) }}</td>{% endfor %}
+        <td class="open"><a href="{{ record.url }}">{{ record.key }}</a></td>
+        {% for value in record.cells %}<td{% if value.look %} class="{{ value.look }}"{% endif %} data-label="{{ _(value.label) }}">{{ cell(value) }}</td>{% endfor %}
       </tr>
       {% endfor %}
     </tbody>

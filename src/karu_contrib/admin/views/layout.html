@@ -2,13 +2,13 @@
    desktop. A phone has a bar with the first links, whose "More" opens the whole menu. #}
 {% extends "admin::page" %}
 {% from "admin::_icons" import icon %}
-{% block body %}
 {# On added pages, a variable of theirs called section or tool marks nothing. #}
 {% set open_page = "page:" ~ admin_here if admin_here | default("")
   else "data:" ~ section.name if section else "tool:" ~ tool if tool else "overview" %}
 {% macro menu_link(link) %}
 <li><a href="{{ link.url }}"{% if link.key == open_page %} aria-current="page"{% endif %}>{{ icon(link.icon) }}<span>{{ _(link.label) }}</span></a></li>
 {% endmacro %}
+{% block body %}
 <header class="top">{% include "admin::_brand" %}</header>
 <div class="frame">
   <nav id="admin-nav" class="menu" popover aria-label="{{ _('Menu') }}">
@@ -38,10 +38,12 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+{% block shortcuts %}
 <nav class="bar" aria-label="{{ _('Shortcuts') }}">
   <ul>
     {% for link in menu_shortcuts %}{{ menu_link(link) }}{% endfor %}
     <li><button type="button" popovertarget="admin-nav"{% if open_page not in menu_shortcuts | map(attribute="key") %} aria-current="true"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
   </ul>
 </nav>
+{% endblock %}
 {% endblock %}

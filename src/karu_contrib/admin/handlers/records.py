@@ -29,6 +29,7 @@ from karu_contrib.admin.urls import address
 
 _PER_PAGE = 25
 _MAX_SEARCH = 200
+_DETAILS = 2  # that a phone shows under the name of a record
 
 
 async def index(request: Request) -> Response:
@@ -54,11 +55,14 @@ async def index(request: Request) -> Response:
             )
     links = await _targets(section.listed)
     names = await _names(section.listed, [record[1:] for record in found.items])
+    leading = _leading(section)
     return await page(
         "records/index",
         {
             "section": section,
-            "records": found.map(lambda record: _row(section, record, links, names)),
+            "records": found.map(lambda record: _row(section, record, links, names, leading)),
+            "leading": leading,
+            "fields": [one for one in section.listed if one is not leading],
             "can_create": await allows(section.can_create),
             "term": term,
             "searchable": bool(section.search) or await _refers_by_name(section),
@@ -197,21 +201,38 @@ async def _names(
     return names
 
 
+def _leading(section: Section) -> Field | None:
+    """Return the field whose column leads to the records: the title, or else the key."""
+    wanted = (section.title, next((f for f in section.listed if f.name == section.key.key), None))
+    return next((field for field in wanted if field in section.listed), None)
+
+
 def _row(
     section: Section,
     record: Sequence[Any],
     links: set[str],
     names: dict[str, dict[Any, str]],
+    leading: Field | None,
 ) -> dict[str, Any]:
     key, *values = record
     title = next(
         (text_of(v) for f, v in zip(section.listed, values, strict=True) if f == section.title), ""
     )
-    cells = [_cell(*pair, links, names) for pair in zip(section.listed, values, strict=True)]
+    cells = [
+        _cell(field, value, links, names)
+        for field, value in zip(section.listed, values, strict=True)
+        if field is not leading
+    ]
+    left = _DETAILS
+    for field, cell in zip((f for f in section.listed if f is not leading), cells, strict=True):
+        is_detail = bool(left and cell["text"] and field.name != section.key.key)
+        left -= is_detail
+        looks = ("when" if cell["when"] else "", "" if is_detail else "extra")
+        cell |= {"text": shortened(cell["text"]), "look": " ".join(filter(None, looks))}
     return {
         "url": address("records.show", section.name, key_text(key)),
         "key": title or text_of(key),
-        "cells": [{**cell, "text": shortened(cell["text"])} for cell in cells],
+        "cells": cells,
     }
 
 
@@ -231,4 +252,10 @@ def _cell(
         if label is not None:
             name = _(label)
     is_date = isinstance(value, date)  # a datetime is one too
-    return {"label": field.label, "text": name or text_of(value), "url": url, "when": is_date}
+    return {
+        "label": field.label,
+        "text": name or text_of(value),
+        "url": url,
+        "when": is_date,
+        "is_choice": bool(field.choices),
+    }
