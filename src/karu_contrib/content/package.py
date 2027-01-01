@@ -234,7 +234,13 @@ def _register_schedule(schedule: Schedule) -> None:
     """Schedule publication checks every minute when ``croniter`` is installed."""
     if importlib.util.find_spec("croniter") is None:
         return
-    schedule.call(run_scheduled_publications).every_minute().name("content:scheduled-publications")
+    (
+        schedule.call(run_scheduled_publications)
+        .every_minute()
+        .name("content:scheduled-publications")
+        .without_overlapping()
+        .on_one_server()
+    )
 
 
 def _normalize_prefix(raw: str, name: str, problems: list[Exception]) -> str | None:

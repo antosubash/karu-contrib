@@ -152,4 +152,4 @@ def _add_analytics_middleware(stacks: MiddlewareStacks) -> None:
 
 
 def _schedule_prune(schedule: Any) -> None:
-    schedule.command("analytics:prune").daily().without_overlapping()
+    schedule.command("analytics:prune").daily().without_overlapping().on_one_server()

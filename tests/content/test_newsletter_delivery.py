@@ -262,5 +262,5 @@ async def _check_mail(client: Browser) -> None:
         (message,) = mails.sent_messages()
     html = message.html or ""
     assert '<html lang="es" dir="ltr">' in html
-    assert ">Karu Test</p>" in html  # the name of the brand, over the card
+    assert ">Karu Test</td>" in html  # the name of the brand, in the card header
     assert "Text" in html and "/unsubscribe/" in html and "Cancelar suscripción" in html
