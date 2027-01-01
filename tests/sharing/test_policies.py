@@ -72,3 +72,22 @@ async def test_can_access_shared_with_owner_attr_disabled(client: TestClient) ->
 
     assert await can_access_shared(owner, doc)
     assert not await can_access_shared(owner, doc, owner_attr=None)
+
+
+async def test_can_access_shared_custom_owner_attr_for_non_user_subject(
+    client: TestClient,
+) -> None:
+    from dataclasses import dataclass
+
+    @dataclass
+    class TeamResource:
+        id: int
+        team_id: str
+        user_id: int = 1
+
+    res = TeamResource(id=7, team_id="team-alpha")
+    # Non-user subject matches explicit custom owner_attr="team_id"
+    assert await can_access_shared(("team", "team-alpha"), res, owner_attr="team_id")
+    assert not await can_access_shared(("team", "team-beta"), res, owner_attr="team_id")
+    # Non-user subject must NOT match default owner_attr="user_id"
+    assert not await can_access_shared(("team", "1"), res)

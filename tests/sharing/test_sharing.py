@@ -171,3 +171,20 @@ async def test_refs_and_validation_errors(client: TestClient) -> None:
     unsaved = Document(user_id=1, title="Unsaved")
     with pytest.raises(ValueError, match="persist the model"):
         await grant(unsaved, 1, "viewer")
+
+    # Model classes (type objects) rejected instead of treated as instances
+    from karu_contrib.sharing.models import resolve_actor, resolve_resource, resolve_subject
+
+    with pytest.raises(TypeError, match="got class 'Document'"):
+        resolve_resource(Document)
+    with pytest.raises(TypeError, match="got class 'Document'"):
+        resolve_subject(Document)
+    with pytest.raises(TypeError, match="got class 'Document'"):
+        resolve_actor(Document)
+    with pytest.raises(TypeError, match="got class 'Document'"):
+        await grant(Document, 1, "viewer")
+
+    # Naive datetime rejected in ResourceShare.is_expired(at=...)
+    share = await grant(ref, subj, "member")
+    with pytest.raises(ValueError, match="timezone-aware"):
+        share.is_expired(at=datetime(2028, 1, 1))

@@ -31,7 +31,7 @@ async def can_access_shared(
     subj = resolve_subject(user)
     if (
         owner_attr is not None
-        and subj.subject_type == "user"
+        and (subj.subject_type == "user" or owner_attr != "user_id")
         and not isinstance(resource, (tuple, ResourceRef))
     ):
         owner_id = getattr(resource, owner_attr, None)

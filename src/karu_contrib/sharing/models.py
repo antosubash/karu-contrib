@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -24,6 +24,7 @@ __all__ = [
     "ResourceShare",
     "SubjectLike",
     "SubjectRef",
+    "normalize_moment",
     "resolve_actor",
     "resolve_resource",
     "resolve_resource_type",
@@ -50,6 +51,17 @@ class SubjectRef:
 type ResourceLike = ResourceRef | tuple[str, Any] | Any
 type SubjectLike = SubjectRef | tuple[str, Any] | int | str | UUID | Any
 type ActorLike = int | str | UUID | Any
+
+
+def normalize_moment(moment: datetime | None, *, label: str = "datetime") -> datetime:
+    """Return a UTC-aware ``datetime``, defaulting to ``karu.dates.now()``."""
+    if moment is None:
+        return now()
+    if moment.tzinfo is None:
+        raise ValueError(
+            f"{label} {moment!r} must be timezone-aware. Use karu.dates.now() or set tzinfo."
+        )
+    return moment.astimezone(UTC)
 
 
 def _require_non_empty(value: str, label: str) -> str:
@@ -83,6 +95,11 @@ def resolve_resource_type(resource_type: str | type[Any]) -> str:
 
 def resolve_resource(resource: ResourceLike) -> ResourceRef:
     """Normalize a model instance, ``(type, id)`` tuple, or ``ResourceRef``."""
+    if isinstance(resource, type):
+        raise TypeError(
+            "Expected a resource instance or (resource_type, resource_id) tuple, "
+            f"got class {resource.__name__!r}."
+        )
     if isinstance(resource, ResourceRef):
         return ResourceRef(
             resource_type=_require_non_empty(resource.resource_type, "resource_type"),
@@ -139,6 +156,11 @@ def resolve_resource(resource: ResourceLike) -> ResourceRef:
 
 def resolve_subject(subject: SubjectLike) -> SubjectRef:
     """Normalize a user object, ID, ``(subject_type, subject_id)`` tuple, or ``SubjectRef``."""
+    if isinstance(subject, type):
+        raise TypeError(
+            "Expected a subject instance, ID, or (subject_type, subject_id) tuple, "
+            f"got class {subject.__name__!r}."
+        )
     if isinstance(subject, SubjectRef):
         return SubjectRef(
             subject_type=_require_non_empty(subject.subject_type, "subject_type"),
@@ -182,6 +204,10 @@ def resolve_actor(actor: ActorLike | None) -> str | None:
     """Normalize an optional ``granted_by`` actor into a string identifier."""
     if actor is None:
         return None
+    if isinstance(actor, type):
+        raise TypeError(
+            f"Expected a user instance, ID, or None for granted_by, got class {actor.__name__!r}."
+        )
     if isinstance(actor, (int, str, UUID)) and not isinstance(actor, bool):
         return _stringify_id(actor, "granted_by")
     for method_name in ("auth_id", "get_auth_identifier"):
@@ -244,7 +270,7 @@ class ResourceShare(Base):
 
     def is_expired(self, *, at: datetime | None = None) -> bool:
         """Return whether this share has expired at ``at`` (defaults to ``karu.dates.now()``)."""
+        moment = normalize_moment(at, label="at")
         if self.expires_at is None:
             return False
-        moment = now() if at is None else at
         return self.expires_at <= moment

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Protocol
 
 import karu
@@ -19,6 +19,7 @@ from karu_contrib.sharing.models import (
     ResourceShare,
     SubjectLike,
     SubjectRef,
+    normalize_moment,
     resolve_actor,
     resolve_resource,
     resolve_resource_type,
@@ -46,17 +47,6 @@ def _require_role_name(role: str, label: str = "role") -> str:
     if not isinstance(role, str) or not role.strip():
         raise ValueError(f"{label} must be a non-empty string, got {role!r}.")
     return role
-
-
-def normalize_moment(moment: datetime | None, *, label: str = "datetime") -> datetime:
-    """Return a UTC-aware ``datetime``, defaulting to ``karu.dates.now()``."""
-    if moment is None:
-        return now()
-    if moment.tzinfo is None:
-        raise ValueError(
-            f"{label} {moment!r} must be timezone-aware. Use karu.dates.now() or set tzinfo."
-        )
-    return moment.astimezone(UTC)
 
 
 def normalize_role_filter(
@@ -180,14 +170,14 @@ class _DbShareBackend:
             "created_at": moment,
             "updated_at": moment,
         }
-        await db.table(TABLE_NAME).upsert(
-            [row],
-            ("resource_type", "resource_id", "subject_type", "subject_id"),
-            ("role", "granted_by", "expires_at", "updated_at"),
-            idempotent=True,
-        )
-        with db.writer():
-            async with db.session(read_only=True) as session:
+        async with db.transaction():
+            await db.table(TABLE_NAME).upsert(
+                [row],
+                ("resource_type", "resource_id", "subject_type", "subject_id"),
+                ("role", "granted_by", "expires_at", "updated_at"),
+                idempotent=True,
+            )
+            async with db.session() as session:
                 stmt = sa.select(ResourceShare).where(
                     ResourceShare.resource_type == resource.resource_type,
                     ResourceShare.resource_id == resource.resource_id,
