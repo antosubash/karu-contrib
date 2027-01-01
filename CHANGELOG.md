@@ -4,6 +4,7 @@ All notable changes to `karu-contrib` are documented in this file.
 
 ## [Unreleased]
 
+- **sharing:** new `karu_contrib.sharing` module (`karu-contrib[sharing]`) providing generic row-level resource sharing (`ResourceShare` model and `sharing_0001_create_resource_shares` migration), `SharingPackage` with optional transitive role hierarchies, `ShareManager` and top-level helpers (`grant`, `revoke`, `revoke_all`, `prune_expired`, `get_share`, `has_access`, `list_shares`, `list_shared_ids`) with idempotent upserts and automatic expiry exclusion, single-query SQLite/PostgreSQL filtering (`where_accessible`, `shared_resource_ids_subquery`), policy helper (`can_access_shared`), and test utilities (`SharingFake`, `fake_sharing`, `contract_sharing`).
 - **admin:** edit forms now show read-only record details beside the form on desktops (`>= 1024px`), the overview's *Needs attention* list shows how long each problem has lasted and since when, and empty resource lists explain what will appear there with a direct button to add the first record when creation is allowed.
 
 ## [0.0.2] - 2027-01-01
