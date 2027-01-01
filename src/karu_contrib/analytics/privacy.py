@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import re
+from functools import lru_cache
 from urllib.parse import urlparse
 
 from karu import crypt
@@ -73,6 +74,7 @@ def is_bot_user_agent(user_agent: str) -> bool:
     return _BOT_RE.search(user_agent) is not None
 
 
+@lru_cache(maxsize=512)
 def parse_user_agent(user_agent: str) -> tuple[str, str, str, bool]:
     """Classify ``user_agent`` into ``(device, browser, os_name, is_bot)``."""
     ua = user_agent or ""

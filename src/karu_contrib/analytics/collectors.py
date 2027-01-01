@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC
 from typing import Any
 
-from karu import dates, require_app, services_of
+from karu import dates, services_of
 from karu.auth import (
     LoggedIn,
     LoggedOut,
@@ -40,16 +40,7 @@ from karu_contrib.analytics.privacy import (
     user_hash,
     visitor_hash,
 )
-from karu_contrib.analytics.settings import (
-    ANALYTICS_IGNORE_BOTS,
-    ANALYTICS_IGNORED_PATHS,
-    ANALYTICS_RECORDING,
-    ANALYTICS_TRACK_OPERATIONS,
-    ANALYTICS_TRACK_PAGES,
-    ANALYTICS_TRACK_USERS,
-    AnalyticsConfig,
-    parse_ignored_paths,
-)
+from karu_contrib.analytics.settings import AnalyticsConfig, read_runtime_settings
 
 __all__ = [
     "AUTH_EVENTS",
@@ -78,23 +69,6 @@ AUTH_EVENTS: tuple[type[Any], ...] = (
 )
 
 _AUTH_ERROR_EVENTS = (LoginFailed, LoginThrottled, TwoFactorFailed, TwoFactorThrottled)
-
-
-async def _setting_bool(setting: Any, *, default: bool) -> bool:
-    try:
-        with recording_paused():
-            return bool(await require_app("karu_analytics").settings.get(setting))
-    except Exception:
-        return default
-
-
-async def _setting_str(setting: Any, *, default: str) -> str:
-    try:
-        with recording_paused():
-            val = await require_app("karu_analytics").settings.get(setting)
-            return str(val) if val is not None else default
-    except Exception:
-        return default
 
 
 def _matches_prefix(path: str, prefixes: tuple[str, ...]) -> bool:
@@ -198,16 +172,17 @@ class AnalyticsMiddleware:
             return
         if cfg.path and (path == cfg.path or path.startswith(cfg.path + "/")):
             return
-        if not await _setting_bool(ANALYTICS_RECORDING, default=True):
+        with recording_paused():
+            rt = await read_runtime_settings()
+        if not rt.recording:
             return
 
         now_dt = dates.now()
         day = now_dt.astimezone(UTC).strftime("%Y-%m-%d")
-        track_users = await _setting_bool(ANALYTICS_TRACK_USERS, default=True)
-        u_hash = _current_user_digest() if track_users else ""
+        u_hash = _current_user_digest() if rt.track_users else ""
         route = request.route_pattern or path
 
-        if await _setting_bool(ANALYTICS_TRACK_OPERATIONS, default=True):
+        if rt.track_operations:
             buf.enqueue_operation(
                 OperationEvent(
                     occurred_at=now_dt,
@@ -221,17 +196,15 @@ class AnalyticsMiddleware:
 
         if method != "GET" or response is None or not (200 <= status < 400):
             return
-        if not await _setting_bool(ANALYTICS_TRACK_PAGES, default=True):
+        if not rt.track_pages:
             return
         if not _is_page_response(response, is_inertia=is_inertia):
             return
-
-        ignored_raw = await _setting_str(ANALYTICS_IGNORED_PATHS, default="")
-        if _matches_prefix(path, parse_ignored_paths(ignored_raw)):
+        if _matches_prefix(path, rt.ignored_paths):
             return
 
         device, browser, os_name, is_bot = parse_user_agent(ua)
-        if is_bot and await _setting_bool(ANALYTICS_IGNORE_BOTS, default=True):
+        if is_bot and rt.ignore_bots:
             return
 
         v_hash = visitor_hash(day, ip_net, ua, host)
@@ -275,9 +248,9 @@ async def _record_op(
         return
     if not cfg.enabled:
         return
-    if not await _setting_bool(ANALYTICS_RECORDING, default=True):
-        return
-    if not await _setting_bool(ANALYTICS_TRACK_OPERATIONS, default=True):
+    with recording_paused():
+        rt = await read_runtime_settings()
+    if not rt.recording or not rt.track_operations:
         return
     buf.enqueue_operation(
         OperationEvent(
@@ -346,22 +319,34 @@ async def on_run_cancelled(event: RunCancelled) -> None:
 
 
 async def on_auth_event(event: Any) -> None:
+    if is_paused():
+        return
+    try:
+        cfg = services_of(AnalyticsConfig)
+        buf = services_of(AnalyticsBuffer)
+    except LookupError:
+        return
+    if not cfg.enabled:
+        return
+    with recording_paused():
+        rt = await read_runtime_settings()
+    if not rt.recording or not rt.track_operations:
+        return
     u_digest = ""
-    if (
-        isinstance(event, LoggedIn)
-        and event.user is not None
-        and await _setting_bool(ANALYTICS_TRACK_USERS, default=True)
-    ):
+    if isinstance(event, LoggedIn) and event.user is not None and rt.track_users:
         auth_id = getattr(event.user, "auth_id", None)
         raw = str(auth_id()) if callable(auth_id) else str(getattr(event.user, "id", ""))
         if raw:
             u_digest = user_hash(raw)
-    await _record_op(
-        "auth",
-        type(event).__name__,
-        is_error=isinstance(event, _AUTH_ERROR_EVENTS),
-        value=0.0,
-        user_digest=u_digest,
+    buf.enqueue_operation(
+        OperationEvent(
+            occurred_at=dates.now(),
+            category="auth",
+            name=sanitize_text(type(event).__name__, max_bytes=500),
+            is_error=isinstance(event, _AUTH_ERROR_EVENTS),
+            value=0.0,
+            user_hash=u_digest,
+        )
     )
 
 

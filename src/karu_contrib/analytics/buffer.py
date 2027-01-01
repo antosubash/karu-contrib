@@ -157,13 +157,7 @@ async def track(
         raise ValueError("analytics.track() requires a non-empty event name.")
     if clean_cat == "total":
         raise ValueError("analytics.track() category 'total' is reserved.")
-    from karu import require_app
-
-    from karu_contrib.analytics.settings import (
-        ANALYTICS_RECORDING,
-        ANALYTICS_TRACK_OPERATIONS,
-        AnalyticsConfig,
-    )
+    from karu_contrib.analytics.settings import AnalyticsConfig, read_runtime_settings
 
     try:
         cfg = services_of(AnalyticsConfig)
@@ -172,14 +166,9 @@ async def track(
         return False
     if not cfg.enabled:
         return False
-    try:
-        with recording_paused():
-            settings_mgr = require_app("karu_analytics").settings
-            if not bool(await settings_mgr.get(ANALYTICS_RECORDING)):
-                return False
-            if not bool(await settings_mgr.get(ANALYTICS_TRACK_OPERATIONS)):
-                return False
-    except Exception:
+    with recording_paused():
+        rt = await read_runtime_settings()
+    if not rt.recording or not rt.track_operations:
         return False
     event = OperationEvent(
         occurred_at=occurred_at or dates.now(),

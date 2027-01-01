@@ -440,39 +440,71 @@ def _build_series(
     return points
 
 
-async def _top_dimension(
+async def _top_dimensions(
     sess: AsyncSession,
     *,
     period: int,
     start_bucket: int,
-    dimension: str,
+    limits: dict[str, int],
     total_views: int,
-    limit: int = 10,
-) -> list[DimensionRow]:
-    stmt = (
+) -> dict[str, list[DimensionRow]]:
+    """Fetch top-N rows for multiple page dimensions in a single SQL-bounded query."""
+    out: dict[str, list[DimensionRow]] = {dim: [] for dim in limits}
+    if not limits:
+        return out
+    max_limit = max(limits.values())
+    views_sum = func.sum(AnalyticsPageBucket.views).label("views_sum")
+    uniques_sum = func.sum(AnalyticsPageBucket.uniques).label("uniques_sum")
+    ms_sum = func.sum(AnalyticsPageBucket.sum_ms).label("ms_sum")
+    rn = (
+        func.row_number()
+        .over(
+            partition_by=AnalyticsPageBucket.dimension,
+            order_by=desc(views_sum),
+        )
+        .label("rn")
+    )
+    ranked = (
         select(
-            AnalyticsPageBucket.key,
-            func.sum(AnalyticsPageBucket.views).label("views"),
-            func.sum(AnalyticsPageBucket.uniques).label("uniques"),
-            func.sum(AnalyticsPageBucket.sum_ms).label("sum_ms"),
+            AnalyticsPageBucket.dimension.label("dimension"),
+            AnalyticsPageBucket.key.label("key"),
+            views_sum,
+            uniques_sum,
+            ms_sum,
+            rn,
         )
         .where(
             AnalyticsPageBucket.period == period,
-            AnalyticsPageBucket.dimension == dimension,
+            AnalyticsPageBucket.dimension.in_(tuple(limits)),
             AnalyticsPageBucket.bucket >= start_bucket,
         )
-        .group_by(AnalyticsPageBucket.key)
-        .order_by(desc("views"))
-        .limit(limit)
+        .group_by(AnalyticsPageBucket.dimension, AnalyticsPageBucket.key)
+        .subquery()
+    )
+    stmt = (
+        select(
+            ranked.c.dimension,
+            ranked.c.key,
+            ranked.c.views_sum,
+            ranked.c.uniques_sum,
+            ranked.c.ms_sum,
+        )
+        .where(ranked.c.rn <= max_limit)
+        .order_by(ranked.c.dimension, ranked.c.rn)
     )
     rows = (await sess.execute(stmt)).all()
-    out: list[DimensionRow] = []
-    for key, views, uniques, sum_ms in rows:
+    for dim_raw, key, views, uniques, sum_ms in rows:
+        dim = str(dim_raw)
+        bucket_list = out.get(dim)
+        if bucket_list is None or len(bucket_list) >= limits[dim]:
+            continue
         v = int(views or 0)
         u = int(uniques or 0)
         avg = round(float(sum_ms or 0.0) / v, 1) if v > 0 else 0.0
         share = round((v / total_views) * 100.0, 1) if total_views > 0 else 0.0
-        out.append(DimensionRow(key=str(key), views=v, uniques=u, avg_ms=avg, share_pct=share))
+        bucket_list.append(
+            DimensionRow(key=str(key), views=v, uniques=u, avg_ms=avg, share_pct=share)
+        )
     return out
 
 
@@ -578,21 +610,12 @@ async def overview_summary(window: str = "7d") -> OverviewSummary:
                 total_errs += ie
 
             active_users = await _count_active_users(sess, start_bucket)
-            top_pages = await _top_dimension(
+            dims = await _top_dimensions(
                 sess,
                 period=period,
                 start_bucket=start_bucket,
-                dimension="page",
+                limits={"page": 8, "referrer": 8},
                 total_views=total_views,
-                limit=8,
-            )
-            top_referrers = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="referrer",
-                total_views=total_views,
-                limit=8,
             )
             categories = await _category_totals(sess, period=period, start_bucket=start_bucket)
 
@@ -609,8 +632,8 @@ async def overview_summary(window: str = "7d") -> OverviewSummary:
         else 0.0,
         page_series=_build_series(start_bucket, end_bucket, period, page_by_bucket),
         operation_series=_build_series(start_bucket, end_bucket, period, op_by_bucket),
-        top_pages=top_pages,
-        top_referrers=top_referrers,
+        top_pages=dims["page"],
+        top_referrers=dims["referrer"],
         category_totals=categories,
     )
 
@@ -645,85 +668,23 @@ async def pages_summary(window: str = "7d") -> PagesSummary:
                 total_uniques += iu
                 total_ms += float(s_ms or 0.0)
 
-            top_pages = await _top_dimension(
+            dims = await _top_dimensions(
                 sess,
                 period=period,
                 start_bucket=start_bucket,
-                dimension="page",
+                limits={
+                    "page": 15,
+                    "route": 15,
+                    "referrer": 10,
+                    "utm_source": 10,
+                    "utm_medium": 10,
+                    "utm_campaign": 10,
+                    "device": 6,
+                    "browser": 8,
+                    "os": 8,
+                    "locale": 8,
+                },
                 total_views=total_views,
-                limit=15,
-            )
-            top_routes = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="route",
-                total_views=total_views,
-                limit=15,
-            )
-            referrers = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="referrer",
-                total_views=total_views,
-                limit=10,
-            )
-            utm_sources = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="utm_source",
-                total_views=total_views,
-                limit=10,
-            )
-            utm_mediums = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="utm_medium",
-                total_views=total_views,
-                limit=10,
-            )
-            utm_campaigns = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="utm_campaign",
-                total_views=total_views,
-                limit=10,
-            )
-            devices = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="device",
-                total_views=total_views,
-                limit=6,
-            )
-            browsers = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="browser",
-                total_views=total_views,
-                limit=8,
-            )
-            operating_systems = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="os",
-                total_views=total_views,
-                limit=8,
-            )
-            locales = await _top_dimension(
-                sess,
-                period=period,
-                start_bucket=start_bucket,
-                dimension="locale",
-                total_views=total_views,
-                limit=8,
             )
 
     return PagesSummary(
@@ -732,16 +693,16 @@ async def pages_summary(window: str = "7d") -> PagesSummary:
         unique_visitors=total_uniques,
         avg_page_ms=round(total_ms / total_views, 1) if total_views > 0 else 0.0,
         series=_build_series(start_bucket, end_bucket, period, by_bucket),
-        top_pages=top_pages,
-        top_routes=top_routes,
-        referrers=referrers,
-        utm_sources=utm_sources,
-        utm_mediums=utm_mediums,
-        utm_campaigns=utm_campaigns,
-        devices=devices,
-        browsers=browsers,
-        operating_systems=operating_systems,
-        locales=locales,
+        top_pages=dims["page"],
+        top_routes=dims["route"],
+        referrers=dims["referrer"],
+        utm_sources=dims["utm_source"],
+        utm_mediums=dims["utm_medium"],
+        utm_campaigns=dims["utm_campaign"],
+        devices=dims["device"],
+        browsers=dims["browser"],
+        operating_systems=dims["os"],
+        locales=dims["locale"],
     )
 
 
