@@ -1,0 +1,50 @@
+name: Feature or new contrib module request
+description: Propose a feature-specific or domain-specific module or enhancement in karu-contrib
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `karu-contrib` holds feature-specific and domain-specific `Package` modules built strictly on `karu`'s public API.
+
+        If your request needs a new core framework primitive or hook, please open a **Framework feature or hook request** on [antosubash/karu](https://github.com/antosubash/karu/issues/new/choose) first.
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Target module
+      options:
+        - New contrib module
+        - karu_contrib.admin
+        - karu_contrib.content
+        - karu_contrib.ml
+        - karu_contrib.monitor
+        - karu_contrib.pages
+        - karu_contrib.teams
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What feature or domain problem does this solve?
+      description: Describe the use case and who benefits from it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design & public API
+      description: Describe the Package options, routes/UI, models, or optional extra dependencies.
+    validations:
+      required: true
+
+  - type: textarea
+    id: core_hooks
+    attributes:
+      label: Does this require any missing hook in karu core?
+      description: If it can be built entirely on karu's existing public API, say "No". Otherwise link the antosubash/karu framework feature issue.
+    validations:
+      required: true
