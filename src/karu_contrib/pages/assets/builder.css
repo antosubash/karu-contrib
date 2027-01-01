@@ -29,7 +29,7 @@ button.quiet.danger:hover { background: var(--bad-back); }
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 .sheet:popover-open { display: grid; gap: .5rem; }
-.sheet::backdrop { background: color-mix(in oklab, var(--karu-ink) 35%, transparent); }
+.sheet::backdrop { background: color-mix(in oklab, light-dark(var(--karu-ink), var(--karu-bg)) 50%, transparent); }
 .sheet-name { margin: 0 0 .25rem; font-weight: 600; text-align: start; overflow-wrap: anywhere; }
 .sheet form { display: grid; margin: 0; }
 .rows.with-options tbody tr { padding-inline-end: 4rem; }

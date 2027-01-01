@@ -11,7 +11,7 @@
 <form class="edit" method="post" action="{{ route_path('pages.store') }}">
   {{ csrf_field() }}
   <div>
-    {{ field("title", _("Title"), old("title"), error("title"), required=True, maxlength=255, placeholder=_("e.g. Pricing")) }}
+    {{ field("title", _("Title"), old("title"), error("title"), required=True, autofocus=True, maxlength=255, placeholder=_("e.g. Pricing")) }}
     <fieldset class="choices">
       <legend>{{ _("Starter template") }}</legend>
       {% for preset in presets %}

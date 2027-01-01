@@ -136,3 +136,8 @@ async def test_a_menu_says_what_is_missing_and_saves(builder: tuple[str, Any]) -
     await expect(page.locator("#kp-menu-save-state")).to_have_text("Saved")
     await page.reload()
     await expect(label).to_have_value("Pricing")
+
+    await page.get_by_text("Menu settings").click()
+    await page.get_by_label("Name", exact=True).fill("")
+    await page.get_by_role("button", name="Save menu").click()
+    await expect(page.locator("#kp-menu-error")).to_be_in_viewport()

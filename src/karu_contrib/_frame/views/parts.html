@@ -110,9 +110,9 @@
 {% endmacro %}
 
 {# A field of one line, with its label above and its problem below. Other attributes go in as named. #}
-{% macro field(name, label, value, problem="", hint="", type="text", required=False, placeholder="", maxlength=none, list="") %}
+{% macro field(name, label, value, problem="", hint="", type="text", required=False, placeholder="", maxlength=none, list="", autofocus=False) %}
 <label for="{{ name }}">{{ label }}</label>
-<input id="{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if required %} required{% endif %}{{ described(name, problem, hint) }}>
+<input id="{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if required %} required{% endif %}{% if autofocus %} autofocus{% endif %}{{ described(name, problem, hint) }}>
 {{ under(name, problem, hint) }}
 {% endmacro %}
 

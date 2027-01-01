@@ -83,6 +83,8 @@
     } else {
       errorEl.textContent = msg;
       errorEl.hidden = false;
+      // The button to save stays on the screen, but the top of a long menu doesn't.
+      errorEl.scrollIntoView({ block: "center" });
     }
   }
 

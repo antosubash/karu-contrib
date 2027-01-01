@@ -15,7 +15,7 @@
   {{ csrf_field() }}
   <div>
     {% block first %}{% endblock %}
-    {{ field("name", _("Name"), values.name or "", required=True, maxlength=160, placeholder=example) }}
+    {{ field("name", _("Name"), values.name or "", required=True, autofocus=True, maxlength=160, placeholder=example) }}
     {{ field("slug", _("Address name") ~ " (" ~ _("optional") ~ ")", values.slug or "", maxlength=160, placeholder=slug_example) }}
     {% if values.locale is defined %}{{ field("locale", _("Language"), values.locale or default_locale, maxlength=16) }}{% endif %}
     {{ field("description", _("Description") ~ " (" ~ _("optional") ~ ")", values.description or "", maxlength=500) }}

@@ -60,7 +60,7 @@
     <tbody>
       {% for row in rows %}
       <tr>
-        <td class="name">{{ row.snapshot.title }}<span class="address count"><bdi>/{{ row.snapshot.slug }}</bdi></span></td>
+        <td class="name">{{ row.snapshot.title }}<span class="address count">#{{ row.snapshot.id }} · <bdi>/{{ row.snapshot.slug }}</bdi></span></td>
         <td class="count">{{ moment(row.snapshot.created_at) }}</td>
         <td><span class="pill">{{ row.reason_label }}</span>
           {% if row.snapshot.note %}<span class="address count">{{ row.snapshot.note }}</span>{% endif %}</td>
