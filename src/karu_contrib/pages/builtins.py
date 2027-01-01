@@ -387,7 +387,7 @@ def builtin_components() -> tuple[Component, ...]:
                     name="align",
                     label=gettext_noop("Alignment"),
                     kind="select",
-                    default="center",
+                    default="left",
                     options=(
                         ("center", gettext_noop("Center")),
                         ("left", gettext_noop("Left")),
@@ -397,8 +397,9 @@ def builtin_components() -> tuple[Component, ...]:
                     name="theme",
                     label=gettext_noop("Theme"),
                     kind="select",
-                    default="default",
+                    default="kolam",
                     options=(
+                        ("kolam", gettext_noop("Deep, with your kolam")),
                         ("default", gettext_noop("Default")),
                         ("muted", gettext_noop("Muted")),
                         ("accent", gettext_noop("Accent")),

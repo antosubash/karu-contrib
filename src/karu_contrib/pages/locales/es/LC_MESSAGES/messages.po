@@ -2027,3 +2027,6 @@ msgstr "Bloque seleccionado"
 
 msgid "Tools"
 msgstr "Herramientas"
+
+msgid "Deep, with your kolam"
+msgstr "Oscuro, con tu kolam"
