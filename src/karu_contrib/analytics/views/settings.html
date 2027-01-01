@@ -1,67 +1,27 @@
 {% extends "analytics::layout" %}
-{% block title %}Settings{% endblock %}
-{% block heading %}Analytics Settings{% endblock %}
-
+{% from "analytics_frame::parts" import settings_table %}
+{% block title %}{{ _("Settings") }}{% endblock %}
 {% block content %}
-<section class="an-kpis" aria-label="Buffer status">
-  <div class="an-kpi">
-    <div class="an-kpi-label">Buffered events</div>
-    <div class="an-kpi-value">{{ pending_count }}</div>
-    <div class="an-kpi-sub">Waiting for next flush tick</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Dropped events</div>
-    <div class="an-kpi-value">{{ dropped_count }}</div>
-    <div class="an-kpi-sub">Dropped when buffer was full</div>
-  </div>
-</section>
-
-<section class="an-card">
-  <h2>Live runtime settings</h2>
-  {% for item in items %}
-    <div class="an-setting-row">
-      <div>
-        <div class="an-setting-title">{{ item.label }}</div>
-        {% if item.description %}
-          <div class="an-setting-desc">{{ item.description }}</div>
-        {% endif %}
-      </div>
-      {% if can_manage %}
-        <div class="an-setting-form">
-          <form method="post" action="{{ item.update_url }}" class="an-setting-form">
-            <input type="hidden" name="_token" value="{{ csrf_token }}">
-            {% if item.kind == 'bool' %}
-              <label for="setting-{{ item.key }}" class="an-setting-desc">Value</label>
-              <select id="setting-{{ item.key }}" name="value" class="an-input">
-                <option value="true" {% if item.value %}selected{% endif %}>Enabled</option>
-                <option value="false" {% if not item.value %}selected{% endif %}>Disabled</option>
-              </select>
-            {% else %}
-              <label for="setting-{{ item.key }}" class="an-setting-desc">Value</label>
-              <input id="setting-{{ item.key }}" name="value" value="{{ item.value }}" class="an-input">
-            {% endif %}
-            <button type="submit" class="an-btn">Save</button>
-          </form>
-          <form method="post" action="{{ item.reset_url }}" class="an-inline-form">
-            <input type="hidden" name="_token" value="{{ csrf_token }}">
-            <button type="submit" class="an-btn">Reset</button>
-          </form>
-        </div>
-      {% else %}
-        <div class="an-setting-desc">Current value: <strong>{{ item.value }}</strong></div>
-      {% endif %}
-    </div>
-  {% endfor %}
-</section>
-
+<p class="hint">{{ _("A change works at once, without a restart.") }}</p>
+{% if in_memory %}
+<p class="notice" role="note">{{ _("A change here is lost when the app restarts, and other processes don't see it. Set SETTINGS_STORE=database, and add settings_migration() to your migrations.") }}</p>
+{% endif %}
+{{ settings_table(rows, can_manage) }}
+<h2>{{ _("Waiting to be stored") }}</h2>
+<dl class="stats">
+  <div><dt>{{ _("Waiting") }}</dt><dd>{{ number(pending_count) }}</dd></div>
+  <div><dt>{{ _("Lost") }}</dt><dd{% if dropped_count %} class="is-bad"{% endif %}>{{ number(dropped_count) }}</dd></div>
+</dl>
+<p class="count">{{ _("Events are stored every few seconds. They are lost when more arrive than max_buffer allows.") }}</p>
 {% if can_manage %}
-<section class="an-card an-card-spaced">
-  <h2>Clear stored analytics</h2>
-  <p class="an-setting-desc">Delete all stored page-visit rollups, operational rollups, and daily unique hashes.</p>
-  <form method="post" action="{{ clear_url }}" class="an-inline-form">
-    <input type="hidden" name="_token" value="{{ csrf_token }}">
-    <button type="submit" class="an-btn an-btn-danger">Clear all analytics data</button>
+<h2>{{ _("Delete what was recorded") }}</h2>
+<details>
+  <summary>{{ _("Delete everything") }}</summary>
+  <p>{{ _("This deletes every visit, visitor and operation that was counted. You can't undo it.") }}</p>
+  <form method="post" action="{{ clear_url }}">
+    {{ csrf_field() }}
+    <button class="danger" type="submit">{{ _("Delete everything") }}</button>
   </form>
-</section>
+</details>
 {% endif %}
 {% endblock %}

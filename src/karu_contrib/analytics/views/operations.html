@@ -1,73 +1,49 @@
 {% extends "analytics::layout" %}
-{% block title %}Operations{% endblock %}
-{% block heading %}Operations Analytics{% endblock %}
-
+{% from "analytics_frame::parts" import chart_panel, kinds, windows_nav %}
+{% block title %}{{ _("Operations") }}{% endblock %}
 {% block content %}
-<div class="an-toolbar" role="navigation" aria-label="Time window">
-  {% for win in windows %}
-    <a href="{{ nav.operations }}?window={{ win }}{% if summary.active_category %}&amp;category={{ summary.active_category }}{% endif %}" class="an-pill {% if win == active_window %}active{% endif %}">{{ win }}</a>
-  {% endfor %}
+{{ windows_nav(_("Time"), nav.operations ~ ("?" ~ {"category": summary.active_category} | urlencode if summary.active_category else ""), windows, active_window) }}
+{{ kinds(_("Kind"), category_links) }}
+<dl class="stats">
+  <div><dt>{{ _("Operations") }}</dt><dd>{{ number(summary.total_operations) }}</dd></div>
+  <div><dt>{{ _("Failed") }}</dt><dd{% if summary.operation_errors %} class="is-bad"{% endif %}>{{ number(summary.operation_errors) }}</dd></div>
+  <div><dt>{{ _("Part that failed") }}</dt><dd{% if summary.operation_errors %} class="is-bad"{% endif %}>{{ percent(summary.operation_error_rate_pct) }}</dd></div>
+</dl>
+<div class="panels">
+  {{ chart_panel(_("Operations over time"), chart, _("All operations"), _("Failed") if summary.operation_errors else "", _("Nothing ran in this time."), bad=True) }}
 </div>
-
-<div class="an-toolbar" role="navigation" aria-label="Operation category">
-  <a href="{{ nav.operations }}?window={{ active_window }}" class="an-pill {% if not summary.active_category %}active{% endif %}">All categories</a>
-  {% for cat in summary.categories %}
-    <a href="{{ nav.operations }}?window={{ active_window }}&amp;category={{ cat.category }}" class="an-pill {% if summary.active_category == cat.category %}active{% endif %}">{{ cat.category }} ({{ cat.count }})</a>
-  {% endfor %}
+{% if summary.rows %}
+<h2>{{ _("Most frequent") }}</h2>
+<div class="scroll rows" role="region" aria-label="{{ _('Most frequent') }}" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ _("Operation") }}</th>
+        <th scope="col">{{ _("Kind") }}</th>
+        <th scope="col">{{ _("Times") }}</th>
+        <th scope="col">{{ _("Failed") }}</th>
+        <th scope="col">{{ _("Average") }}</th>
+        <th scope="col">{{ _("Most") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in summary.rows %}
+      <tr>
+        <td class="open text"><span class="code">{{ row.key }}</span></td>
+        <td><span class="pill num">{{ word(row.category) }}</span></td>
+        <td class="num" data-label="{{ _('Times') }}">{{ number(row.count) }}</td>
+        <td class="num" data-label="{{ _('Failed') }}">{% if row.error_count %}<span class="pill bad num">{{ number(row.error_count) }} ({{ percent(row.error_rate_pct) }})</span>{% else %}0{% endif %}</td>
+        <td class="num" data-label="{{ _('Average') }}">{{ measured(row.category, row.avg_value) }}</td>
+        <td class="num" data-label="{{ _('Most') }}">{{ measured(row.category, row.max_value) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
 </div>
-
-<section class="an-kpis" aria-label="Operation metrics">
-  <div class="an-kpi">
-    <div class="an-kpi-label">Total operations</div>
-    <div class="an-kpi-value">{{ summary.total_operations }}</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Errors</div>
-    <div class="an-kpi-value">{{ summary.operation_errors }}</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Error rate</div>
-    <div class="an-kpi-value">{{ "%.1f"|format(summary.operation_error_rate_pct) }}%</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Tracked categories</div>
-    <div class="an-kpi-value">{{ summary.categories|length }}</div>
-  </div>
-</section>
-
-<section class="an-card">
-  <h2>Operation breakdown</h2>
-  {% if summary.rows %}
-    <div class="an-table-wrap">
-      <table class="an-table">
-        <thead>
-          <tr>
-            <th>Category</th>
-            <th>Operation</th>
-            <th class="an-num">Count</th>
-            <th class="an-num">Errors</th>
-            <th class="an-num">Error %</th>
-            <th class="an-num">Avg</th>
-            <th class="an-num">Max</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in summary.rows %}
-            <tr>
-              <td><span class="an-badge">{{ row.category }}</span></td>
-              <td>{{ row.key }}</td>
-              <td class="an-num">{{ row.count }}</td>
-              <td class="an-num">{{ row.error_count }}</td>
-              <td class="an-num">{{ "%.1f"|format(row.error_rate_pct) }}%</td>
-              <td class="an-num">{{ "%.1f"|format(row.avg_value) }}</td>
-              <td class="an-num">{{ "%.1f"|format(row.max_value) }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="an-empty">No operations recorded for this filter yet. Track custom events with <code>await analytics.track("order.placed")</code>.</p>
-  {% endif %}
-</section>
+{% else %}
+<div class="nothing">
+  <p>{{ _("Nothing ran in this time.") }}</p>
+  <p>{{ _("Your own events appear here too. Record one with:") }} <code>await analytics.track("order.placed")</code></p>
+</div>
+{% endif %}
 {% endblock %}

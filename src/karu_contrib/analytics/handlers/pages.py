@@ -5,6 +5,7 @@ from __future__ import annotations
 from karu.web import Request, Response
 
 from karu_contrib.analytics.buffer import flush
+from karu_contrib.analytics.formats import visit_chart, window_labels
 from karu_contrib.analytics.pages import page
 from karu_contrib.analytics.store import WINDOWS, pages_summary
 
@@ -22,7 +23,8 @@ async def index(request: Request) -> Response:
         "pages",
         {
             "summary": summary,
-            "windows": tuple(WINDOWS.keys()),
+            "chart": visit_chart(summary.series, active_window),
+            "windows": window_labels(),
             "active_window": active_window,
         },
         section="pages",

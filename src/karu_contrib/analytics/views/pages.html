@@ -1,152 +1,37 @@
 {% extends "analytics::layout" %}
-{% block title %}Page Visits{% endblock %}
-{% block heading %}Page Visits &amp; Attribution{% endblock %}
-
+{% from "analytics::_parts" import ranking with context %}
+{% from "analytics_frame::parts" import chart_panel, windows_nav %}
+{% block title %}{{ _("Page visits") }}{% endblock %}
 {% block content %}
-<div class="an-toolbar" role="navigation" aria-label="Time window">
-  {% for win in windows %}
-    <a href="{{ nav.pages }}?window={{ win }}" class="an-pill {% if win == active_window %}active{% endif %}">{{ win }}</a>
+{{ windows_nav(_("Time"), nav.pages, windows, active_window) }}
+<dl class="stats">
+  <div><dt>{{ _("Page views") }}</dt><dd>{{ number(summary.page_views) }}</dd></div>
+  <div><dt>{{ _("Visitors") }}</dt><dd>{{ number(summary.unique_visitors) }}</dd></div>
+  <div><dt>{{ _("Average time to answer") }}</dt><dd>{{ duration(summary.avg_page_ms) }}</dd></div>
+</dl>
+<div class="panels">
+  {{ chart_panel(_("Page views over time"), chart, _("Page views"), _("Visitors"), _("No page was visited in this time.")) }}
+  {{ ranking(_("Top pages"), summary.top_pages, _("The pages that people visit will be here."), details="visitors", code=True) }}
+  {{ ranking(_("Top routes"), summary.top_routes, _("No routes in this time."), details="time", code=True) }}
+</div>
+<h2>{{ _("Where visitors come from") }}</h2>
+<div class="panels">
+  {{ ranking(_("Other sites"), summary.referrers, _("No links from other sites in this time.")) }}
+  {% if summary.utm_sources or summary.utm_mediums or summary.utm_campaigns %}
+  {% for title, rows in ((_("Campaigns"), summary.utm_campaigns), (_("Campaign sources"), summary.utm_sources), (_("Campaign media"), summary.utm_mediums)) if rows %}
+  {{ ranking(title, rows, "") }}
+  {% endfor %}
+  {% else %}
+  <section class="panel">
+    <div class="panel-head"><h2>{{ _("Campaigns") }}</h2></div>
+    <p class="empty">{{ _("Add utm_source, utm_medium or utm_campaign to the links you share, and their visits will be here.") }}</p>
+  </section>
+  {% endif %}
+</div>
+<h2>{{ _("What visitors use") }}</h2>
+<div class="panels">
+  {% for title, rows in ((_("Devices"), summary.devices), (_("Browsers"), summary.browsers), (_("Operating systems"), summary.operating_systems), (_("Languages"), summary.locales)) %}
+  {{ ranking(title, rows, _("Nothing in this time.")) }}
   {% endfor %}
 </div>
-
-<section class="an-kpis" aria-label="Page visit metrics">
-  <div class="an-kpi">
-    <div class="an-kpi-label">Page views</div>
-    <div class="an-kpi-value">{{ summary.page_views }}</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Unique visitors</div>
-    <div class="an-kpi-value">{{ summary.unique_visitors }}</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Avg response time</div>
-    <div class="an-kpi-value">{{ "%.1f"|format(summary.avg_page_ms) }} ms</div>
-  </div>
-  <div class="an-kpi">
-    <div class="an-kpi-label">Top referrers</div>
-    <div class="an-kpi-value">{{ summary.referrers|length }}</div>
-  </div>
-</section>
-
-<section class="an-grid an-grid-2">
-  <div class="an-card">
-    <h2>Top pages</h2>
-    {% if summary.top_pages %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Path</th><th class="an-num">Views</th><th class="an-num">Unique</th><th class="an-num">Share</th></tr></thead>
-          <tbody>
-            {% for row in summary.top_pages %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ row.uniques }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">No page visits recorded in this window.</p>
-    {% endif %}
-  </div>
-
-  <div class="an-card">
-    <h2>Top routes</h2>
-    {% if summary.top_routes %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Route</th><th class="an-num">Views</th><th class="an-num">Avg ms</th></tr></thead>
-          <tbody>
-            {% for row in summary.top_routes %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.avg_ms) }}</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">No matched routes recorded in this window.</p>
-    {% endif %}
-  </div>
-
-  <div class="an-card">
-    <h2>Referrers</h2>
-    {% if summary.referrers %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Source host</th><th class="an-num">Views</th><th class="an-num">Share</th></tr></thead>
-          <tbody>
-            {% for row in summary.referrers %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">No external referrers recorded in this window.</p>
-    {% endif %}
-  </div>
-
-  <div class="an-card">
-    <h2>UTM sources, mediums &amp; campaigns</h2>
-    {% if summary.utm_sources or summary.utm_mediums or summary.utm_campaigns %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Tag</th><th class="an-num">Views</th><th class="an-num">Share</th></tr></thead>
-          <tbody>
-            {% for row in summary.utm_sources %}
-              <tr><td>source: {{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-            {% for row in summary.utm_mediums %}
-              <tr><td>medium: {{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-            {% for row in summary.utm_campaigns %}
-              <tr><td>campaign: {{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">Add <code>utm_source</code>, <code>utm_medium</code>, or <code>utm_campaign</code> query parameters to track campaigns.</p>
-    {% endif %}
-  </div>
-
-  <div class="an-card">
-    <h2>Devices &amp; browsers</h2>
-    {% if summary.devices or summary.browsers %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Segment</th><th class="an-num">Views</th><th class="an-num">Share</th></tr></thead>
-          <tbody>
-            {% for row in summary.devices %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-            {% for row in summary.browsers %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">No device or browser data recorded yet.</p>
-    {% endif %}
-  </div>
-
-  <div class="an-card">
-    <h2>Operating systems &amp; locales</h2>
-    {% if summary.operating_systems or summary.locales %}
-      <div class="an-table-wrap">
-        <table class="an-table">
-          <thead><tr><th>Segment</th><th class="an-num">Views</th><th class="an-num">Share</th></tr></thead>
-          <tbody>
-            {% for row in summary.operating_systems %}
-              <tr><td>{{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-            {% for row in summary.locales %}
-              <tr><td>locale: {{ row.key }}</td><td class="an-num">{{ row.views }}</td><td class="an-num">{{ "%.1f"|format(row.share_pct) }}%</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="an-empty">No OS or locale data recorded yet.</p>
-    {% endif %}
-  </div>
-</section>
 {% endblock %}

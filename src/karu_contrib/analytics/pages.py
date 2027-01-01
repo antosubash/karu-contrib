@@ -10,6 +10,8 @@ from karu.view import view
 from karu.web import Request, Response
 
 from karu_contrib.analytics.buffer import recording_paused
+from karu_contrib.analytics.formats import number_formats
+from karu_contrib.analytics.menu import menu_groups, menu_shortcuts
 from karu_contrib.analytics.middleware import can_manage_now
 from karu_contrib.analytics.settings import ANALYTICS_RECORDING
 
@@ -29,21 +31,19 @@ async def page(
     section: str,
     status: int = 200,
 ) -> Response:
-    """Render ``analytics::<template>`` with shared navigation, recording state, and flashes."""
+    """Render ``analytics::<template>`` with the menu and the state of the recording."""
     with recording_paused():
         recording = bool(await require_app("karu_analytics").settings.get(ANALYTICS_RECORDING))
     can_manage = await can_manage_now()
-    csrf_token = request.session.token()
-    flash_status = request.session.get("analytics_status")
-    flash_problem = request.session.get("analytics_problem")
+    groups = menu_groups(request.app, route_url)
     context = {
         **data,
         "section": section,
         "recording": recording,
         "can_manage": can_manage,
-        "csrf_token": csrf_token,
-        "flash_status": flash_status,
-        "flash_problem": flash_problem,
+        "menu_groups": groups,
+        "menu_shortcuts": menu_shortcuts(groups),
+        **number_formats(),
         "nav": {
             "overview": route_url("overview"),
             "pages": route_url("pages.index"),
@@ -51,6 +51,5 @@ async def page(
             "settings": route_url("settings.index"),
             "toggle_recording": route_url("settings.toggle_recording"),
         },
-        "route_url": route_url,
     }
     return view(f"analytics::{template}", context, status=status)

@@ -1,5 +1,5 @@
 {# What several pages of the monitor show in the same way. #}
-{% from "monitor_frame::parts" import icon %}
+{% from "monitor_frame::parts" import icon, rank %}
 
 {# The code that a request was answered with, or how something else ended. #}
 {% macro status_pill(status) %}
@@ -58,12 +58,8 @@
   <ol class="rank">
     {% for row in rows %}
     {% set value = row.max_ms if by == "time" else row.count %}
-    <li>
-      <span class="rank-name code">{{ row.key }}</span>
-      <span class="rank-value">{{ duration(value) if by == "time" else number(value) }}</span>
-      <svg class="rank-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="is" width="{{ [value * 100 / most, 1] | max | round(1) }}" height="4"/></svg>
-      {% if with_average %}<span class="count rank-more">{{ ngettext("{n} time, {average} on average", "{n} times, {average} on average", row.count, average=duration(row.avg_ms)) }}</span>{% endif %}
-    </li>
+    {% set more = ngettext("{n} time, {average} on average", "{n} times, {average} on average", row.count, average=duration(row.avg_ms)) if with_average else "" %}
+    {{ rank(row.key, duration(value) if by == "time" else number(value), value * 100 / most, more) }}
     {% endfor %}
   </ol>
   {% else %}{{ empty(nothing) }}{% endif %}

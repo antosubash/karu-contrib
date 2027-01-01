@@ -153,3 +153,94 @@
 </nav>
 {% endif %}
 {% endmacro %}
+
+{# The times that a page can show, in one line also on the smallest phone. #}
+{% macro windows_nav(label, url, windows, open) %}
+<nav class="kinds windows" aria-label="{{ label }}">
+  {% for key, name in windows %}<a href="{{ url }}{{ "&" if "?" in url else "?" }}window={{ key }}"{% if key == open %} aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+</nav>
+{% endmacro %}
+
+{# A chart from figures.py. "whole" and "part" say what its two colors mean, and "bad" is for a part
+   that went wrong. A chart without a part has one color. #}
+{% macro chart_panel(title, chart, whole, part, nothing, bad=False) %}
+<section class="panel wide">
+  <div class="panel-head">
+    <h2>{{ title }}</h2>
+    {% if chart.most %}<span class="count">{{ chart.most }}</span>{% endif %}
+  </div>
+  {% if chart.most %}
+  <svg class="chart{{ " has-errors" if bad }}" viewBox="0 0 {{ chart.bars | length * 10 }} 100" preserveAspectRatio="none" role="img" aria-label="{{ title }}. {{ chart.most }}">
+    {% for bar in chart.bars %}
+    <g><title>{{ bar.text }}</title>
+      <rect class="chart-hit" x="{{ loop.index0 * 10 }}" width="10" height="100"/>
+      <rect class="chart-bar" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - bar.height }}" width="8" height="{{ bar.height }}"/>
+      {% if bar.part_height %}<rect class="chart-part" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - bar.part_height }}" width="8" height="{{ bar.part_height }}"/>{% endif %}
+    </g>
+    {% endfor %}
+  </svg>
+  <p class="chart-axis" aria-hidden="true">{% for time in chart.axis %}<span>{{ time }}</span>{% endfor %}</p>
+  {% if part %}<p class="count chart-key{{ " has-errors" if bad }}"><span class="chart-key-bar"></span>{{ whole }} <span class="chart-key-part"></span>{{ part }}</p>{% endif %}
+  {% else %}<p class="empty">{{ nothing }}</p>{% endif %}
+</section>
+{% endmacro %}
+
+{# One row of a ranking, an <ol class="rank">. "share" is how long its bar is, in percent,
+   and "code" is for a name from the code, such as a route. #}
+{% macro rank(name, value, share, more="", url="", code=True) %}
+<li>
+  <span class="rank-name{{ " code" if code }}">{% if url %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</span>
+  <span class="rank-value">{{ value }}</span>
+  <svg class="rank-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="is" width="{{ [share, 1] | max | round(1) }}" height="4"/></svg>
+  {% if more %}<span class="count rank-more">{{ more }}</span>{% endif %}
+</li>
+{% endmacro %}
+
+{# The live settings from settings.py, each with its own form. #}
+{% macro settings_table(rows, can_manage) %}
+<div class="scroll" role="region" aria-label="{{ _('Setting') }}" tabindex="0">
+  <table class="settings-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ _("Setting") }}</th>
+        <th scope="col">{{ _("Value") }}</th>
+        <th scope="col">{{ _("Default") }}</th>
+        <th scope="col"><span class="unseen">{{ _("Reset") }}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr id="setting-{{ row.key }}">
+        <td class="setting-meta">
+          <strong>{{ _(row.label) }}</strong>
+          <div class="code">{{ row.key }}</div>
+          {% if row.description %}<p class="hint">{{ _(row.description) }}</p>{% endif %}
+        </td>
+        <td class="setting-value">
+          {% if can_manage %}
+          <form method="post" action="{{ row.save_url }}" class="setting-form">
+            {{ csrf_field() }}
+            {% if row.kind == "bool" %}
+            <label class="check"><input type="checkbox" name="value" value="true"{% if row.value %} checked{% endif %}> {{ _("On") }}</label>
+            {% else %}
+            <input name="value" value="{{ row.value }}" aria-label="{{ _(row.label) }}"{% if row.kind == "int" %} type="number" step="1"{% elif row.kind == "float" %} type="number" step="any"{% endif %}>
+            {% endif %}
+            <button class="quiet" type="submit" aria-label="{{ _('Save') }}: {{ _(row.label) }}">{{ _("Save") }}</button>
+          </form>
+          {% else %}{{ (_("On") if row.value else _("Off")) if row.kind == "bool" else row.value }}{% endif %}
+        </td>
+        <td data-label="{{ _('Default') }}">{{ row.default_text }}</td>
+        <td class="row-buttons">
+          {% if can_manage and row.reset_url %}
+          <form method="post" action="{{ row.reset_url }}">
+            {{ csrf_field() }}
+            <button class="quiet" type="submit" aria-label="{{ _('Reset') }}: {{ _(row.label) }}">{{ _("Reset") }}</button>
+          </form>
+          {% else %}<span class="empty">—</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

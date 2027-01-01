@@ -50,3 +50,36 @@ msgstr "Siguiente"
 #: views/parts.html
 msgid "Page {page} of {total}"
 msgstr "Página {page} de {total}"
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "Empty"
+msgstr "Vacío"
+
+msgid "Most at {time}: {n}"
+msgstr "Máximo a las {time}: {n}"
+
+msgid "Off"
+msgstr "No"
+
+msgid "On"
+msgstr "Sí"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Setting"
+msgstr "Ajuste"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "{n} ms"
+msgstr "{n} ms"
+
+msgid "{n} s"
+msgstr "{n} s"

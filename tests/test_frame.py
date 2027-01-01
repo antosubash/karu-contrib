@@ -19,7 +19,8 @@ def test_every_icon_of_a_link_is_drawn() -> None:
 
 @pytest.mark.parametrize("language", ["ar", "es"])
 def test_every_text_is_translated(language: str) -> None:
-    pages = "".join(page.read_text("utf-8") for page in VIEWS.glob("*.html"))
-    texts = set(re.findall(r'_\(["\'](.+?)["\']\)', pages))
+    files = (*VIEWS.glob("*.html"), *frame._HERE.glob("*.py"))
+    source = "".join(file.read_text("utf-8") for file in files)
+    texts = set(re.findall(r'\b_\(["\'](.+?)["\'][,)]', source))
     catalogue = (frame._HERE / "locales" / language / "LC_MESSAGES/messages.po").read_text("utf-8")
     assert texts == set(re.findall(r'^msgid "(.+)"$', catalogue, re.M))
