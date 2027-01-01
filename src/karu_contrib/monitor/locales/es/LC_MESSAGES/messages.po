@@ -1,0 +1,622 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+
+msgid "1 hour"
+msgstr "1 hora"
+
+msgid "6 hours"
+msgstr "6 horas"
+
+msgid "24 hours"
+msgstr "24 horas"
+
+msgid "7 days"
+msgstr "7 días"
+
+msgid "A change here is lost when the app restarts, and other processes don't see it. Set SETTINGS_STORE=database, and add settings_migration() to your migrations."
+msgstr "Un cambio hecho aquí se pierde cuando la aplicación se reinicia, y otros procesos no lo ven. Usa SETTINGS_STORE=database y añade settings_migration() a tus migraciones."
+
+msgid "A change works at once, without a restart."
+msgstr "Un cambio funciona al momento, sin reiniciar."
+
+msgid "Activity"
+msgstr "Actividad"
+
+msgid "Admin"
+msgstr "Administración"
+
+msgid "Aggregate retention (days)"
+msgstr "Días que se guardan los totales"
+
+msgid "All"
+msgstr "Todo"
+
+msgid "All requests"
+msgstr "Todas las peticiones"
+
+msgid "All that is stored"
+msgstr "Todo lo guardado"
+
+msgid "Always record errors"
+msgstr "Registrar siempre los errores"
+
+msgid "Always store 5xx responses and uncaught exceptions even when sampled down."
+msgstr "Guarda siempre las respuestas 5xx y las excepciones no controladas, aunque se registre solo una parte."
+
+msgid "Answered with an error"
+msgstr "Respondidas con un error"
+
+msgid "Average"
+msgstr "Media"
+
+msgid "Batch"
+msgstr "Grupo de ejecución"
+
+msgid "Broadcasts"
+msgstr "Emisiones"
+
+msgid "Cache"
+msgstr "Caché"
+
+msgid "Class"
+msgstr "Clase"
+
+msgid "Comma-separated URL path prefixes skipped by the HTTP watcher."
+msgstr "Comienzos de ruta, separados por comas, que no se registran."
+
+msgid "Commands"
+msgstr "Comandos"
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Database"
+msgstr "Base de datos"
+
+msgid "Days to keep time-bucketed aggregate rollups when monitor:prune runs."
+msgstr "Días de totales que monitor:prune conserva."
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "Delete everything"
+msgstr "Borrar todo"
+
+msgid "Delete what was recorded"
+msgstr "Borrar lo registrado"
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Empty"
+msgstr "Vacío"
+
+msgid "Errors"
+msgstr "Errores"
+
+msgid "Exception"
+msgstr "Excepción"
+
+msgid "Exceptions"
+msgstr "Excepciones"
+
+msgid "Exceptions in this request"
+msgstr "Excepciones de esta petición"
+
+msgid "Failed"
+msgstr "Con error"
+
+msgid "Flag and record HTTP requests slower than this duration."
+msgstr "Marca y registra las peticiones HTTP que tardan más que esto."
+
+msgid "Flag and record SQL queries slower than this duration."
+msgstr "Marca y registra las consultas SQL que tardan más que esto."
+
+msgid "Fraction (0.0 to 1.0) of normal requests and batches recorded in full detail."
+msgstr "Parte (de 0.0 a 1.0) de las peticiones normales que se registra con todo detalle."
+
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Guest"
+msgstr "Visitante"
+
+msgid "HTTP calls"
+msgstr "Llamadas HTTP"
+
+msgid "Headers and query"
+msgstr "Cabeceras y parámetros"
+
+msgid "Hours to keep detailed activity entries when monitor:prune runs."
+msgstr "Horas de actividad detallada que monitor:prune conserva."
+
+msgid "IP address"
+msgstr "Dirección IP"
+
+msgid "Ignored path prefixes"
+msgstr "Rutas que no se registran"
+
+msgid "Jobs"
+msgstr "Tareas en cola"
+
+msgid "Kind"
+msgstr "Clase de consulta"
+
+msgid "Last 24 hours"
+msgstr "Últimas 24 horas"
+
+msgid "Last time"
+msgstr "Última vez"
+
+msgid "Logins"
+msgstr "Accesos"
+
+msgid "Logs"
+msgstr "Registros"
+
+msgid "Mail"
+msgstr "Correo"
+
+msgid "Maintain time-bucketed throughput, error rate, and slowest leaderboards even when sampling is 0%."
+msgstr "Guarda los totales por tiempo, los errores y lo más lento, aunque no se registre ninguna petición completa."
+
+msgid "Max payload size (bytes)"
+msgstr "Tamaño máximo de los datos (bytes)"
+
+msgid "Maximum size of stored request/response payloads and SQL text before truncation."
+msgstr "Tamaño máximo de los datos y del texto SQL guardados. Lo que pasa de ahí se corta."
+
+msgid "Models"
+msgstr "Modelos"
+
+msgid "Monitor"
+msgstr "Monitor"
+
+msgid "Most active users"
+msgstr "Usuarios más activos"
+
+#, python-brace-format
+msgid "Most at {time}: {n}"
+msgstr "Máximo a las {time}: {n}"
+
+msgid "Most frequent exceptions"
+msgstr "Excepciones más frecuentes"
+
+msgid "N+1 duplicate query threshold"
+msgstr "Consultas repetidas para avisar de N+1"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Newest exceptions"
+msgstr "Excepciones más recientes"
+
+msgid "Newest first"
+msgstr "Primero lo más reciente"
+
+msgid "Newest requests"
+msgstr "Peticiones más recientes"
+
+msgid "No exceptions in this time."
+msgstr "Sin excepciones en este tiempo."
+
+msgid "No exceptions yet."
+msgstr "Aún no hay excepciones."
+
+msgid "No queries were recorded for this request."
+msgstr "No se registró ninguna consulta de esta petición."
+
+msgid "No queries yet."
+msgstr "Aún no hay consultas."
+
+msgid "No queries yet. Open a page of your app that reads the database."
+msgstr "Aún no hay consultas. Abre una página de tu aplicación que lea la base de datos."
+
+msgid "No requests of signed-in users in this time."
+msgstr "Sin peticiones de usuarios con sesión en este tiempo."
+
+msgid "No requests were recorded in this time."
+msgstr "No se registró ninguna petición en este tiempo."
+
+msgid "No requests yet."
+msgstr "Aún no hay peticiones."
+
+msgid "No requests yet. Open a page of your app to see it here."
+msgstr "Aún no hay peticiones. Abre una página de tu aplicación para verla aquí."
+
+msgid "No routes yet."
+msgstr "Aún no hay rutas."
+
+msgid "No stack trace was recorded."
+msgstr "No se registró la traza."
+
+msgid "None yet."
+msgstr "Aún no hay ninguna."
+
+msgid "Not accepted"
+msgstr "No aceptadas"
+
+msgid "Nothing matches."
+msgstr "Nada coincide."
+
+msgid "Nothing yet. Jobs, mails, sign-ins and more will show up here."
+msgstr "Aún no hay nada. Aquí aparecerán tareas, correos, accesos y más."
+
+msgid "Number of identical normalized SQL queries in one batch before flagging N+1."
+msgstr "Cuántas consultas SQL iguales en una petición se marcan como N+1."
+
+msgid "Off"
+msgstr "No"
+
+msgid "On"
+msgstr "Sí"
+
+msgid "Open the monitor"
+msgstr "Abrir el monitor"
+
+msgid "Opt-in watcher recording model creates, updates, deletes, and restores."
+msgstr "Registra cuando se crean, cambian, borran y recuperan modelos. Está apagado si no lo activas."
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Passwords, tokens and other secrets are left out."
+msgstr "Las contraseñas, los tokens y otros secretos no se guardan."
+
+msgid "Path"
+msgstr "Ruta"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Pause or resume recording activity entries without restarting."
+msgstr "Pausa o reanuda el registro sin reiniciar."
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Production aggregates enabled"
+msgstr "Guardar totales"
+
+msgid "Queries"
+msgstr "Consultas"
+
+msgid "Queries in this request"
+msgstr "Consultas de esta petición"
+
+msgid "Query"
+msgstr "Consulta"
+
+msgid "Read"
+msgstr "Lectura"
+
+msgid "Read from a replica"
+msgstr "Lectura de una réplica"
+
+msgid "Record CLI command executions, exit codes, and duration."
+msgstr "Registra los comandos, su código de salida y su duración."
+
+msgid "Record WARNING, ERROR, and CRITICAL structured log entries."
+msgstr "Registra los mensajes WARNING, ERROR y CRITICAL."
+
+msgid "Record cache hits, misses, writes, and forgets."
+msgstr "Registra aciertos, fallos, escrituras y borrados de la caché."
+
+msgid "Record delivered emails with subject, recipients, and scrubbed preview."
+msgstr "Registra los correos enviados con asunto, destinatarios y un resumen sin secretos."
+
+msgid "Record durable workflow completions, cancellations, and failures."
+msgstr "Registra los flujos de trabajo terminados, cancelados y con error."
+
+msgid "Record executed SQL queries with slow and N+1 detection."
+msgstr "Registra las consultas SQL y marca las lentas y las repetidas (N+1)."
+
+msgid "Record incoming HTTP requests and response metadata."
+msgstr "Registra las peticiones HTTP y los datos de su respuesta."
+
+msgid "Record outbound karu.httpclient requests, status codes, and latency."
+msgstr "Registra las peticiones de karu.httpclient, su respuesta y su duración."
+
+msgid "Record published WebSocket broadcast events and channels."
+msgstr "Registra los eventos emitidos por WebSocket y sus canales."
+
+msgid "Record queued job executions and failures."
+msgstr "Registra las tareas en cola y sus errores."
+
+msgid "Record reported exceptions with grouped stack traces."
+msgstr "Registra las excepciones, agrupadas por su traza."
+
+msgid "Record scheduled task completions, skips, and failures."
+msgstr "Registra las tareas programadas terminadas, omitidas y con error."
+
+msgid "Record sign-ins, failed logins, throttles, and 2FA security events."
+msgstr "Registra accesos, intentos fallidos, bloqueos y eventos de la verificación en dos pasos."
+
+msgid "Recording"
+msgstr "Registrando"
+
+msgid "Recording enabled"
+msgstr "Registrar"
+
+msgid "Recording goes on."
+msgstr "El registro continúa."
+
+msgid "Recording is paused, so nothing new is added here."
+msgstr "El registro está en pausa, así que aquí no se añade nada nuevo."
+
+msgid "Recording is paused."
+msgstr "El registro está en pausa."
+
+msgid "Repeated"
+msgstr "Repetidas"
+
+msgid "Repeated queries (N+1)"
+msgstr "Consultas repetidas (N+1)"
+
+msgid "Request"
+msgstr "Petición"
+
+msgid "Requests"
+msgstr "Peticiones"
+
+msgid "Requests over time"
+msgstr "Peticiones a lo largo del tiempo"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Retention window (hours)"
+msgstr "Horas que se guarda la actividad"
+
+msgid "Route"
+msgstr "Ruta de la aplicación"
+
+msgid "SQL"
+msgstr "SQL"
+
+msgid "Sample rate"
+msgstr "Parte que se registra"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Schedule"
+msgstr "Tareas programadas"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Setting"
+msgstr "Ajuste"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Show all"
+msgstr "Ver todo"
+
+msgid "Slow"
+msgstr "Lentas"
+
+msgid "Slow queries"
+msgstr "Consultas lentas"
+
+msgid "Slow query threshold (ms)"
+msgstr "Consulta lenta a partir de (ms)"
+
+msgid "Slow request threshold (ms)"
+msgstr "Petición lenta a partir de (ms)"
+
+msgid "Slow, repeated and failed queries"
+msgstr "Consultas lentas, repetidas y con error"
+
+msgid "Slowest"
+msgstr "Máximo"
+
+msgid "Slowest queries"
+msgstr "Consultas más lentas"
+
+msgid "Slowest routes"
+msgstr "Rutas más lentas"
+
+msgid "Stack trace"
+msgstr "Traza"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Status, such as 500"
+msgstr "Estado, como 500"
+
+#, python-brace-format
+msgid "Stored: {requests} requests, {slow} slow queries and {repeated} repeated ones (N+1)."
+msgstr "Guardado: {requests} peticiones, {slow} consultas lentas y {repeated} repetidas (N+1)."
+
+msgid "The monitor is off. Set MONITOR_ENABLED=true and restart the app to use it."
+msgstr "El monitor está apagado. Usa MONITOR_ENABLED=true y reinicia la aplicación para usarlo."
+
+msgid "The same ones together, newest first"
+msgstr "Las iguales van juntas, primero lo más reciente"
+
+msgid "This deletes every request, query, exception and number of the monitor. You can't undo it."
+msgstr "Esto borra todas las peticiones, consultas, excepciones y cifras del monitor. No se puede deshacer."
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "Times"
+msgstr "Veces"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "User"
+msgstr "Usuario"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Values"
+msgstr "Valores"
+
+msgid "Watch HTTP requests"
+msgstr "Registrar peticiones HTTP"
+
+msgid "Watch ORM model events"
+msgstr "Registrar eventos de modelos"
+
+msgid "Watch SQL queries"
+msgstr "Registrar consultas SQL"
+
+msgid "Watch auth events"
+msgstr "Registrar accesos"
+
+msgid "Watch broadcasts"
+msgstr "Registrar emisiones"
+
+msgid "Watch cache operations"
+msgstr "Registrar la caché"
+
+msgid "Watch console commands"
+msgstr "Registrar comandos"
+
+msgid "Watch exceptions"
+msgstr "Registrar excepciones"
+
+msgid "Watch outgoing HTTP"
+msgstr "Registrar llamadas HTTP"
+
+msgid "Watch queue jobs"
+msgstr "Registrar tareas en cola"
+
+msgid "Watch scheduled tasks"
+msgstr "Registrar tareas programadas"
+
+msgid "Watch sent mail"
+msgstr "Registrar correos enviados"
+
+msgid "Watch warning/error logs"
+msgstr "Registrar avisos y errores"
+
+msgid "Watch workflows"
+msgstr "Registrar flujos de trabajo"
+
+msgid "What"
+msgstr "Qué"
+
+msgid "When"
+msgstr "Cuándo"
+
+msgid "Where"
+msgstr "Dónde"
+
+msgid "Which to show"
+msgstr "Qué mostrar"
+
+msgid "Workflows"
+msgstr "Flujos de trabajo"
+
+msgid "Write"
+msgstr "Escritura"
+
+msgid "Writing"
+msgstr "De escritura"
+
+#, python-brace-format
+msgid "{file}:{line} in {function}"
+msgstr "{file}:{line} en {function}"
+
+#, python-brace-format
+msgid "{name} has its default again."
+msgstr "{name} vuelve a tener su valor predeterminado."
+
+#, python-brace-format
+msgid "{name} was saved."
+msgstr "{name} se guardó."
+
+#, python-brace-format
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#, python-brace-format
+msgid "{n} s"
+msgstr "{n} s"
+
+#, python-brace-format
+msgid "{n}, which took {time}"
+msgstr "{n}, que tardaron {time}"
+
+#, python-brace-format
+msgid "{time}: {requests} requests, {errors} errors"
+msgstr "{time}: {requests} peticiones, {errors} errores"
+
+#, python-brace-format
+msgid "{n} entry was deleted."
+msgid_plural "{n} entries were deleted."
+msgstr[0] "Se borró {n} entrada."
+msgstr[1] "Se borraron {n} de entradas."
+msgstr[2] "Se borraron {n} entradas."
+
+#, python-brace-format
+msgid "{n} time, {average} on average"
+msgid_plural "{n} times, {average} on average"
+msgstr[0] "{n} vez, {average} de media"
+msgstr[1] "{n} de veces, {average} de media"
+msgstr[2] "{n} veces, {average} de media"
+
+msgid "ok"
+msgstr "bien"
+
+msgid "failed"
+msgstr "con error"
+
+msgid "error"
+msgstr "error"
+
+msgid "not accepted"
+msgstr "no aceptada"
+
+msgid "exception"
+msgstr "excepción"
+
+msgid "critical"
+msgstr "crítico"
+
+msgid "warning"
+msgstr "aviso"
+
+msgid "skipped"
+msgstr "omitida"
+
+msgid "cancelled"
+msgstr "cancelado"
+
+msgid "slow"
+msgstr "lenta"
+
+msgid "repeated"
+msgstr "repetida"
+
+msgid "hit"
+msgstr "acierto"
+
+msgid "miss"
+msgstr "fallo"
+
+msgid "forget"
+msgstr "borrado"
+
+msgid "write"
+msgstr "escritura"
+
+msgid "replica"
+msgstr "réplica"
+
+msgid "Times run together"
+msgstr "Veces que se ejecutó junta"

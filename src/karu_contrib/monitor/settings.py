@@ -8,6 +8,7 @@ from typing import Any
 from karu import require_app
 from karu.auth import Ability
 from karu.brand import Brand, ThemeStylesheet
+from karu.i18n import gettext_noop as _
 from karu.settings import Setting
 
 __all__ = [
@@ -59,77 +60,79 @@ def _check_positive_int(minimum: int, label: str) -> Any:
 MONITOR_RECORDING: Setting[bool] = Setting(
     key="monitor.recording",
     default=True,
-    label="Recording enabled",
-    description="Pause or resume recording activity entries without restarting.",
+    label=_("Recording enabled"),
+    description=_("Pause or resume recording activity entries without restarting."),
     group="monitor",
 )
 MONITOR_SAMPLE_RATE: Setting[float] = Setting(
     key="monitor.sample_rate",
     default=1.0,
-    label="Sample rate",
-    description="Fraction (0.0 to 1.0) of normal requests and batches recorded in full detail.",
+    label=_("Sample rate"),
+    description=_("Fraction (0.0 to 1.0) of normal requests and batches recorded in full detail."),
     group="monitor",
     validator=_check_sample_rate,
 )
 MONITOR_RECORD_ERRORS: Setting[bool] = Setting(
     key="monitor.record_errors",
     default=True,
-    label="Always record errors",
-    description="Always store 5xx responses and uncaught exceptions even when sampled down.",
+    label=_("Always record errors"),
+    description=_("Always store 5xx responses and uncaught exceptions even when sampled down."),
     group="monitor",
 )
 MONITOR_SLOW_REQUEST_MS: Setting[int] = Setting(
     key="monitor.slow_request_ms",
     default=500,
-    label="Slow request threshold (ms)",
-    description="Flag and record HTTP requests slower than this duration.",
+    label=_("Slow request threshold (ms)"),
+    description=_("Flag and record HTTP requests slower than this duration."),
     group="monitor",
     validator=_check_positive_int(1, "Slow request threshold"),
 )
 MONITOR_SLOW_QUERY_MS: Setting[int] = Setting(
     key="monitor.slow_query_ms",
     default=100,
-    label="Slow query threshold (ms)",
-    description="Flag and record SQL queries slower than this duration.",
+    label=_("Slow query threshold (ms)"),
+    description=_("Flag and record SQL queries slower than this duration."),
     group="monitor",
     validator=_check_positive_int(1, "Slow query threshold"),
 )
 MONITOR_N_PLUS_ONE_THRESHOLD: Setting[int] = Setting(
     key="monitor.n_plus_one_threshold",
     default=5,
-    label="N+1 duplicate query threshold",
-    description="Number of identical normalized SQL queries in one batch before flagging N+1.",
+    label=_("N+1 duplicate query threshold"),
+    description=_("Number of identical normalized SQL queries in one batch before flagging N+1."),
     group="monitor",
     validator=_check_positive_int(2, "N+1 threshold"),
 )
 MONITOR_MAX_PAYLOAD_BYTES: Setting[int] = Setting(
     key="monitor.max_payload_bytes",
     default=65536,
-    label="Max payload size (bytes)",
-    description="Maximum size of stored request/response payloads and SQL text before truncation.",
+    label=_("Max payload size (bytes)"),
+    description=_(
+        "Maximum size of stored request/response payloads and SQL text before truncation."
+    ),
     group="monitor",
     validator=_check_positive_int(1024, "Max payload size"),
 )
 MONITOR_IGNORED_PATHS: Setting[str] = Setting(
     key="monitor.ignored_paths",
     default="/up,/ready,/metrics",
-    label="Ignored path prefixes",
-    description="Comma-separated URL path prefixes skipped by the HTTP watcher.",
+    label=_("Ignored path prefixes"),
+    description=_("Comma-separated URL path prefixes skipped by the HTTP watcher."),
     group="monitor",
 )
 MONITOR_RETENTION_HOURS: Setting[int] = Setting(
     key="monitor.retention_hours",
     default=24,
-    label="Retention window (hours)",
-    description="Hours to keep detailed activity entries when monitor:prune runs.",
+    label=_("Retention window (hours)"),
+    description=_("Hours to keep detailed activity entries when monitor:prune runs."),
     group="monitor",
     validator=_check_positive_int(1, "Retention window"),
 )
 MONITOR_AGGREGATES_ENABLED: Setting[bool] = Setting(
     key="monitor.aggregates_enabled",
     default=True,
-    label="Production aggregates enabled",
-    description=(
+    label=_("Production aggregates enabled"),
+    description=_(
         "Maintain time-bucketed throughput, error rate, and slowest leaderboards "
         "even when sampling is 0%."
     ),
@@ -138,107 +141,107 @@ MONITOR_AGGREGATES_ENABLED: Setting[bool] = Setting(
 MONITOR_AGGREGATE_DAYS: Setting[int] = Setting(
     key="monitor.aggregate_days",
     default=7,
-    label="Aggregate retention (days)",
-    description="Days to keep time-bucketed aggregate rollups when monitor:prune runs.",
+    label=_("Aggregate retention (days)"),
+    description=_("Days to keep time-bucketed aggregate rollups when monitor:prune runs."),
     group="monitor",
     validator=_check_positive_int(1, "Aggregate retention"),
 )
 MONITOR_WATCH_REQUESTS: Setting[bool] = Setting(
     key="monitor.watch_requests",
     default=True,
-    label="Watch HTTP requests",
-    description="Record incoming HTTP requests and response metadata.",
+    label=_("Watch HTTP requests"),
+    description=_("Record incoming HTTP requests and response metadata."),
     group="monitor",
 )
 MONITOR_WATCH_QUERIES: Setting[bool] = Setting(
     key="monitor.watch_queries",
     default=True,
-    label="Watch SQL queries",
-    description="Record executed SQL queries with slow and N+1 detection.",
+    label=_("Watch SQL queries"),
+    description=_("Record executed SQL queries with slow and N+1 detection."),
     group="monitor",
 )
 MONITOR_WATCH_EXCEPTIONS: Setting[bool] = Setting(
     key="monitor.watch_exceptions",
     default=True,
-    label="Watch exceptions",
-    description="Record reported exceptions with grouped stack traces.",
+    label=_("Watch exceptions"),
+    description=_("Record reported exceptions with grouped stack traces."),
     group="monitor",
 )
 MONITOR_WATCH_JOBS: Setting[bool] = Setting(
     key="monitor.watch_jobs",
     default=True,
-    label="Watch queue jobs",
-    description="Record queued job executions and failures.",
+    label=_("Watch queue jobs"),
+    description=_("Record queued job executions and failures."),
     group="monitor",
 )
 MONITOR_WATCH_SCHEDULE: Setting[bool] = Setting(
     key="monitor.watch_schedule",
     default=True,
-    label="Watch scheduled tasks",
-    description="Record scheduled task completions, skips, and failures.",
+    label=_("Watch scheduled tasks"),
+    description=_("Record scheduled task completions, skips, and failures."),
     group="monitor",
 )
 MONITOR_WATCH_WORKFLOWS: Setting[bool] = Setting(
     key="monitor.watch_workflows",
     default=True,
-    label="Watch workflows",
-    description="Record durable workflow completions, cancellations, and failures.",
+    label=_("Watch workflows"),
+    description=_("Record durable workflow completions, cancellations, and failures."),
     group="monitor",
 )
 MONITOR_WATCH_AUTH: Setting[bool] = Setting(
     key="monitor.watch_auth",
     default=True,
-    label="Watch auth events",
-    description="Record sign-ins, failed logins, throttles, and 2FA security events.",
+    label=_("Watch auth events"),
+    description=_("Record sign-ins, failed logins, throttles, and 2FA security events."),
     group="monitor",
 )
 MONITOR_WATCH_LOGS: Setting[bool] = Setting(
     key="monitor.watch_logs",
     default=True,
-    label="Watch warning/error logs",
-    description="Record WARNING, ERROR, and CRITICAL structured log entries.",
+    label=_("Watch warning/error logs"),
+    description=_("Record WARNING, ERROR, and CRITICAL structured log entries."),
     group="monitor",
 )
 MONITOR_WATCH_MODELS: Setting[bool] = Setting(
     key="monitor.watch_models",
     default=False,
-    label="Watch ORM model events",
-    description="Opt-in watcher recording model creates, updates, deletes, and restores.",
+    label=_("Watch ORM model events"),
+    description=_("Opt-in watcher recording model creates, updates, deletes, and restores."),
     group="monitor",
 )
 MONITOR_WATCH_HTTP_CLIENT: Setting[bool] = Setting(
     key="monitor.watch_http_client",
     default=True,
-    label="Watch outgoing HTTP",
-    description="Record outbound karu.httpclient requests, status codes, and latency.",
+    label=_("Watch outgoing HTTP"),
+    description=_("Record outbound karu.httpclient requests, status codes, and latency."),
     group="monitor",
 )
 MONITOR_WATCH_MAIL: Setting[bool] = Setting(
     key="monitor.watch_mail",
     default=True,
-    label="Watch sent mail",
-    description="Record delivered emails with subject, recipients, and scrubbed preview.",
+    label=_("Watch sent mail"),
+    description=_("Record delivered emails with subject, recipients, and scrubbed preview."),
     group="monitor",
 )
 MONITOR_WATCH_CACHE: Setting[bool] = Setting(
     key="monitor.watch_cache",
     default=True,
-    label="Watch cache operations",
-    description="Record cache hits, misses, writes, and forgets.",
+    label=_("Watch cache operations"),
+    description=_("Record cache hits, misses, writes, and forgets."),
     group="monitor",
 )
 MONITOR_WATCH_COMMANDS: Setting[bool] = Setting(
     key="monitor.watch_commands",
     default=True,
-    label="Watch console commands",
-    description="Record CLI command executions, exit codes, and duration.",
+    label=_("Watch console commands"),
+    description=_("Record CLI command executions, exit codes, and duration."),
     group="monitor",
 )
 MONITOR_WATCH_BROADCASTS: Setting[bool] = Setting(
     key="monitor.watch_broadcasts",
     default=True,
-    label="Watch broadcasts",
-    description="Record published WebSocket broadcast events and channels.",
+    label=_("Watch broadcasts"),
+    description=_("Record published WebSocket broadcast events and channels."),
     group="monitor",
 )
 

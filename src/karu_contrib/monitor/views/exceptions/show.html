@@ -1,53 +1,30 @@
 {% extends "monitor::layout" %}
-{% block title %}{{ entry.content.get("short_name", "Exception") }}{% endblock %}
-{% block heading %}{{ entry.summary }}{% endblock %}
-
+{% from "monitor::_parts" import back_link, facts with context %}
+{% block title %}{{ entry.content.get("short_name") or _("Exception") }}{% endblock %}
+{% block heading %}
+{{ back_link(nav.exceptions, _("Exceptions"), parent_request) }}
+<h1 class="entry-name">{{ self.title() }}</h1>
+<p class="problem">{{ entry.content.get("message") or entry.summary }}</p>
+{% endblock %}
 {% block content %}
-<p>
-  <a href="{{ nav.exceptions }}">&larr; Back to Exceptions</a>
-  {% if parent_request %}
-    &nbsp;|&nbsp; <a href="{{ route_url('requests.show', parent_request.id) }}">Parent Request: {{ parent_request.summary }}</a>
-  {% endif %}
-</p>
-
-<section class="mon-panel">
-  <h2>Exception Metadata</h2>
-  <div class="mon-table-wrap">
-    <table class="mon-table">
-      <tbody>
-        <tr><th>Class</th><td class="mon-mono">{{ entry.content.get("class", "") }}</td></tr>
-        <tr><th>Message</th><td class="mon-mono">{{ entry.content.get("message", "") }}</td></tr>
-        <tr><th>Location</th><td class="mon-mono">{{ entry.content.get("file", "") }}:{{ entry.content.get("line", "") }} in {{ entry.content.get("function", "") }}</td></tr>
-        <tr><th>Request</th><td class="mon-mono">{{ entry.content.get("method", "") }} {{ entry.content.get("path", "") }}</td></tr>
-        <tr><th>User ID</th><td class="mon-mono">{{ entry.user_id or "guest" }}</td></tr>
-        <tr><th>Family Hash</th><td class="mon-mono">{{ entry.family_hash }}</td></tr>
-        <tr><th>Occurred</th><td class="mon-muted mon-nowrap">{{ entry.occurred_at }}</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="mon-panel">
-  <h2>Stack Trace</h2>
-  {% set frames = entry.content.get("frames", []) %}
-  {% if frames %}
-    <div class="mon-table-wrap">
-      <table class="mon-table">
-        <thead><tr><th>File</th><th>Line</th><th>Function</th><th>Code</th></tr></thead>
-        <tbody>
-          {% for frame in frames|reverse %}
-            <tr>
-              <td class="mon-mono">{{ frame.get("file", "") }}</td>
-              <td class="mon-mono mon-num">{{ frame.get("line", "") }}</td>
-              <td class="mon-mono">{{ frame.get("function", "") }}</td>
-              <td class="mon-mono">{{ frame.get("code", "") }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="mon-muted">No traceback frames captured.</p>
-  {% endif %}
-</section>
+<h2>{{ _("Stack trace") }}</h2>
+{% for frame in entry.content.get("frames", []) | reverse %}
+{% if loop.first %}<ol class="frames">{% endif %}
+  <li>
+    <span class="code">{{ frame.get("file", "") }}:{{ frame.get("line", "") }}</span> <span class="count">{{ frame.get("function", "") }}</span>
+    {% if frame.get("code") %}<pre class="code-block" tabindex="0">{{ frame.get("code") }}</pre>{% endif %}
+  </li>
+{% if loop.last %}</ol>{% endif %}
+{% else %}
+<p class="empty">{{ _("No stack trace was recorded.") }}</p>
+{% endfor %}
+<h2>{{ _("Details") }}</h2>
+{{ facts([
+  (_("Class"), entry.content.get("class")),
+  (_("Where"), _("{file}:{line} in {function}", file=entry.content.get("file", ""), line=entry.content.get("line", ""), function=entry.content.get("function", ""))),
+  (_("Request"), (entry.content.get("method") or "") ~ " " ~ (entry.content.get("path") or "")),
+  (_("User"), entry.user_id or _("Guest")),
+  (_("When"), moment(entry.occurred_at)),
+  (_("Group"), entry.family_hash),
+]) }}
 {% endblock %}

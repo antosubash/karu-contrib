@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+from karu.i18n import gettext as _
 from karu.web import Request, Response
 
 from karu_contrib.monitor.aggregates import WINDOWS, window_summary
+from karu_contrib.monitor.formats import chart_of
 from karu_contrib.monitor.pages import page
-from karu_contrib.monitor.store import overview_stats
+from karu_contrib.monitor.store import overview_stats, tags_for_entries
+
+
+def _window_labels() -> list[tuple[str, str]]:
+    """Return the windows with what people read for each."""
+    return [
+        ("1h", _("1 hour")),
+        ("6h", _("6 hours")),
+        ("24h", _("24 hours")),
+        ("7d", _("7 days")),
+    ]
 
 
 async def index(request: Request) -> Response:
@@ -20,8 +32,10 @@ async def index(request: Request) -> Response:
         "overview",
         {
             "stats": stats,
+            "query_tags": await tags_for_entries([e.id for e in stats.recent_slow_queries]),
             "summary": summary,
-            "windows": tuple(WINDOWS.keys()),
+            "chart": chart_of(summary),
+            "windows": _window_labels(),
             "active_window": active_window,
         },
         section="overview",

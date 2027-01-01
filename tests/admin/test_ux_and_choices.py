@@ -124,7 +124,7 @@ def test_admin_css_mobile_header_drawer_table_and_form_rules() -> None:
     modules = Path(karu_contrib.admin.__file__).parents[1]
     frame = (modules / "_frame/assets/frame.css").read_text(encoding="utf-8")
     assert "z-index: 40;" in frame
-    css = (modules / "admin/assets/admin.css").read_text(encoding="utf-8")
+    css = (modules / "_frame/assets/parts.css").read_text(encoding="utf-8")
     assert "min-height: 7.5rem;" in css
     assert 'input[type="file"] {' in css
     assert "th, tbody td.open { white-space: nowrap; }" in css

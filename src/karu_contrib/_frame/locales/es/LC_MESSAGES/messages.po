@@ -18,3 +18,11 @@ msgstr "Accesos directos"
 #: views/parts.html
 msgid "More"
 msgstr "Más"
+
+#: views/page.html
+msgid "Skip to the content"
+msgstr "Saltar al contenido"
+
+#: views/page.html
+msgid "Back to site"
+msgstr "Volver al sitio"

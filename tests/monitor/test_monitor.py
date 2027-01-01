@@ -102,12 +102,12 @@ async def test_records_requests_queries_n_plus_one_and_exceptions() -> None:
         (await client.get("/monitor")).assert_ok().assert_see_text("Overview")
         (await client.get("/monitor/requests")).assert_ok().assert_see_text("GET /home")
         (await client.get(f"/monitor/requests/{boom_req.id}")).assert_ok().assert_see_text(
-            "Exceptions in this Request"
+            "Exceptions in this request"
         )
         (await client.get("/monitor/queries?tag=n%2B1")).assert_ok().assert_see_text("SELECT")
         (await client.get("/monitor/exceptions")).assert_ok().assert_see_text("RuntimeError")
         (await client.get(f"/monitor/exceptions/{exc_entry.id}")).assert_ok().assert_see_text(
-            "Stack Trace"
+            "Stack trace"
         )
 
         async with client.app.scope():

@@ -11,8 +11,10 @@ __all__ = ["ICONS", "Icon", "Link", "LinkGroup"]
 type Icon = Literal[
     "alert",
     "box",
+    "bug",
     "clock",
     "cog",
+    "data",
     "file",
     "flag",
     "flow",
@@ -26,6 +28,7 @@ type Icon = Literal[
     "pen",
     "person",
     "pulse",
+    "swap",
     "users",
 ]
 """The icons of ``views/parts.html`` that stand for a page."""

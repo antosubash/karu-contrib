@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from karu.errors import NotFoundError
+from karu.i18n import gettext as _
+from karu.i18n import gettext_noop
 from karu.web import Request, Response
 
-from karu_contrib.monitor.pages import page
+from karu_contrib.monitor.pages import kind_urls, page
 from karu_contrib.monitor.store import (
     entries_in_batch,
     get_entry,
@@ -14,19 +16,24 @@ from karu_contrib.monitor.store import (
 )
 
 ACTIVITY_TYPES: tuple[tuple[str, str], ...] = (
-    ("job", "Jobs"),
-    ("schedule", "Schedule"),
-    ("workflow", "Workflows"),
-    ("auth", "Auth"),
-    ("log", "Logs"),
-    ("model", "Models"),
-    ("http_client", "HTTP Client"),
-    ("mail", "Mail"),
-    ("cache", "Cache"),
-    ("command", "Commands"),
-    ("broadcast", "Broadcasts"),
+    ("job", gettext_noop("Jobs")),
+    ("schedule", gettext_noop("Schedule")),
+    ("workflow", gettext_noop("Workflows")),
+    ("auth", gettext_noop("Logins")),
+    ("log", gettext_noop("Logs")),
+    ("model", gettext_noop("Models")),
+    ("http_client", gettext_noop("HTTP calls")),
+    ("mail", gettext_noop("Mail")),
+    ("cache", gettext_noop("Cache")),
+    ("command", gettext_noop("Commands")),
+    ("broadcast", gettext_noop("Broadcasts")),
 )
 _ALL_TYPE_KEYS = tuple(k for k, _ in ACTIVITY_TYPES)
+
+
+def _labels() -> dict[str, str]:
+    """Return what people read for each type."""
+    return {key: _(label) for key, label in ACTIVITY_TYPES}
 
 
 async def index(request: Request) -> Response:
@@ -41,8 +48,12 @@ async def index(request: Request) -> Response:
         "activity/index",
         {
             "entries": entries,
-            "activity_types": ACTIVITY_TYPES,
-            "active_type": active_type,
+            "kinds": [("", _("All")), *_labels().items()],
+            "active_kind": active_type,
+            "kind_name": "type",
+            "kind_url": kind_urls("activity.index", "type", q=search),
+            "is_filtered": bool(active_type or search),
+            "type_labels": _labels(),
             "search": search or "",
         },
         section="activity",
@@ -65,6 +76,7 @@ async def show(request: Request) -> Response:
             "entry": entry,
             "entry_tags": tags.get(entry.id, []),
             "parent_request": parent_request,
+            "type_labels": _labels(),
         },
         section="activity",
     )

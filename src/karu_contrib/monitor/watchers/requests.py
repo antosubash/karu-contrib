@@ -25,11 +25,12 @@ from karu_contrib.monitor.settings import MonitorConfig, read_runtime_settings
 
 __all__ = ["MonitorRequestsMiddleware"]
 
-_VENDOR_PREFIX = "/vendor/monitor"
+# The style files of the monitor: its own, and the ones of the frame around its pages.
+_OWN_FILES = ("/vendor/monitor/", "/vendor/monitor_frame/")
 
 
 def _is_own_path(path: str, base_path: str) -> bool:
-    if path == _VENDOR_PREFIX or path.startswith(f"{_VENDOR_PREFIX}/"):
+    if path.startswith(_OWN_FILES):
         return True
     if not base_path:
         return False

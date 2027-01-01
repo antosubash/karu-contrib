@@ -1,46 +1,23 @@
 {% extends "monitor::layout" %}
-{% block title %}SQL Query{% endblock %}
-{% block heading %}SQL Query Detail{% endblock %}
-
+{% from "monitor::_parts" import back_link, code_block, facts, status_pill, tag_pills with context %}
+{% block title %}{{ _("Query") }}{% endblock %}
+{% block heading %}
+{{ back_link(nav.queries, _("Queries"), parent_request) }}
+<h1>{{ self.title() }}</h1>
+<p class="pills">{{ status_pill(entry.status) }} {{ tag_pills(entry_tags) }}</p>
+{% endblock %}
 {% block content %}
-<p>
-  <a href="{{ nav.queries }}">&larr; Back to SQL Queries</a>
-  {% if parent_request %}
-    &nbsp;|&nbsp; <a href="{{ route_url('requests.show', parent_request.id) }}">Parent Request: {{ parent_request.summary }}</a>
-  {% endif %}
-</p>
-
-<section class="mon-panel">
-  <h2>Metadata</h2>
-  <div class="mon-table-wrap">
-    <table class="mon-table">
-      <tbody>
-        <tr><th>Duration</th><td class="mon-mono mon-num">{{ "%.3f ms"|format(entry.duration_ms or 0) }}</td></tr>
-        <tr><th>Dialect</th><td class="mon-mono">{{ entry.content.get("dialect", "") }}</td></tr>
-        <tr><th>Write</th><td class="mon-mono">{{ entry.content.get("is_write", False) }}</td></tr>
-        <tr><th>Replica</th><td class="mon-mono">{{ entry.content.get("is_replica", False) }}</td></tr>
-        <tr><th>Status</th><td class="mon-mono">{{ entry.status }}</td></tr>
-        <tr><th>Family Hash</th><td class="mon-mono">{{ entry.family_hash }}</td></tr>
-        <tr><th>Tags</th><td>{% for t in entry_tags %}<span class="mon-badge mon-badge-muted">{{ t }}</span> {% endfor %}</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section class="mon-panel">
-  <h2>SQL</h2>
-  <pre class="mon-pre">{{ entry.content.get("sql", "") }}</pre>
-</section>
-
-<section class="mon-panel">
-  <h2>Parameters (Scrubbed)</h2>
-  <pre class="mon-pre">{{ format_json(entry.content.get("params")) }}</pre>
-</section>
-
-{% if entry.content.get("error") %}
-<section class="mon-panel">
-  <h2>Error</h2>
-  <pre class="mon-pre">{{ entry.content.get("error") }}</pre>
-</section>
-{% endif %}
+{% if entry.content.get("error") %}<p class="problem">{{ entry.content.get("error") }}</p>{% endif %}
+{{ code_block(_("SQL"), entry.content.get("sql", "")) }}
+{{ code_block(_("Values"), format_json(entry.content.get("params"))) }}
+<p class="hint">{{ _("Passwords, tokens and other secrets are left out.") }}</p>
+<h2>{{ _("Details") }}</h2>
+{{ facts([
+  (_("Time"), duration(entry.duration_ms)),
+  (_("When"), moment(entry.occurred_at)),
+  (_("Database"), entry.content.get("dialect")),
+  (_("Kind"), _("Write") if entry.content.get("is_write") else _("Read from a replica") if entry.content.get("is_replica") else _("Read")),
+  (_("Times run together"), number(entry.content["duplicate_count"]) if entry.content.get("duplicate_count")),
+  (_("Group"), entry.family_hash),
+]) }}
 {% endblock %}

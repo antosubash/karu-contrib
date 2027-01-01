@@ -5,9 +5,11 @@
   "alert": "M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1",
   "back": "M15 5l-7 7 7 7",
   "box": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  "bug": "M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0zM9 5.5 7.5 4M15 5.5 16.5 4M8 11H4M8 15l-3.5 2M16 11h4M16 15l3.5 2",
   "check": "M5 12.5 10 17.5 19.5 7",
   "clock": "M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2",
   "cog": "M4 7h9M17 7h3M15 9.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM4 17h3M11 17h9M9 19.2a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4z",
+  "data": "M12 10.5c4.1 0 7-1.3 7-3s-2.9-3-7-3-7 1.3-7 3 2.9 3 7 3zM5 7.5v9c0 1.7 2.9 3 7 3s7-1.3 7-3v-9M5 12c0 1.7 2.9 3 7 3s7-1.3 7-3",
   "file": "M6 3.5h9l4 4V20.5H6zM14.5 3.5v4.5H19M9 12.5h7M9 16h5",
   "flag": "M6 21V4h12l-2.5 4 2.5 4H6",
   "flow": "M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7",
@@ -21,14 +23,32 @@
   "mail": "M3.5 5.5h17v13h-17zM4 6.5l8 6.5 8-6.5",
   "more": "M4 7h16M4 12h16M4 17h16",
   "page": "M4 4.5h16v15H4zM4 9h16M9 9v10.5",
+  "pause": "M8 5v14M16 5v14",
   "pen": "M4 20h4L19.5 8.5l-4-4L4 16z",
   "person": "M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c.5-3.8 3.3-5.8 7-5.8s6.5 2 7 5.8",
+  "play": "M7 4.5v15l12-7.5z",
   "plus": "M12 5v14M5 12h14",
   "pulse": "M3 12h4l3-7 4 14 3-7h4",
   "search": "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.3 15.3 20 20",
+  "swap": "M4 8.5h15l-4-4M20 15.5H5l4 4",
   "users": "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3-5.5 6.5-5.5s6.1 1.9 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.5M18.5 14.8c1.7.8 2.8 2.5 3 5.2",
 } %}
 {% macro icon(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ _icons[name] }}"/></svg>{% endmacro %}
+
+{# The logo or the name of a module, as a link to its first page. "label" says which module it is. #}
+{% macro brand_link(brand, url, label) %}
+<a class="brand" href="{{ url }}">
+  {% if brand.logo and brand.logo_dark %}
+  <img class="brand-logo brand-logo-light" src="{{ brand.logo }}" alt="{{ brand.name or label }}">
+  <img class="brand-logo brand-logo-dark" src="{{ brand.logo_dark }}" alt="{{ brand.name or label }}">
+  {% elif brand.logo %}
+  <img class="brand-logo" src="{{ brand.logo }}" alt="{{ brand.name or label }}">
+  {% else %}
+  <span class="brand-name">{{ brand.name or label }}</span>
+  {% endif %}
+  {% if brand.name %}<span class="brand-badge">{{ label }}</span>{% endif %}
+</a>
+{% endmacro %}
 
 {# "here" is the key of the open page. On a page below the one that the link opens, "current" is
    "true" instead of "page". #}

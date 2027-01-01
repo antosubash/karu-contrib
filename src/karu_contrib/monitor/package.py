@@ -21,6 +21,7 @@ from karu.session import StartSession
 from karu.web import Errors
 from karu.workflow import RunCancelled, RunCompleted, RunFailed
 
+from karu_contrib._frame import add_frame
 from karu_contrib.monitor.commands import ClearCommand, PauseCommand, PruneCommand, ResumeCommand
 from karu_contrib.monitor.migrations import MIGRATIONS
 from karu_contrib.monitor.routes import routes_at
@@ -117,10 +118,12 @@ class MonitorPackage:
 
         builder(r, MonitorBuilder)
         r.views("monitor", _HERE / "views")
+        r.translations(_HERE / "locales")
         if not enabled:
             return
 
         r.vendor_assets("monitor", _HERE / "assets")
+        add_frame(r, "monitor")
         r.middleware(_add_request_middleware)
         r.query_listeners(on_query)
         r.errors(Errors(report=on_error))

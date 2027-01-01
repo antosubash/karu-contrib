@@ -49,8 +49,6 @@ class SeriesPoint:
     bucket: int
     requests: int
     errors: int
-    height_pct: int
-    error_height_pct: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,14 +259,11 @@ async def window_summary(window: str = "1h", *, limit: int = 8) -> WindowSummary
             err_rate = (total_errs / total_reqs * 100.0) if total_reqs else 0.0
 
             buckets = list(range(start_bucket, end_bucket + period, period))
-            peak = max((req_by_bucket.get(b, 0) for b in buckets), default=0)
             series = [
                 SeriesPoint(
                     bucket=b,
                     requests=req_by_bucket.get(b, 0),
                     errors=err_by_bucket.get(b, 0),
-                    height_pct=round(req_by_bucket.get(b, 0) / peak * 100) if peak else 0,
-                    error_height_pct=round(err_by_bucket.get(b, 0) / peak * 100) if peak else 0,
                 )
                 for b in buckets
             ]
