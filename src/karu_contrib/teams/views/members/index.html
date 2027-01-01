@@ -1,5 +1,6 @@
 {% extends "teams::layout" %}
-{% from "teams::_team" import team_heading, tile with context %}
+{% from "teams::_team" import team_heading with context %}
+{% from "teams::_tile" import tile with context %}
 {% from "teams_frame::parts" import icon %}
 {% block title %}{{ _("Members") }} · {{ team.name }}{% endblock %}
 {% block page %}

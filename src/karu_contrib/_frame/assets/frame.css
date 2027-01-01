@@ -108,6 +108,7 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
   width: 100%;
   min-height: 3rem;
   padding: .25rem;
+  font-family: inherit;
   font-size: .75rem;
   font-weight: 600;
   line-height: 1.35;
@@ -158,6 +159,18 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
   border: 0;
 }
 .menu-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-block-end: .75rem; }
+.menu-close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: .55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
 .menu h2 { margin: 1.25rem 0 .5rem; font-size: .9375rem; font-weight: 600; color: var(--soft); }
 .menu ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .5rem; }
 .menu a {

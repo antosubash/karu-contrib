@@ -118,7 +118,9 @@ async def test_the_menu_is_a_bar_then_a_rail_then_a_sidebar(site: Site) -> None:
     await bar.get_by_role("button", name="More").click()
     assert await menu.get_by_role("link", name="Appointment reminders").is_visible()
     assert await menu.get_by_role("button", name="Log out").is_visible()
-    await menu.get_by_role("button", name="Close").click()
+    close = menu.get_by_role("button", name="Close")
+    assert (await close.bounding_box())["height"] >= 44
+    await close.click()
     for width, height, widest in ((820, 1180, 100), (844, 390, 100), (1280, 800, 260)):
         await _fits(page, width, height)
         assert not await bar.is_visible()

@@ -1,8 +1,6 @@
 {# What is at the top of every page of a team: its name, and the links to its other pages. #}
+{% from "teams::_tile" import tile with context %}
 {% from "teams_frame::parts" import icon %}
-
-{# A tile with the first letters of a team or a person, next to the name itself. #}
-{% macro tile(name, kind="") %}<span class="teams-tile{% if kind %} teams-{{ kind }}{% endif %}" aria-hidden="true">{{ initials_of(name) }}</span>{% endmacro %}
 
 {% macro back_link(address, name) %}<p class="teams-back"><a href="{{ address }}">{{ icon("back") }}{{ name }}</a></p>{% endmacro %}
 

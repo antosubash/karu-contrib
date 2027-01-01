@@ -30,13 +30,14 @@
 } %}
 {% macro icon(name) %}<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ _icons[name] }}"/></svg>{% endmacro %}
 
-{# "here" is the key of the open page. #}
-{% macro menu_link(link, here) %}
-<li><a href="{{ link.url }}"{% if link.key == here %} aria-current="page"{% endif %}>{{ icon(link.icon) }}<span>{{ _(link.label) }}</span></a></li>
+{# "here" is the key of the open page. On a page below the one that the link opens, "current" is
+   "true" instead of "page". #}
+{% macro menu_link(link, here, current="page") %}
+<li><a href="{{ link.url }}"{% if link.key == here %} aria-current="{{ current }}"{% endif %}>{{ icon(link.icon) }}<span>{{ _(link.label) }}</span></a></li>
 {% endmacro %}
 
 {# The whole menu. "brand" is the link at its top, and what calls it writes the end of it. #}
-{% macro menu(groups, here, brand, id) %}
+{% macro menu(groups, here, brand, id, current="page") %}
 <nav id="{{ id }}" class="menu" popover aria-label="{{ _('Menu') }}">
   <div class="menu-head">
     {{ brand }}
@@ -45,7 +46,7 @@
   {% for group in groups %}
   {% if group.label %}<h2 id="menu-{{ loop.index }}">{{ _(group.label) }}</h2>{% endif %}
   <ul{% if group.label %} aria-labelledby="menu-{{ loop.index }}"{% endif %}>
-    {% for link in group.links %}{{ menu_link(link, here) }}{% endfor %}
+    {% for link in group.links %}{{ menu_link(link, here, current) }}{% endfor %}
   </ul>
   {% endfor %}
   <div class="menu-foot">{{ caller() }}</div>
@@ -53,10 +54,10 @@
 {% endmacro %}
 
 {# The first links, at the bottom of a phone. Its last button opens the menu with this id. #}
-{% macro bar(links, here, id) %}
+{% macro bar(links, here, id, current="page") %}
 <nav class="bar" aria-label="{{ _('Shortcuts') }}">
   <ul>
-    {% for link in links %}{{ menu_link(link, here) }}{% endfor %}
+    {% for link in links %}{{ menu_link(link, here, current) }}{% endfor %}
     <li><button type="button" popovertarget="{{ id }}"{% if here not in links | map(attribute="key") %} aria-current="true"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
   </ul>
 </nav>

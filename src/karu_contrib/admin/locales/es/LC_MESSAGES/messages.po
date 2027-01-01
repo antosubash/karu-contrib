@@ -63,10 +63,6 @@ msgstr "Control"
 msgid "Records"
 msgstr "Registros"
 
-#: views/layout.html
-msgid "Shortcuts"
-msgstr "Accesos directos"
-
 #: menu.py
 msgid "Site"
 msgstr "Sitio"
@@ -114,10 +110,6 @@ msgstr "Vaciar"
 #: views/caches/index.html
 msgid "Clear this store"
 msgstr "Vaciar este almacén"
-
-#: views/layout.html
-msgid "Close"
-msgstr "Cerrar"
 
 #: views/caches/index.html
 #, python-brace-format
@@ -266,10 +258,6 @@ msgstr "Con retraso"
 #: handlers/history.py
 msgid "Let someone into the panel"
 msgstr "Dio acceso al panel a alguien"
-
-#: views/layout.html
-msgid "Menu"
-msgstr "Menú"
 
 #: views/features/index.html views/history/index.html views/workflows/show.html
 msgid "Name"
@@ -1000,9 +988,6 @@ msgid "{field} is required."
 msgstr "{field} es obligatorio."
 msgid "Back to site"
 msgstr "Volver al sitio"
-
-msgid "More"
-msgstr "Más"
 
 msgid "First say whose record it is. The choices in the rest of the form depend on it."
 msgstr "Primero indica de quién es el registro. Las opciones del resto del formulario dependen de ello."

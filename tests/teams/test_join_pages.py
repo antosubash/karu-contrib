@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import shutil
 from collections.abc import AsyncGenerator
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,9 +13,10 @@ from urllib.parse import urlsplit
 import pytest
 import sqlalchemy as sa
 from karu import StartupError, db
+from karu.brand import Brand
 from karu.testing import MailFake
 from karu.testing.web import TestResponse
-from member_app import PAGES, filled_team, open_pages, send, token_in
+from member_app import PAGES, filled_team, open_pages, page_options, send, token_in
 from teams_app import Browser, User, add_user
 from teams_models import TEAM_ROLES, forget_created_at, new_team, team_options
 
@@ -312,3 +314,16 @@ async def test_a_guest_with_a_link_that_is_no_good_is_not_sent_on(client: Browse
 async def test_a_guest_with_a_dead_link_is_sent_home(client: Browser) -> None:
     page = (await client.get("/join?token=nothing")).assert_not_found()
     page.assert_see_text("Back home").assert_dont_see("Your teams")
+
+
+@pytest.mark.parametrize(
+    ("brand", "shown"),
+    [
+        (Brand(name="Shop", logo="/ink.svg", logo_dark="/white.svg"), '<img src="/white.svg"'),
+        (Brand(name="Shop", logo="/ink.svg"), '<img class="teams-light" src="/ink.svg"'),
+    ],
+)
+async def test_the_logo_is_seen_on_the_dark_panel(database: str, brand: Brand, shown: str) -> None:
+    options = replace(page_options(DB_URL=database), brand=brand)
+    async with Browser(options) as client, client.refresh_database():
+        (await client.get("/join?token=x")).assert_not_found().assert_see(shown)

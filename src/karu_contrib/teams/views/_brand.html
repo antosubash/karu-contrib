@@ -1,7 +1,10 @@
-{# The app's logo, or its first letter and name, as a link to its first page. #}
+{# The app's logo, or its first letter and name, as a link to its first page. The panel of a door is
+   dark in both modes, so it takes the dark logo, or else puts the logo on a light tile. #}
 {% set mode = theme_mode() or (brand.tokens.color_scheme if brand.tokens.color_scheme != "light dark" else "") %}
 <a class="brand teams-brand" href="/">
-  {% if brand.logo %}
+  {% if is_door and brand.logo %}
+  <img{% if not brand.logo_dark %} class="teams-light"{% endif %} src="{{ brand.logo_dark or brand.logo }}" alt="{{ brand.name or _('Home') }}">
+  {% elif brand.logo %}
   <picture>
     {% if brand.logo_dark and mode != "light" %}
     <source srcset="{{ brand.logo_dark | replace(' ', '%20') }}"{% if not mode %} media="(prefers-color-scheme: dark)"{% endif %}>
