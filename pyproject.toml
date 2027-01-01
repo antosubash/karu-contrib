@@ -56,6 +56,7 @@ Issues = "https://github.com/antosubash/karu-contrib/issues"
 dev = [
     "karu[postgres,sqlite,schedule,i18n,testing,bcrypt]>=0.0.11",
     "markdown-it-py>=4,<5",
+    "playwright>=1.49",
     "pytest>=8.3",
     "pytest-asyncio>=0.25",
     "pytest-randomly>=3.16",
@@ -75,7 +76,7 @@ packages = ["src/karu_contrib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
+pythonpath = ["src", "tests", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 asyncio_default_test_loop_scope = "function"
@@ -105,4 +106,4 @@ known-first-party = ["karu_contrib"]
 "benchmarks/**/*.py" = ["ANN", "ASYNC230", "S101", "S105", "S106", "S107"]
 
 [tool.ty.environment]
-extra-paths = ["src", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
+extra-paths = ["src", "tests", "tests/admin", "tests/content", "tests/pages", "tests/teams"]

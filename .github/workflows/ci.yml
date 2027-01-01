@@ -46,7 +46,7 @@ jobs:
           version: "0.11.32"
       - run: uv sync --dev
       - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing,bcrypt] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
-      - run: uv run --no-sync pytest -n 4
+      - run: uv run --no-sync pytest -n 4 -m "not e2e"
 
   test-karu-main:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
