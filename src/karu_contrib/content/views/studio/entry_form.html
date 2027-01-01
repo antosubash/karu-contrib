@@ -1,146 +1,115 @@
 {% extends "content::studio/layout" %}
-{% block title %}{{ entry.title if entry else _("New {name}").format(name=collection.singular_label) }} — {{ _("Content Studio") }}{% endblock %}
-{% block content %}
-{% if flash("content_status") %}
-<div class="kc-alert kc-alert-ok" role="status">{{ flash("content_status") }}</div>
-{% endif %}
-{# Enter in a field presses the first button of the form, which must only save. #}
-<button type="submit" form="entry-form" name="action" value="save" class="kc-default-submit" tabindex="-1" aria-hidden="true"></button>
-<div class="kc-toolbar">
+{% from "content_frame::parts" import icon %}
+{% from "content::studio/_parts" import back_link, described, entry_status, field, under with context %}
+{% block title %}{{ entry.title if entry else _("New {name}").format(name=collection.singular_label) }}{% endblock %}
+{% block shortcuts %}{% endblock %}
+{% block heading %}
+{# Enter in a field presses the first button of the form on the page, which must only save. #}
+<button type="submit" form="entry-form" name="action" value="save" class="unseen" tabindex="-1" aria-hidden="true"></button>
+{{ back_link(route("content.index"), _("All entries")) }}
+<div class="page-head">
   <div>
-    <p class="kc-back"><a href="{{ route('content.index') }}"><span class="kc-back-arrow" aria-hidden="true"></span> {{ _("All entries") }}</a></p>
-    <h1>{{ entry.title if entry else _("New {name}").format(name=collection.singular_label) }} <span class="kc-badge">{{ _(collection.label) }}</span>{% if entry and not entry.is_published and entry.publish_at %} <span class="kc-badge">{{ _("Scheduled for {when}").format(when=entry.publish_at|strftime("%Y-%m-%d %H:%M %Z")) }}</span>{% endif %}</h1>
+    <h1>{{ self.title() }}</h1>
+    <p class="state">{% if entry %}{{ entry_status(entry) }} {% endif %}<span class="count">{{ _(collection.label) }}</span></p>
   </div>
   {% if entry %}
-  <div class="kc-actions">
-    <button type="submit" form="entry-form" name="action" value="visual" class="kc-btn{% if entry.is_visual %} kc-btn-primary{% endif %}">{{ _("Open Visual Page Builder") }}</button>
+  <div class="head-actions">
     {% if entry.is_published %}
-      {% if public_url %}<a class="kc-btn" href="{{ public_url }}">{{ _("View live") }}</a>{% endif %}
-      <button type="submit" form="entry-form" name="action" value="unpublish" formnovalidate class="kc-btn">{{ _("Unpublish") }}</button>
+    {% if public_url %}<a class="button quiet" href="{{ public_url }}">{{ _("View live") }}</a>{% endif %}
     {% else %}
-      <button type="submit" form="entry-form" name="action" value="preview" class="kc-btn">{{ _("Preview") }}</button>
-      <button type="submit" form="entry-form" name="action" value="publish" class="kc-btn kc-btn-primary">{{ _("Publish") }}</button>
+    <button type="submit" form="entry-form" name="action" value="preview" class="quiet">{{ _("Preview") }}</button>
     {% endif %}
-    <a class="kc-btn" href="{{ route('content.snapshots.index') }}?entry_id={{ entry.id }}">{{ _("Snapshots") }}</a>
-    <button type="submit" form="entry-form" name="action" value="snapshot" class="kc-btn">{{ _("Save snapshot") }}</button>
-    {% if enable_newsletter %}
-      <button type="submit" form="entry-form" name="action" value="newsletter" class="kc-btn">{{ _("Send as Newsletter") }}</button>
-    {% endif %}
+    <button type="submit" form="entry-form" name="action" value="visual" class="quiet">{{ _("Open Visual Page Builder") }}</button>
   </div>
   {% endif %}
 </div>
-
+{% endblock %}
+{% block content %}
+{% set sub = submitted if submitted is defined else {} %}
+{# A card that can be folded. One that holds a problem is open. #}
+{% macro card(title, open=False) %}
+<details class="fold"{% if open %} open{% endif %}>
+  <summary>{{ title }}{{ icon("down") }}</summary>
+  <div>{{ caller() }}</div>
+</details>
+{% endmacro %}
 {% include "content::studio/safety" %}
-<form id="entry-form" data-kc-draft="kc-draft:{{ editor_id }}:entry:{{ entry.id if entry else draft_key }}" data-kc-version="{{ entry.updated_at.isoformat() if entry else '' }}" data-kc-session="{{ route('content.session.show') }}" method="post" action="{{ form_action }}" class="kc-card" data-kc-guard{% if errors %} data-kc-unsaved{% endif %}>
-  <input type="hidden" name="_token" value="{{ csrf_token() }}">
+<form id="entry-form" data-kc-draft="kc-draft:{{ editor_id }}:entry:{{ entry.id if entry else draft_key }}" data-kc-version="{{ entry.updated_at.isoformat() if entry else '' }}" data-kc-session="{{ route('content.session.show') }}" method="post" action="{{ form_action }}" class="edit two-sides" data-kc-guard{% if errors %} data-kc-unsaved{% endif %}>
+  {{ csrf_field() }}
   <input type="hidden" name="collection_slug" value="{{ collection.slug }}">
   {% if source %}<input type="hidden" name="translation_of" value="{{ source.id }}">{% endif %}
 
-  {% set sub = submitted if submitted is defined else {} %}
-  {% if errors %}<p class="kc-error" role="alert">{% if errors.get('notice') %}{{ errors['notice'] }} {% endif %}{{ _("Not saved. Check the fields marked below.") }}</p>{% endif %}
-  <div class="kc-form-group">
-    <label for="title">{{ _("Title") }}</label>
-    <input id="title" type="text" name="title" value="{{ sub.get('title', entry.title if entry else '') }}" required class="kc-input">
-    {% if errors.get('title') %}<div class="kc-error">{{ errors['title'] }}</div>{% endif %}
-  </div>
-
-  <div class="kc-form-group">
-    <label for="slug">{{ _("Slug") }}</label>
-    <input id="slug" type="text" name="slug" value="{{ sub.get('slug', entry.slug if entry else '') }}" placeholder="{{ _('auto-generated-from-title') }}" class="kc-input">
-    {% if errors.get('slug') %}<div class="kc-error">{{ errors['slug'] }}</div>{% endif %}
-  </div>
-
-  <div class="kc-form-group">
-    <label for="locale">{{ _("Language") }}</label>
-    <input id="locale" type="text" name="locale" value="{{ sub.get('locale', entry.locale if entry else default_locale) }}" list="kc-locales" maxlength="16" required class="kc-input">
-    <datalist id="kc-locales">{% for code in locales %}<option value="{{ code }}">{% endfor %}</datalist>
-    <p class="kc-meta">{{ _("A language code, such as en, es or ar.") }}</p>
-    {% if errors.get('locale') %}<div class="kc-error">{{ errors['locale'] }}</div>{% endif %}
-    {% if source %}<p class="kc-meta">{{ _("This translates “{title}” ({language}). Keep the slug, which links the two.").format(title=source.title, language=source.locale) }}</p>{% endif %}
-    {% if entry %}
-    <p class="kc-meta">{{ _("Translations:") }}
-      {% for other in translations %}<a href="{{ route('content.entries.edit', other.id) }}" lang="{{ other.locale }}">{{ other.locale }}</a> · {% endfor %}
-      <a href="{{ route('content.entries.create') }}?translation_of={{ entry.id }}">{{ _("Add a translation") }}</a>
-    </p>
+  <div class="write">
+    {% if errors %}<p class="problem" role="alert">{% if errors.get('notice') %}{{ errors['notice'] }} {% endif %}{{ _("Not saved. Check the fields marked below.") }}</p>{% endif %}
+    {{ field("title", _("Title"), sub.get("title", entry.title if entry else ""), errors.get("title"), required=True) }}
+    <div class="label-row">
+      <label for="body_markdown">{{ _("Markdown body") }}</label>
+      {% if media_library %}<button type="button" class="quiet" data-kc-media-open>{{ icon("image") }}{{ _("Insert picture") }}</button>{% endif %}
+    </div>
+    <textarea id="body_markdown" name="body_markdown" rows="12" class="code long">{{ sub.get('body_markdown', entry.body_markdown if entry else '') }}</textarea>
+    {% if collection.fields %}
+    <h2>{{ _("Collection fields") }}</h2>
+    {% include "content::studio/_custom_fields" %}
     {% endif %}
   </div>
 
-  <div class="kc-form-group">
-    <label for="summary">{{ _("Summary") }}</label>
-    <input id="summary" type="text" name="summary" value="{{ sub.get('summary', entry.summary if entry else '') }}" class="kc-input">
-  </div>
+  <div class="side">
+    {% call card(_("Address and time"), errors.get("slug") or errors.get("publish_at")) %}
+    {{ field("slug", _("Slug"), sub.get("slug", entry.slug if entry else ""), errors.get("slug"), placeholder=_("auto-generated-from-title")) }}
+    {% if not entry or not entry.is_published %}
+    {{ field("publish_at", _("Schedule publish ({zone} time, optional)").format(zone=timezone), sub.get("publish_at", (entry.publish_at if entry else none) | datetime_local), errors.get("publish_at"), type="datetime-local") }}
+    {% endif %}
+    {% endcall %}
 
-  <div class="kc-form-group">
-    <label for="cover_image">{{ _("Cover image URL") }}</label>
-    <input id="cover_image" type="text" name="cover_image" value="{{ sub.get('cover_image', entry.cover_image if entry else '') }}" class="kc-input">
-    {% if errors.get('cover_image') %}<div class="kc-error">{{ errors['cover_image'] }}</div>{% endif %}
-  </div>
+    {% call card(_("Picture and summary"), errors.get("cover_image")) %}
+    {{ field("summary", _("Summary"), sub.get("summary", entry.summary if entry else "")) }}
+    {{ field("cover_image", _("Cover image URL"), sub.get("cover_image", entry.cover_image if entry else ""), errors.get("cover_image")) }}
+    {% endcall %}
 
-  <div class="kc-form-group">
-    <label for="tags">{{ _("Tags (comma-separated)") }}</label>
-    <input id="tags" type="text" name="tags" value="{{ tags_csv if tags_csv is defined else '' }}" placeholder="{{ _('python, release, guide') }}" class="kc-input">
-    {% if errors.get('tags') %}<div class="kc-error">{{ errors['tags'] }}</div>{% endif %}
-  </div>
+    {# A translation starts without its language, which is the first thing to fill in. #}
+    {% call card(_("Tags and language"), errors.get("tags") or errors.get("locale") or source) %}
+    {{ field("tags", _("Tags (comma-separated)"), tags_csv if tags_csv is defined else "", errors.get("tags"), placeholder=_("python, release, guide")) }}
+    {{ field("locale", _("Language"), sub.get("locale", entry.locale if entry else default_locale), errors.get("locale"), hint=_("A language code, such as en, es or ar."), required=True, maxlength=16, list="kc-locales") }}
+    <datalist id="kc-locales">{% for code in locales %}<option value="{{ code }}">{% endfor %}</datalist>
+    {% if source %}<p class="hint">{{ _("This translates “{title}” ({language}). Keep the slug, which links the two.").format(title=source.title, language=source.locale) }}</p>{% endif %}
+    {% if entry %}
+    <p class="translations">{{ _("Translations:") }}
+      {% for other in translations %}<a href="{{ route('content.entries.edit', other.id) }}" lang="{{ other.locale }}">{{ other.locale }}</a>{% endfor %}
+      <a href="{{ route('content.entries.create') }}?translation_of={{ entry.id }}">{{ _("Add a translation") }}</a>
+    </p>
+    {% endif %}
+    {% endcall %}
 
-  <div class="kc-form-group">
+    {% call card(_("Format")) %}
     <label for="body_format">{{ _("Authoring format") }}</label>
-    <select id="body_format" name="body_format" class="kc-select">
+    <select id="body_format" name="body_format">
       {% set fmt = sub.get('body_format', entry.body_format if entry else collection.default_format) %}
       <option value="markdown"{% if fmt == 'markdown' %} selected{% endif %}>{{ _("Markdown") }}</option>
       <option value="blocks"{% if fmt == 'blocks' %} selected{% endif %}>{{ _("Visual Page Builder") }}</option>
     </select>
+    {% endcall %}
+
+    {% if entry %}
+    {% call card(_("More actions")) %}
+    <div class="more-actions">
+      {% if entry.is_published %}<button type="submit" name="action" value="unpublish" formnovalidate class="quiet">{{ _("Unpublish") }}</button>{% endif %}
+      {% if enable_newsletter %}<button type="submit" name="action" value="newsletter" class="quiet">{{ icon("mail") }}{{ _("Send as Newsletter") }}</button>{% endif %}
+      <button type="submit" name="action" value="snapshot" class="quiet">{{ _("Save snapshot") }}</button>
+      <a class="button quiet" href="{{ route('content.snapshots.index') }}?entry_id={{ entry.id }}">{{ icon("history") }}{{ _("Snapshots") }}</a>
+      <a class="danger" href="{{ route('content.entries.delete', entry.id) }}">{{ _("Delete entry") }}</a>
+    </div>
+    {% endcall %}
+    {% endif %}
   </div>
 
-  {% if collection.fields %}
-    <h3>{{ _("Collection fields") }}</h3>
-    {% for f in collection.fields %}
-      <div class="kc-form-group{% if f.kind == 'checkbox' %} kc-check{% endif %}">
-        <label for="field_{{ f.name }}">{{ _(f.label) }}{% if f.required %} *{% endif %}</label>
-        {% set fval = field_values.get(f.name, f.default) %}
-        {% if f.kind == "textarea" %}
-          <textarea id="field_{{ f.name }}" name="field_{{ f.name }}" class="kc-textarea">{{ fval }}</textarea>
-        {% elif f.kind == "select" %}
-          <select id="field_{{ f.name }}" name="field_{{ f.name }}" class="kc-select">
-            <option value="">{{ _("Select...") }}</option>
-            {% for opt_val, opt_label in f.options %}
-              <option value="{{ opt_val }}"{% if fval == opt_val %} selected{% endif %}>{{ _(opt_label) if opt_label else opt_val }}</option>
-            {% endfor %}
-          </select>
-        {% elif f.kind == "checkbox" %}
-          <input id="field_{{ f.name }}" type="checkbox" name="field_{{ f.name }}" value="1"{% if fval %} checked{% endif %}>
-        {% else %}
-          <input id="field_{{ f.name }}" type="{{ 'number' if f.kind == 'number' else ('url' if f.kind == 'url' else 'text') }}" name="field_{{ f.name }}" value="{{ fval }}" placeholder="{{ _(f.placeholder) if f.placeholder else '' }}" class="kc-input">
-        {% endif %}
-        {% if errors.get('field_' ~ f.name) %}<div class="kc-error">{{ errors['field_' ~ f.name] }}</div>{% endif %}
-      </div>
-    {% endfor %}
-  {% endif %}
-
-  <div class="kc-form-group">
-    <label for="body_markdown">{{ _("Markdown body") }}</label>
-    {% if media_library %}<button type="button" class="kc-btn" data-kc-media-open>{{ _("Insert picture") }}</button>{% endif %}
-    <textarea id="body_markdown" name="body_markdown" rows="12" class="kc-textarea">{{ sub.get('body_markdown', entry.body_markdown if entry else '') }}</textarea>
-  </div>
-
-  {% if not entry or not entry.is_published %}
-  <div class="kc-form-group">
-    <label for="publish_at">{{ _("Schedule publish ({zone} time, optional)").format(zone=timezone) }}</label>
-    <input id="publish_at" type="datetime-local" name="publish_at" value="{{ sub.get('publish_at', (entry.publish_at if entry else none)|datetime_local) }}" class="kc-input">
-    {% if errors.get('publish_at') %}<div class="kc-error">{{ errors['publish_at'] }}</div>{% endif %}
-  </div>
-  {% endif %}
-
-  <div class="kc-actions">
-    <button type="submit" name="action" value="save" class="kc-btn kc-btn-primary">{{ _("Save") }}</button>
-    {% if not entry %}
-      <button type="submit" name="action" value="publish" class="kc-btn">{{ _("Save & Publish") }}</button>
+  <div class="buttons save-bar">
+    {% if entry and entry.is_published %}
+    <button type="submit" name="action" value="save">{{ _("Save") }}</button>
+    {% else %}
+    <button type="submit" name="action" value="save" class="quiet">{{ _("Save draft") }}</button>
+    <button type="submit" name="action" value="publish">{{ _("Publish") }}</button>
     {% endif %}
   </div>
 </form>
-
 {% if media_library %}{% include "content::studio/media" %}{% endif %}
-
-{% if entry %}
-<p><a class="kc-btn kc-btn-danger" href="{{ route('content.entries.delete', entry.id) }}">{{ _("Delete entry") }}</a></p>
-{% endif %}
 {% endblock %}

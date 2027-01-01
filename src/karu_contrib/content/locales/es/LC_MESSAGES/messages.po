@@ -27,9 +27,6 @@ msgstr "Todas las entradas"
 msgid "All issues"
 msgstr "Todas las ediciones"
 
-msgid "All statuses"
-msgstr "Todos los estados"
-
 msgid "Atom"
 msgstr "Atom"
 
@@ -264,9 +261,6 @@ msgstr "Eliminar"
 msgid "Save"
 msgstr "Guardar"
 
-msgid "Save & Publish"
-msgstr "Guardar y publicar"
-
 msgid "Save draft"
 msgstr "Guardar borrador"
 
@@ -303,9 +297,6 @@ msgstr "Enviados {sent} de {total} ({failed} fallidos)."
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
-msgid "Sign in to Content Studio"
-msgstr "Iniciar sesión en el Estudio de Contenido"
-
 msgid "Sign out"
 msgstr "Cerrar sesión"
 
@@ -317,9 +308,6 @@ msgstr "Estado"
 
 msgid "Stay signed in"
 msgstr "Mantener sesión iniciada"
-
-msgid "Studio navigation"
-msgstr "Navegación del estudio"
 
 msgid "Subject"
 msgstr "Asunto"
@@ -492,23 +480,14 @@ msgstr "Antes de restaurar"
 msgid "Snapshots"
 msgstr "Instantáneas"
 
-msgid "Snapshots & Rollback"
-msgstr "Instantáneas y reversión"
-
 msgid "Automatic point-in-time backups taken before edits, publishes, deletes, syncs, and restores. Restoring always takes a safety snapshot first."
 msgstr "Copias de seguridad automáticas tomadas antes de editar, publicar, eliminar, sincronizar y restaurar. Restaurar siempre crea primero una copia de seguridad."
-
-msgid "Optional backup note…"
-msgstr "Nota de respaldo opcional…"
 
 msgid "Snapshot all entries"
 msgstr "Crear instantánea de todas las entradas"
 
 msgid "All collections"
 msgstr "Todas las colecciones"
-
-msgid "Filter by slug…"
-msgstr "Filtrar por slug…"
 
 msgid "Clear filters"
 msgstr "Limpiar filtros"
@@ -877,3 +856,48 @@ msgstr "Aún sin publicar"
 
 msgid "If the button doesn't work, open this address:"
 msgstr "Si el botón no funciona, abre esta dirección:"
+
+msgid "Write"
+msgstr "Escribir"
+
+msgid "Issues"
+msgstr "Ediciones"
+
+msgid "Site"
+msgstr "Sitio"
+
+msgid "Address and time"
+msgstr "Dirección y fecha"
+
+msgid "Picture and summary"
+msgstr "Imagen y resumen"
+
+msgid "Tags and language"
+msgstr "Etiquetas e idioma"
+
+msgid "More actions"
+msgstr "Más acciones"
+
+msgid "Mail programs show it after the subject."
+msgstr "Los programas de correo lo muestran después del asunto."
+
+msgid "No entries yet. The button above makes the first one."
+msgstr "Aún no hay entradas. El botón de arriba crea la primera."
+
+msgid "No newsletter issues yet. The button above makes the first one."
+msgstr "Aún no hay ediciones del boletín. El botón de arriba crea la primera."
+
+msgid "No snapshots yet. The first one is taken when an entry changes."
+msgstr "Aún no hay instantáneas. La primera se hace cuando cambia una entrada."
+
+msgid "No snapshots match."
+msgstr "Ninguna instantánea coincide."
+
+msgid "No subscribers yet. Add the first one above, or put the sign-up form on a page."
+msgstr "Aún no hay suscriptores. Añade el primero arriba, o pon el formulario de suscripción en una página."
+
+msgid "No tags yet. Add the first one above, or type it in an entry."
+msgstr "Aún no hay etiquetas. Añade la primera arriba, o escríbela en una entrada."
+
+msgid "Note (optional)"
+msgstr "Nota (opcional)"

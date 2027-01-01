@@ -15,6 +15,16 @@
   const form = document.querySelector("form[data-kc-guard]");
   if (!form) return;
 
+  // The cards beside the text have room to be open on a wide screen. One that holds a field that
+  // the browser refuses opens, because a folded field can't be shown.
+  const cards = [...form.querySelectorAll("details")];
+  if (window.matchMedia("(min-width: 64rem)").matches) for (const card of cards) card.open = true;
+  form.addEventListener(
+    "invalid",
+    (event) => event.target.closest("details")?.setAttribute("open", ""),
+    true,
+  );
+
   const values = () => [...new FormData(form)].filter(([name]) => name !== "_token");
   const state = () => JSON.stringify(values());
   const saved = state();

@@ -52,7 +52,7 @@ async def test_a_test_that_fails_is_shown_as_an_error(monkeypatch: pytest.Monkey
 
         await client.post(f"{address}/test", data={"_token": token})
         page = (await client.get(address)).assert_ok()
-        page.assert_see('class="kc-alert kc-alert-error" role="alert"')
+        page.assert_see('class="problem" role="alert"')
         page.assert_see("The test could not be sent.")
 
 

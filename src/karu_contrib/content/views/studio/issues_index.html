@@ -1,43 +1,40 @@
 {% extends "content::studio/layout" %}
-{% block title %}{{ _("Newsletter") }} — {{ _("Content Studio") }}{% endblock %}
-{% block content %}
-<div class="kc-toolbar">
+{% from "content_frame::parts" import icon %}
+{% from "content::studio/_parts" import issue_status, nothing with context %}
+{% block title %}{{ _("Newsletter Issues") }}{% endblock %}
+{% block heading %}
+<div class="page-head">
   <div>
-    <h1>{{ _("Newsletter Issues") }}</h1>
-    <p class="kc-meta">{{ _("{n} confirmed subscriber(s)").format(n=confirmed_count) }}</p>
+    <h1>{{ self.title() }}</h1>
+    <p class="count">{{ _("{n} confirmed subscriber(s)").format(n=confirmed_count) }}</p>
   </div>
-  <a class="kc-btn kc-btn-primary" href="{{ route('content.issues.create') }}">+ {{ _("New Issue") }}</a>
+  <a class="button" href="{{ route('content.issues.create') }}">{{ icon("plus") }}{{ _("New Issue") }}</a>
 </div>
-
+{% endblock %}
+{% block content %}
 {% if issues %}
-<table class="kc-table kc-stack">
-  <thead>
-    <tr>
-      <th>{{ _("Subject") }}</th>
-      <th>{{ _("Status") }}</th>
-      <th>{{ _("Delivered") }}</th>
-      <th>{{ _("Actions") }}</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for issue in issues %}
+<div class="scroll rows" role="region" aria-label="{{ self.title() }}" tabindex="0">
+  <table>
+    <thead>
       <tr>
-        <td><strong><a href="{{ route('content.issues.show', issue.id) }}">{{ issue.subject }}</a></strong></td>
-        <td data-label="{{ _('Status') }}">{% include "content::studio/issue_status" %}</td>
-        <td data-label="{{ _('Delivered') }}">
-          {%- if issue.status != 'draft' %}{{ _("{sent} of {total}").format(sent=issue.sent_count, total=issue.recipient_count) }}{% if issue.failed_count %} <span class="kc-error">{{ _("{n} failed").format(n=issue.failed_count) }}</span>{% endif %}{% else %}—{% endif -%}
-        </td>
-        <td><div class="kc-actions">
-          <a class="kc-btn" href="{{ route('content.issues.show', issue.id) }}">{{ _("Preview") }}</a>
-          {% if issue.status == 'draft' %}
-            <a class="kc-btn" href="{{ route('content.issues.edit', issue.id) }}">{{ _("Edit") }}</a>
-          {% endif %}
-        </div></td>
+        <th scope="col">{{ _("Subject") }}</th>
+        <th scope="col">{{ _("Status") }}</th>
+        <th scope="col">{{ _("Delivered") }}</th>
       </tr>
-    {% endfor %}
-  </tbody>
-</table>
-{% else %}
-<div class="kc-card"><p class="kc-meta">{{ _("No newsletter issues yet.") }}</p></div>
-{% endif %}
+    </thead>
+    <tbody>
+      {% for issue in issues %}
+      <tr>
+        {# A draft opens where it is written, and a sent one as it was sent. #}
+        <td class="open text"><a href="{{ route('content.issues.edit' if issue.status == 'draft' else 'content.issues.show', issue.id) }}">{{ issue.subject }}</a></td>
+        <td>{{ issue_status(issue) }}</td>
+        <td{% if issue.status != 'draft' %} data-label="{{ _('Delivered') }}"{% endif %}>
+          {%- if issue.status != 'draft' %}{{ _("{sent} of {total}").format(sent=issue.sent_count, total=issue.recipient_count) }}{% if issue.failed_count %} <span class="pill bad">{{ _("{n} failed").format(n=issue.failed_count) }}</span>{% endif %}{% endif -%}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}{{ nothing(_("No newsletter issues yet. The button above makes the first one.")) }}{% endif %}
 {% endblock %}

@@ -14,6 +14,7 @@ from karu.rate import Throttle
 from karu.schedule import Schedule
 from karu.session import StartSession
 
+from karu_contrib._frame import add_frame
 from karu_contrib.content.collections import Collection, default_collections
 from karu_contrib.content.commands import (
     CreateSnapshotCommand,
@@ -207,6 +208,7 @@ class ContentPackage:
         r.views("content", _HERE / "views")
         r.vendor_assets("content", _HERE / "assets")
         r.translations(_HERE / "locales")
+        add_frame(r, "content")
         r.bare(
             routes_at(
                 editor_prefix,

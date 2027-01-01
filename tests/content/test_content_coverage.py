@@ -384,7 +384,7 @@ async def test_qa_regressions_bad_metadata_csv_whitespace_and_sync_duplicate_slu
             },
         )
         assert bad_entry.status_code == 422
-        assert "kc-error" in bad_entry.text
+        assert 'class="wrong"' in bad_entry.text
 
         # 2. CSV formula injection escaping with leading space and leading newline
         async with client.app.scope(), db.session() as session:

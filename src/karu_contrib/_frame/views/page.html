@@ -2,7 +2,8 @@
    frame_module  its name, such as "monitor", which serves the style sheets and the parts
    frame_label   what it is called, next to the name of the app
    frame_brand, frame_theme, frame_home  the brand, the style sheet of its colors, the first page
-   frame_here    the key of the open link in menu_groups and menu_shortcuts #}
+   frame_here    the key of the open link in menu_groups and menu_shortcuts
+   A page without the menu, such as the one to sign in, replaces the block "body". #}
 {% import frame_module ~ "_frame::parts" as frame_parts %}
 {% set _mode = theme_mode() or (frame_brand.tokens.color_scheme if frame_brand.tokens.color_scheme != "light dark" else "") %}
 <!doctype html>
@@ -19,7 +20,8 @@
   <link rel="stylesheet" href="{{ vendor_asset(frame_module ~ '_frame', 'parts.css') }}">
   {% block styles %}{% endblock %}
 </head>
-<body>
+<body{% block body_attributes %}{% endblock %}>
+  {% block body %}
   <a class="skip" href="#content">{{ _("Skip to the content") }}</a>
   {% set _brand_link = frame_parts.brand_link(frame_brand, frame_home, frame_label) %}
   {% set _menu_id = frame_module ~ "-nav" %}
@@ -34,6 +36,7 @@
     </main>
   </div>
   {% block shortcuts %}{{ frame_parts.bar(menu_shortcuts, frame_here, _menu_id) }}{% endblock %}
+  {% endblock %}
   {% block scripts %}{% endblock %}
 </body>
 </html>
