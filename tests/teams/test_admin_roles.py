@@ -13,6 +13,7 @@ from karu.auth import allows
 from karu.config import read_testing_env
 from karu.testing import assert_translations_complete
 from panel_app import history, open_panel
+from panel_menu import open_links
 from teams_app import EDITOR, ROLES, STAFF, Browser, about, add_user
 from teams_models import TEAM_ROLES, delete_user
 
@@ -43,7 +44,7 @@ async def test_the_page_lists_roles_that_count_and_that_do_not(client: Browser) 
     shown.assert_see_text_in_order([ada.email, "editor", "yes"])
     shown.assert_see_text_in_order(["old (the app has no such role)", "no, the app has no such"])
     shown.assert_see_text_in_order([eve.email, "editor", "no, there is no such account"])
-    shown.assert_see('aria-current="page">People and roles</a>')
+    assert list(open_links(shown.text)) == ["People and roles"]
 
 
 async def test_the_page_has_pages(client: Browser) -> None:

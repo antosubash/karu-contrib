@@ -59,6 +59,22 @@ msgstr "Pidió cancelar una ejecución de un flujo de trabajo"
 msgid "Asked to continue a workflow run"
 msgstr "Pidió continuar una ejecución de un flujo de trabajo"
 
+#: menu.py
+msgid "Control"
+msgstr "Control"
+
+#: menu.py
+msgid "Records"
+msgstr "Registros"
+
+#: views/layout.html
+msgid "Shortcuts"
+msgstr "Accesos directos"
+
+#: menu.py
+msgid "Site"
+msgstr "Sitio"
+
 #: views/errors/4xx.html
 msgid "Try again"
 msgstr "Intentar de nuevo"

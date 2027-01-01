@@ -308,12 +308,14 @@ AdminPackage(pages=(greeting_pages,), can_operate=lambda user: user.is_owner)
 | `label` | What the menu calls the pages. Write `gettext_noop("Teams")` to translate it |
 | `routes` | A function that registers the pages on a `Router`, with paths relative to `/admin/<name>`. It needs a page at `/`, which the menu links to. Route names start with `admin.<name>.` |
 | `can_view` | Who may use them: a function or an `Ability`. By default whom `can_operate` lets in |
+| `group` | Where the menu lists them: `"records"`, `"site"`, `"running"` or `"control"`, which is the default |
+| `icon` | The icon in the menu: `alert`, `box`, `clock`, `cog`, `file`, `flag`, `flow`, `grid`, `history`, `jobs`, `log`, `page`, `pen`, `person`, `pulse` or `users`. By default `file` |
 
 A mistake in these stops the app at startup.
 
 **What protects them:** all that protects the panel's own pages. That is the sign-in, `can_enter`, the CSRF check, the content policy, no caching, and the panel's error pages. `can_view` is asked on every request, so your handlers don't ask it again. It can only narrow who gets in: `can_enter` counts first. Check in the handler what depends on a record. The app's own middleware doesn't run, and a route can't use `without()`, `stack()`, `shareable()` or a WebSocket.
 
-**Templates** extend `admin::layout` and fill the blocks `title` and `content`. `page()` adds what the layout needs, and its values win over yours, such as `menu`. `view()` and `router.view()` show the menu on added pages too, but there your values win: don't pass one called `menu`, `added_pages`, `builder_path`, `studio_path`, `can_operate`, `has_features`, `has_workflows` or `admin_here`. A package brings its templates with `r.views("teams", folder)`, renders them as `page("teams::index", ...)`, and brings its translations with `r.translations(folder)`. The content policy allows no scripts and no styles in the page, so use these classes of the panel's stylesheet:
+**Templates** extend `admin::layout` and fill the blocks `title` and `content`. `page()` adds what the layout needs, and its values win over yours, such as `menu`. `view()` and `router.view()` show the menu on added pages too, but there your values win: don't pass one called `menu`, `menu_groups`, `menu_shortcuts`, `added_pages`, `account_name`, `can_operate` or `admin_here`. A package brings its templates with `r.views("teams", folder)`, renders them as `page("teams::index", ...)`, and brings its translations with `r.translations(folder)`. The content policy allows no scripts and no styles in the page, so use these classes of the panel's stylesheet:
 
 | For | Write |
 | --- | --- |

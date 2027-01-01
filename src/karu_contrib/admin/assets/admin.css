@@ -19,9 +19,19 @@
   --good-back: var(--karu-success-surface);
   --radius: var(--karu-radius);
   --radius-lg: calc(var(--radius) * 1.5);
+  --safe-start: env(safe-area-inset-left, 0px);
+  --safe-end: env(safe-area-inset-right, 0px);
+  --notice: var(--karu-pwa-notice, 0px);
+  /* The bar of a phone, which hides the end of the page. */
+  --bar: calc(3.875rem + max(.5rem, env(safe-area-inset-bottom, 0px)) + var(--notice));
   font: 1rem/1.5 var(--karu-font-sans);
   background: var(--back);
   color: var(--text);
+}
+
+[dir="rtl"] {
+  --safe-start: env(safe-area-inset-right, 0px);
+  --safe-end: env(safe-area-inset-left, 0px);
 }
 
 * { box-sizing: border-box; }
@@ -37,51 +47,36 @@ a { color: var(--main); }
 .skip:focus { inset-block-start: 1rem; background: var(--card); padding: .6rem 1rem; border-radius: var(--radius); }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Sticky mobile-first header with safe-area padding */
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The name of the app, above the page on a phone. On larger screens it is in the menu. */
 .top {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 20;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  min-height: 3.5rem;
-  padding-block: max(.5rem, env(safe-area-inset-top)) .5rem;
-  padding-inline: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  background: var(--card);
-  border-block-end: 1px solid var(--line);
+  padding-block: max(.5rem, env(safe-area-inset-top, 0px)) 0;
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
 }
-.top-start { display: flex; align-items: center; gap: .5rem; min-width: 0; flex: 1 1 auto; }
-.menu-toggle { white-space: nowrap; flex-shrink: 0; }
-.account { flex-shrink: 0; }
-.account button { white-space: nowrap; flex-shrink: 0; }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-weight: 700;
   color: inherit;
   text-decoration: none;
-  min-width: 2.75rem;
 }
-.brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.brand-badge {
-  font-size: .75rem;
-  font-weight: 500;
-  color: var(--soft);
-  padding: .1rem .45rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-@media (max-width: 29.99rem) {
-  .top { gap: .5rem; }
-  .top button { padding-inline: .75rem; }
-  .top .brand-badge { display: none; }
-}
+.brand-name { min-width: 0; overflow-wrap: anywhere; }
+.brand-badge { font-size: .875rem; font-weight: 500; color: var(--soft); white-space: nowrap; }
 .brand-logo { display: block; height: 1.5rem; width: auto; max-width: 9rem; object-fit: contain; }
 .brand-logo-dark { display: none; }
 @media (prefers-color-scheme: dark) {
@@ -91,68 +86,188 @@ a { color: var(--main); }
 :root[data-theme="dark"] .brand-logo-light { display: none; }
 :root[data-theme="dark"] .brand-logo-dark { display: block; }
 
-.frame { display: block; flex: 1 0 auto; }
+.frame { flex: 1 0 auto; }
 .content {
-  padding-block: 1rem max(2rem, env(safe-area-inset-bottom));
-  padding-inline: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   max-width: 80rem;
+  padding-block: .5rem calc(1.75rem + var(--bar));
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
+}
+html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
+
+/* The links of the bar, of the rail and of the sidebar */
+.bar ul, .menu ul { margin: 0; padding: 0; list-style: none; }
+.bar a, .bar button, .menu a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .125rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+.menu li span { max-width: 100%; overflow-wrap: anywhere; }
+/* One line, so that the bar is as high as --bar says. */
+.bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar :is(a, button):hover, .menu a:hover { background: var(--subtle); }
+.bar [aria-current], .menu a[aria-current] {
+  color: var(--main);
+  background: var(--main-back);
 }
 
-/* Native HTML Popover slide-over drawer on mobile (zero JS) */
+.bar {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-end: var(--notice);
+  padding-block: .375rem max(.5rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: max(.5rem, var(--safe-start)) max(.5rem, var(--safe-end));
+  background: var(--card);
+  border-block-start: 1px solid var(--line);
+}
+.bar ul { display: flex; gap: .25rem; }
+.bar li { flex: 1; min-width: 0; }
+
+/* The whole menu, which the bar opens over the page. It needs no script. */
 .menu[popover] {
   position: fixed;
   z-index: 40;
-  margin: 0;
-  padding-block: max(1rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-bottom));
-  padding-inline: max(.75rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  inset-block: 0;
-  inset-inline-start: 0;
-  inset-inline-end: auto;
-  width: min(18rem, 86vw);
+  inset: 0;
+  width: 100%;
+  max-width: none;
   height: 100dvh;
-  max-height: 100dvh;
-  background: var(--card);
-  color: var(--text);
-  border: 0;
-  border-inline-end: 1px solid var(--line);
+  max-height: none;
+  margin: 0;
+  padding-block: max(.5rem, env(safe-area-inset-top, 0px)) calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + var(--notice));
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
   overflow-y: auto;
+  color: var(--text);
+  background: var(--back);
+  border: 0;
 }
-@media (max-width: 29.99rem) {
-  .menu[popover] {
-    width: 100%;
-    max-width: 100%;
-    border-inline-end: 0;
-  }
-}
-.menu[popover]::backdrop { background: rgb(0 0 0 / 55%); }
-.menu-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  padding: 0 .25rem .75rem;
-  margin-block-end: .5rem;
-  border-block-end: 1px solid var(--line);
-}
-.menu ul { margin: 0; padding: 0; list-style: none; }
-.menu li + li { margin-block-start: .15rem; }
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-block-end: .75rem; }
+.menu h2 { margin: 1.25rem 0 .5rem; font-size: .9375rem; font-weight: 600; color: var(--soft); }
+.menu ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .5rem; }
 .menu a {
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: .5rem .75rem;
-  border-radius: var(--radius);
+  align-content: normal;
+  gap: .625rem;
+  min-height: 3.5rem;
+  padding: .625rem .875rem;
+  font-size: 1rem;
+  text-align: start;
   color: inherit;
-  text-decoration: none;
 }
-.menu a:hover { background: var(--subtle); }
-.menu a[aria-current] { background: var(--main-back); color: var(--main); font-weight: 600; }
+.menu li a { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.menu .brand, .menu-foot a { min-height: 2.75rem; padding: 0; }
+.menu .brand:hover, .menu-foot a:hover { background: none; }
+.menu li .icon { width: 1.25rem; height: 1.25rem; color: var(--main); }
 .menu-foot {
-  margin: 1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin-block-start: 1.5rem;
   padding-block-start: .75rem;
   border-block-start: 1px solid var(--line);
 }
-.menu-foot a { color: var(--soft); }
+.menu-foot p { margin: 0; }
+.menu-foot a { color: var(--soft); font-weight: 400; text-decoration: underline; }
+.menu-account { flex: 1 0 100%; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Tablet: a rail of icons with their names */
+@media (min-width: 40rem) {
+  html:has(.bar) { scroll-padding-block-end: 1rem; }
+  .top, .bar, .menu-close { display: none; }
+  .frame { display: grid; grid-template-columns: calc(5.75rem + var(--safe-start)) minmax(0, 1fr); }
+  .content {
+    grid-column: 2;
+    width: 100%;
+    padding-block: max(1.75rem, env(safe-area-inset-top, 0px)) 2rem;
+    padding-inline: 1.75rem max(1.75rem, var(--safe-end));
+  }
+  .menu[popover] {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    z-index: auto;
+    inset: 0 auto auto;
+    width: auto;
+    padding-block: max(1rem, env(safe-area-inset-top, 0px)) calc(1rem + var(--notice));
+    padding-inline: calc(.5rem + var(--safe-start)) .5rem;
+    background: var(--card);
+    border-inline-end: 1px solid var(--line);
+  }
+  .menu[popover]::backdrop { display: none; }
+  /* Opened on a phone that was then turned: it has left the grid. */
+  .menu[popover]:popover-open { position: fixed; inset-inline: 0 auto; width: calc(5.75rem + var(--safe-start)); }
+  .menu-head { justify-content: center; }
+  .menu .brand { flex-direction: column; gap: 0; font-size: .75rem; text-align: center; }
+  .menu .brand-badge { font-size: .75rem; }
+  .menu .brand-logo { max-width: 4.5rem; }
+  .menu h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .menu ul { display: block; }
+  .menu h2 + ul { margin-block-start: .5rem; padding-block-start: .5rem; border-block-start: 1px solid var(--line); }
+  .menu li a {
+    display: grid;
+    align-content: center;
+    gap: .125rem;
+    min-height: 3.25rem;
+    padding: .375rem .125rem;
+    font-size: .75rem;
+    text-align: center;
+    color: var(--soft);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+  }
+  .menu li a:hover { background: var(--subtle); }
+  .menu li a[aria-current] { color: var(--main); background: var(--main-back); }
+  .menu li .icon { color: inherit; }
+  .menu-foot { flex-direction: column; margin-block-start: auto; padding-block-start: .75rem; border: 0; font-size: .75rem; text-align: center; }
+  .menu-foot button { min-height: 2.75rem; padding: .25rem; font-size: inherit; background: none; border: 0; }
+  .menu-foot a { justify-content: center; font-size: inherit; text-align: center; }
+  .menu-account { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Desktop: a sidebar with the groups */
+@media (min-width: 64rem) {
+  .frame { grid-template-columns: calc(15.5rem + var(--safe-start)) minmax(0, 1fr); }
+  .content { padding-block: 2.5rem; padding-inline: 2.5rem max(2.5rem, var(--safe-end)); }
+  .menu[popover] { padding-inline: calc(.875rem + var(--safe-start)) .875rem; }
+  .menu[popover]:popover-open { width: calc(15.5rem + var(--safe-start)); }
+  .menu-head { justify-content: start; padding-inline: .75rem; margin-block-end: .5rem; }
+  .menu .brand { flex-flow: row wrap; gap: 0 .5rem; font-size: 1rem; text-align: start; }
+  .menu .brand-badge { font-size: .875rem; }
+  .menu .brand-logo { max-width: 9rem; }
+  .menu h2 { position: static; width: auto; height: auto; margin: .875rem .75rem .25rem; clip-path: none; font-size: .875rem; }
+  .menu h2 + ul { margin: 0; padding: 0; border: 0; }
+  .menu li a {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.75rem;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: start;
+    color: inherit;
+  }
+  .menu li a[aria-current] { font-weight: 600; }
+  .menu-foot { flex-flow: row wrap; padding-inline: .75rem; gap: 0 1rem; font-size: .875rem; text-align: start; }
+  .menu-foot button { padding: 0; }
+  .menu-foot button:hover { background: none; text-decoration: underline; }
+  .menu-account { position: static; width: auto; height: auto; clip-path: none; }
+}
 
 /* A link that stands on its own is as easy to hit as a button. */
 .crumb a, .card-foot a, th a, td.open a, td.row-buttons a, .content > p:not([class]) > a:only-child, a.danger {
@@ -418,11 +533,6 @@ tbody td button { white-space: nowrap; }
 
 /* Tablet and up: restore dense table layout and horizontal form controls */
 @media (min-width: 48rem) {
-  .top { padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
-  .content {
-    padding-block: 1.5rem;
-    padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  }
   .card { padding: 2rem; }
   .buttons { flex-direction: row; align-items: center; gap: 1rem; }
   .search input:not([type="hidden"]) { flex: 0 1 20rem; }
@@ -473,29 +583,6 @@ tbody td button { white-space: nowrap; }
   td.text { min-width: 14rem; white-space: normal; overflow-wrap: anywhere; }
   th { font-weight: 600; background: var(--subtle); }
   th a { color: inherit; }
-}
-
-/* Desktop: turn the Popover drawer into a persistent sidebar rail */
-@media (min-width: 64rem) {
-  .menu-toggle, .menu-head { display: none; }
-  .menu[popover]::backdrop { display: none; }
-  .frame { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); }
-  .menu[popover] {
-    display: block;
-    position: static;
-    z-index: auto;
-    inset: auto;
-    width: auto;
-    height: auto;
-    max-height: none;
-    padding: 1rem .75rem;
-    background: transparent;
-    border: 0;
-    border-inline-end: 1px solid var(--line);
-    overflow: visible;
-  }
-  .menu a { min-height: 2.35rem; padding: .4rem .75rem; }
-  .content { padding-inline: 1.5rem; }
 }
 
 /* Runtime settings table: inline input + Save button, aligned columns, clean mobile cards */

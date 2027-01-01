@@ -14,6 +14,7 @@ from karu.routing import Router
 from karu.testing import assert_translations_complete
 from karu.testing.contracts import contract_package
 from karu.web import Request, Response, html, json_response
+from panel_menu import menu_links
 
 import karu_contrib.admin
 from karu_contrib.admin import AdminPackage, anyone
@@ -147,5 +148,5 @@ async def test_the_menu_leads_to_the_page_builder_and_the_content_studio() -> No
     options = replace(app_options(AdminPackage(can_enter=anyone)), routes=Routes(web=web))
     async with signed_in(options) as client:
         page = (await client.get("/admin")).assert_ok()
-        page.assert_see('<a href="/builder">Page builder</a>')
-        page.assert_see('<a href="/studio">Content studio</a>')
+        assert menu_links(page.text)["Page builder"] == "/builder"
+        assert menu_links(page.text)["Content studio"] == "/studio"

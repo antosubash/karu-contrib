@@ -19,6 +19,7 @@ from karu.i18n import gettext_noop
 from karu.routing import Router
 from karu.view import view
 from karu.web import NotFoundError, Request, Response, html, redirect, text
+from panel_menu import open_links
 from sqlalchemy import select
 
 from karu_contrib.admin import AdminPackage, AdminPages, Resource, anyone, page, record_change
@@ -113,13 +114,12 @@ async def _entries() -> list[tuple[str, str, str | None, str | None, str | None]
 async def test_an_operator_uses_an_added_page(tmp_path: Path) -> None:
     async with _open(tmp_path) as client:
         shown = (await client.get("/admin/teams")).assert_ok().assert_see_text("Hello")
-        shown.assert_see('<a href="/admin/teams" aria-current="page">Teams</a>')
-        assert shown.text.count('aria-current="page"') == 1
+        assert open_links(shown.text) == {"Teams": "/admin/teams"}
         assert shown.headers["cache-control"] == "no-store"
         assert "default-src 'self'" in shown.headers["content-security-policy"]
         assert shown.headers["x-frame-options"] == "DENY"
         overview = (await client.get("/admin")).assert_see('<a href="/admin/teams">Teams</a>')
-        assert overview.text.count('aria-current="page"') == 1
+        assert open_links(overview.text) == {"Overview": "/admin"}
         (await client.post("/admin/teams")).assert_redirect("/admin/teams")
         (await client.get("/admin/teams")).assert_see_text("Saved.")
 
@@ -157,9 +157,8 @@ async def test_a_page_rendered_without_page_has_the_menu(tmp_path: Path, how: st
     )
     async with _open(tmp_path, panel) as client:
         shown = (await client.get("/admin/teams")).assert_ok().assert_see_text("Hello")
-        shown.assert_see('<a href="/admin/teams" aria-current="page">Teams</a>')
+        assert open_links(shown.text) == {"Teams": "/admin/teams"}
         shown.assert_see('href="/admin/data/users"').assert_see('href="/admin/history"')
-        assert shown.text.count('aria-current="page"') == 1
 
 
 async def test_a_guest_is_sent_to_the_sign_in(tmp_path: Path) -> None:
@@ -330,7 +329,7 @@ async def test_added_pages_follow_the_address_of_the_panel(tmp_path: Path, path:
     base = path.rstrip("/")
     async with _open(tmp_path, panel) as client:
         shown = (await client.get(f"{base}/teams")).assert_ok()
-        shown.assert_see(f'<a href="{base}/teams" aria-current="page">Teams</a>')
+        assert open_links(shown.text) == {"Teams": f"{base}/teams"}
         (await client.post(f"{base}/teams")).assert_redirect(f"{base}/teams")
         (await client.get(f"{base}/teams/members/1")).assert_not_found()
 
@@ -390,6 +389,8 @@ def _twice(router: Router) -> None:
         (replace(TEAMS, name="x" * 101), "isn't a name"),
         ((TEAMS, TEAMS), "Two AdminPages are called 'teams'"),
         (replace(TEAMS, label=""), "needs a label"),
+        (replace(TEAMS, group="top"), "group='top'"),
+        (replace(TEAMS, icon="star"), "icon='star'"),
         (replace(TEAMS, routes=_without), "would get around"),
         (replace(TEAMS, routes=_without_csrf), "would get around"),
         (replace(TEAMS, routes=_stacked), "would get around"),

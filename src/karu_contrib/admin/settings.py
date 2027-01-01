@@ -9,6 +9,7 @@ from typing import Any
 from karu.auth import Ability
 from karu.brand import Brand, ThemeStylesheet
 
+from karu_contrib.admin.menu import Group, Icon
 from karu_contrib.admin.resources import Section
 
 
@@ -18,6 +19,8 @@ class AddedPages:
 
     label: str
     can_view: Ability[Any]
+    group: Group = "control"
+    icon: Icon = "file"
 
 
 @dataclass(frozen=True, slots=True)

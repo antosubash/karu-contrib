@@ -16,6 +16,7 @@ from karu import db, orm
 from karu.migrate import Migration
 from karu.schema import Blueprint, Schema
 from karu.validation import FileRule, ImageRule
+from panel_menu import open_links
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 import karu_contrib.admin
@@ -122,7 +123,6 @@ def _articles_resource(**overrides: Any) -> Resource[Article]:
 def test_admin_css_mobile_header_drawer_table_and_form_rules() -> None:
     css_path = Path(karu_contrib.admin.__file__).parent / "assets" / "admin.css"
     css = css_path.read_text(encoding="utf-8")
-    assert ".account button { white-space: nowrap; flex-shrink: 0; }" in css
     assert "z-index: 40;" in css
     assert "min-height: 7.5rem;" in css
     assert 'input[type="file"] {' in css
@@ -189,7 +189,7 @@ async def test_navigation_back_to_site_aria_and_new_copy() -> None:
 
         overview = (await client.get("/admin")).assert_ok()
         overview.assert_see('<a href="/">Back to site</a>')
-        overview.assert_see('aria-current="page">Overview</a>')
+        assert open_links(overview.text) == {"Overview": "/admin"}
         # Overview main column shows Resources quick-links.
         overview.assert_see("<h2>Resources</h2>")
         overview.assert_see('class="resource-links"')
@@ -197,7 +197,7 @@ async def test_navigation_back_to_site_aria_and_new_copy() -> None:
 
         listing = (await client.get("/admin/data/articles?sort=title")).assert_ok()
         listing.assert_see_text("New Article").assert_dont_see("New: Article")
-        listing.assert_see('aria-current="page">Articles</a>')
+        assert open_links(listing.text) == {"Articles": "/admin/data/articles"}
         listing.assert_see('aria-current="page">Current</a>')
         listing.assert_see('aria-sort="ascending"').assert_see("↑")
 

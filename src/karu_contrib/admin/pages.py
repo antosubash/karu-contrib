@@ -6,10 +6,11 @@ from collections.abc import Mapping
 from typing import Any
 
 from karu import require_app, services_of
-from karu.auth import allows
+from karu.auth import allows, user
 from karu.view import view
 from karu.web import Response
 
+from karu_contrib.admin.menu import added_address, groups_of, shortcuts
 from karu_contrib.admin.settings import Settings
 
 
@@ -26,36 +27,27 @@ async def render(template: str, data: Mapping[str, Any], *, status: int) -> Resp
 async def frame() -> dict[str, Any]:
     """Return what the layout needs, such as the menu of what the user may see."""
     app, settings = require_app("karu_admin"), services_of(Settings)
-    menu = [section for section in settings.sections.values() if await allows(section.can_view)]
+    sections = [one for one in settings.sections.values() if await allows(one.can_view)]
     can_operate = await allows(settings.can_operate)
-    root = app.urls.route_path("admin.dashboard").rstrip("/")
-    added = [
-        {"name": name, "label": one.label, "url": f"{root}/{name}"}
-        for name, one in settings.pages.items()
-        if await allows(one.can_view)
-    ]
+    added = {name: one for name, one in settings.pages.items() if await allows(one.can_view)}
+    groups = groups_of(app, sections, added, can_operate=can_operate)
     return {
-        "menu": menu,
+        "menu": sections,
         "can_operate": can_operate,
-        "has_workflows": bool(app.workflows.registered_workflows()),
-        "has_features": bool(app.features.defined_names()),
-        "has_settings": bool(app.settings.defined_keys()),
-        "has_audit": app.audit.is_enabled(),
-        "builder_path": _package_path("pages.index", "pages.synced_blocks.index"),
-        "studio_path": _package_path("content.index", "content.session.show"),
-        "added_pages": added,
+        "added_pages": [
+            {"name": name, "label": one.label, "url": added_address(name)}
+            for name, one in added.items()
+        ],
+        "menu_groups": groups,
+        "menu_shortcuts": shortcuts(groups),
+        "account_name": _account_name(),
     }
 
 
-def _package_path(start: str, proof: str) -> str:
-    """Return the address of another package's first page, or nothing if the app lacks it.
-
-    Only its routes tell. An app can have a route named ``start`` of its own, but hardly the
-    package's ``proof`` route too.
-    """
-    urls = require_app("karu_admin").urls
-    try:
-        urls.route_path(proof)
-        return urls.route_path(start)
-    except KeyError:  # no such route, or one that needs parameters we don't have
-        return ""
+def _account_name() -> str:
+    """Return what the signed-in user is called, if the app's users have a name or an address."""
+    current = user()
+    for attribute in ("name", "email"):
+        if isinstance(found := getattr(current, attribute, None), str) and found.strip():
+            return found
+    return ""
