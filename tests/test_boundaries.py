@@ -8,12 +8,13 @@ import sys
 from pathlib import Path
 
 SRC_ROOT = Path(__file__).resolve().parents[1] / "src" / "karu_contrib"
-MODULES = ("admin", "content", "ml", "monitor", "pages", "teams")
+MODULES = ("admin", "analytics", "content", "ml", "monitor", "pages", "teams")
 
 # Explicit cross-module edges allowed between contrib modules.
-# Optional integrations (e.g. teams -> admin, monitor -> admin) must remain optional at runtime.
+# Optional integrations (teams/monitor/analytics -> admin) must remain optional at runtime.
 ALLOWED_CROSS_IMPORTS: dict[str, set[str]] = {
     "admin": set(),
+    "analytics": {"admin"},
     "content": {"pages"},
     "ml": set(),
     "monitor": {"admin"},
@@ -38,7 +39,7 @@ def _iter_imports(path: Path) -> list[str]:
 def test_root_package_does_not_eagerly_import_submodules() -> None:
     code = (
         "import sys, karu_contrib; "
-        "loaded = [m for m in ('admin','content','ml','monitor','pages','teams') "
+        "loaded = [m for m in ('admin','analytics','content','ml','monitor','pages','teams') "
         "if f'karu_contrib.{m}' in sys.modules]; "
         "assert not loaded, f'Eagerly imported submodules: {loaded}'"
     )
