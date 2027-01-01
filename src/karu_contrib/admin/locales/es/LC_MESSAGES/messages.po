@@ -1322,3 +1322,7 @@ msgstr "Próximas tareas"
 #, python-brace-format
 msgid "Karu {karu} on Python {python}"
 msgstr "Karu {karu} con Python {python}"
+
+#: views/dashboard.html
+msgid "More"
+msgstr "Más"
