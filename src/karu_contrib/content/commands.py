@@ -11,8 +11,7 @@ from karu.console import ConsoleContext
 
 from karu_contrib.content.caching import bump_content_cache_generation
 from karu_contrib.content.events import EntryPublished, emit
-from karu_contrib.content.models import ContentEntry, Subscriber
-from karu_contrib.content.newsletter import dispatch_issue
+from karu_contrib.content.models import ContentEntry
 from karu_contrib.content.scheduling import run_scheduled_publications
 from karu_contrib.content.settings import Settings
 from karu_contrib.content.sync_markdown import sync_markdown_dir
@@ -141,46 +140,6 @@ class ScheduleRunContentCommand:
             c.info("No scheduled entries due.")
             return 0
         c.info(f"Published {len(report.published)} entry(s): {', '.join(report.published)}.")
-        return 0
-
-
-class ListSubscribersCommand:
-    """List newsletter subscribers."""
-
-    name = "content:subscribers"
-    description = "List newsletter subscribers managed by karu-content."
-
-    async def handle(self, c: ConsoleContext) -> int:
-        async with db.session(read_only=True) as session:
-            subs = list(
-                (
-                    await session.scalars(
-                        sa.select(Subscriber).order_by(Subscriber.created_at.desc())
-                    )
-                ).all()
-            )
-        if not subs:
-            c.info("No newsletter subscribers yet.")
-            return 0
-        rows = [(str(s.id), s.email, s.name, s.status) for s in subs]
-        c.table(("ID", "Email", "Name", "Status"), rows)
-        return 0
-
-
-class SendIssueCommand:
-    """Queue a draft newsletter issue for delivery by ID."""
-
-    name = "content:send-issue"
-    description = "Queue a draft newsletter issue for delivery to confirmed subscribers."
-    params = (click.Argument(["issue_id"], type=int),)
-
-    async def handle(self, c: ConsoleContext) -> int:
-        issue_id = int(c.params["issue_id"])
-        try:
-            count = await dispatch_issue(issue_id)
-        except (LookupError, ValueError) as exc:
-            raise click.ClickException(str(exc)) from exc
-        c.info(f"Queued newsletter issue {issue_id} for {count} confirmed subscriber(s).")
         return 0
 
 

@@ -1,0 +1,78 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import icon %}
+{% block title %}{{ _("Issues") }}{% endblock %}
+{% block heading %}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="count">{{ _("{count} confirmed subscribers").format(count=confirmed_count) }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="button" href="{{ route('newsletter.issues.create') }}">{{ _("New issue") }}</a>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<details class="fold kn-fold-block">
+  <summary>{{ _("Import Markdown (.md) file") }}{{ icon("down") }}</summary>
+  <div>
+    <p class="hint">{{ _("Upload a .md document or paste formatted text below. Optional header lines at the top (such as subject or preview_text) are detected automatically.") }}</p>
+    <form method="post" action="{{ route('newsletter.issues.import_md') }}" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <label for="kn-md-file">{{ _("Markdown file (.md)") }}</label>
+      <input id="kn-md-file" type="file" name="md_file" accept=".md,.markdown,text/markdown">
+      <label for="kn-md-text">{{ _("Or paste Markdown") }} <span class="optional">({{ _("optional") }})</span></label>
+      <textarea id="kn-md-text" name="md_text" rows="5" class="code" placeholder="---&#10;subject: Weekly Dispatch&#10;preview_text: What shipped this week&#10;---&#10;&#10;# Hello readers"></textarea>
+      <div class="buttons">
+        <button type="submit">{{ _("Import as draft") }}</button>
+      </div>
+    </form>
+  </div>
+</details>
+
+{% if issues %}
+<div class="scroll">
+  <table class="rows kn-issues-table">
+    <thead>
+      <tr>
+        <th>{{ _("Subject") }}</th>
+        <th>{{ _("Audience") }}</th>
+        <th>{{ _("Status") }}</th>
+        <th>{{ _("Delivered") }}</th>
+        <th>{{ _("Opens / Clicks") }}</th>
+        <th>{{ _("Actions") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for issue in issues %}
+      <tr>
+        <td class="open">
+          <a href="{{ route('newsletter.issues.show', issue.id) }}">{{ issue.subject }}</a>
+          <span class="address">{{ _("Page Builder") if issue.is_visual else _("Written text") }}</span>
+        </td>
+        <td data-label="{{ _('Audience') }}">{% if issue.list_id and issue.list_id in lists_by_id %}{{ lists_by_id[issue.list_id].name }}{% else %}{{ _("All subscribers") }}{% endif %}</td>
+        <td data-label="{{ _('Status') }}">
+          <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending') %} warn{% endif %}">{{ issue.status | title }}</span>
+          {% if issue.status == 'scheduled' and issue.scheduled_at %}
+          <span class="hint">{{ issue.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+          {% endif %}
+        </td>
+        <td class="num" data-label="{{ _('Delivered') }}">{{ issue.sent_count }} / {{ issue.recipient_count }}</td>
+        <td class="num" data-label="{{ _('Opens / Clicks') }}">{{ issue.unique_open_count }} / {{ issue.unique_click_count }}</td>
+        <td class="row-buttons" data-label="{{ _('Actions') }}">
+          {% if issue.is_editable %}<a href="{{ route('newsletter.issues.edit', issue.id) }}">{{ _("Edit") }}</a>{% endif %}
+          <a href="{{ route('newsletter.issues.show', issue.id) }}">{{ _("View") }}</a>
+          <a class="danger" href="{{ route('newsletter.issues.delete', issue.id) }}">{{ _("Delete") }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="nothing">
+  <p>{{ _("No issues yet.") }}</p>
+  <p><a class="button" href="{{ route('newsletter.issues.create') }}">{{ _("Write your first issue") }}</a></p>
+</div>
+{% endif %}
+{% endblock %}

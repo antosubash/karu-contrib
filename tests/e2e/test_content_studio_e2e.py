@@ -20,8 +20,6 @@ from karu.testing import live_server
 from karu_contrib.content.models import (
     ContentEntry,
     ContentTag,
-    NewsletterIssue,
-    Subscriber,
 )
 from karu_contrib.content.snapshots import snapshot_all_entries
 
@@ -50,7 +48,7 @@ def _entry(title: str, slug: str, status: str = "draft", **more: Any) -> Content
 
 @pytest.fixture
 async def studio(tmp_path: Path) -> AsyncGenerator[tuple[str, Any]]:
-    """The address of a studio with some entries and issues, and the page of an editor."""
+    """The address of a studio with some entries, and the page of an editor."""
     database = f"sqlite+aiosqlite:///{tmp_path / 'studio.sqlite'}"
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
@@ -76,12 +74,6 @@ async def studio(tmp_path: Path) -> AsyncGenerator[tuple[str, Any]]:
                         ),
                         _entry("Meet Dr. Okafor", "meet-dr-okafor"),
                         ContentTag(name="Checklists", slug="checklists", description="Short lists"),
-                        NewsletterIssue(
-                            subject="The winter letter", body_markdown=TEXT, status="draft"
-                        ),
-                        Subscriber(
-                            email="reader.with.a.very.long.address@example.com", status="confirmed"
-                        ),
                     ]
                 )
             await snapshot_all_entries(note="Before the move")
@@ -107,8 +99,7 @@ async def test_every_page_fits_every_screen(studio: tuple[str, Any]) -> None:
     url, page = studio
     for path in (
         *("", "/entries/new", "/entries/1/edit", "/entries/3/edit", "/entries/1/delete"),
-        *("/tags", "/snapshots", "/subscribers", "/issues", "/issues/new", "/issues/1/edit"),
-        *("/issues/1", "/issues/1/send"),
+        *("/tags", "/snapshots"),
     ):
         answer = await page.goto(url + path)
         assert answer.status == 200, path

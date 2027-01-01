@@ -1,0 +1,419 @@
+/* Supplemental styles for karu_contrib.newsletter (Studio + Public).
+   Studio pages inherit _frame/assets/frame.css and _frame/assets/parts.css.
+   Public pages inherit /_karu/theme.css tokens (--karu-*), matching content.css. */
+
+/* === Studio helpers === */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.kn-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+}
+
+.pill {
+  white-space: nowrap;
+}
+
+.panel a.grow > span {
+  display: block;
+  padding-block: 0.35rem;
+}
+
+/* Mobile polish: prevent label concatenation in .lines cards, ensure >= 44px touch targets,
+   and keep "Subscribers" untruncated in the 375px phone bottom bar. */
+.lines tbody td[data-label]::before {
+  margin-inline-end: 0.4rem;
+}
+
+.lines tbody .act {
+  flex-basis: 100%;
+  justify-content: flex-start;
+  margin-block-start: 0.25rem;
+}
+
+.lines tbody .act a,
+.rows tbody td.row-buttons a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.25rem;
+}
+
+.bar a,
+.bar button {
+  padding-inline: 0.2rem;
+}
+
+@media (min-width: 40rem) {
+  .kn-issues-table td.open {
+    white-space: normal;
+    min-width: 14rem;
+  }
+  .kn-issues-table td.open a {
+    min-height: 1.75rem;
+  }
+  .lines tbody .act {
+    flex-basis: auto;
+    margin-block-start: 0;
+  }
+  td.row-buttons {
+    white-space: nowrap;
+  }
+  td.row-buttons a + a {
+    margin-inline-start: 0.5rem;
+  }
+}
+
+.kn-fold-block {
+  margin-block-end: 1rem;
+}
+
+.kn-panels-gap {
+  margin-block-start: 1rem;
+}
+
+.kn-visual-callout {
+  margin-block-start: 1rem;
+  padding-block-end: 1rem;
+}
+
+.kn-confirm-panel {
+  max-width: 44rem;
+  padding: 1.25rem;
+}
+
+.kn-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding-block-end: 1rem;
+}
+
+.kn-inline-form input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  width: auto;
+}
+
+.kn-preview-box {
+  padding: 1rem 0 1.25rem;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+}
+
+.kn-preview-box img {
+  max-width: 100%;
+  height: auto;
+}
+
+.kn-hp {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* === Public pages (tokens from /_karu/theme.css, matching content.css) === */
+body.kn-public-shell {
+  --kn-bg: var(--karu-bg, light-dark(#f6f8f8, #0e1517));
+  --kn-surface: var(--karu-surface, light-dark(#ffffff, #162023));
+  --kn-surface-subtle: var(--karu-surface-subtle, light-dark(#ecf1f1, #1e2a2e));
+  --kn-text: var(--karu-ink, light-dark(#10201f, #e9f1f2));
+  --kn-muted: var(--karu-ink-muted, light-dark(#4c5f61, #9fb1b5));
+  --kn-border: var(--karu-border, light-dark(#d5dfe0, #2d3c41));
+  --kn-field-border: var(--karu-field-border, light-dark(#7e8c8d, #788689));
+  --kn-accent: var(--karu-accent, light-dark(#0b6072, #6fc9dc));
+  --kn-accent-contrast: var(--karu-on-accent, light-dark(#ffffff, #06191e));
+  --kn-radius: calc(var(--karu-radius, 0.625rem) * 1.2);
+  --kn-radius-lg: calc(var(--karu-radius, 0.625rem) * 1.8);
+  --kn-shadow: 0 1px 2px rgb(0 0 0 / 5%), 0 4px 14px rgb(0 0 0 / 5%);
+  --kn-margin: 1rem;
+
+  color-scheme: var(--karu-color-scheme, light dark);
+  min-height: 100dvh;
+  margin: 0;
+  font-family: var(--karu-font-sans, system-ui, sans-serif);
+  line-height: 1.65;
+  color: var(--kn-text);
+  background: var(--kn-bg);
+  overflow-wrap: break-word;
+}
+
+body.kn-public-shell * {
+  box-sizing: border-box;
+}
+
+body.kn-public-shell a {
+  color: var(--kn-accent);
+  text-decoration: none;
+}
+
+body.kn-public-shell a:hover {
+  text-decoration: underline;
+}
+
+body.kn-public-shell :focus-visible {
+  outline: 3px solid var(--karu-focus, var(--kn-accent));
+  outline-offset: 2px;
+}
+
+.kn-public-header {
+  border-bottom: 1px solid var(--kn-border);
+  background: var(--kn-surface);
+  padding: max(0.5rem, env(safe-area-inset-top, 0px)) 0 0.5rem;
+}
+
+.kn-public-header-inner,
+.kn-public-main {
+  max-width: calc(44rem + 2 * var(--kn-margin));
+  margin: 0 auto;
+  padding-inline: max(var(--kn-margin), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+}
+
+.kn-public-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+.kn-public-brand,
+.kn-public-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+body.kn-public-shell .kn-public-brand {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--kn-text);
+}
+
+body.kn-public-shell .kn-public-nav a {
+  color: var(--kn-text);
+  font-weight: 500;
+}
+
+.kn-public-main {
+  padding-block: 1.75rem max(3.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.kn-card {
+  background: var(--kn-surface);
+  border: 1px solid var(--kn-border);
+  border-radius: var(--kn-radius-lg);
+  box-shadow: var(--kn-shadow);
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.kn-card > :last-child {
+  margin-bottom: 0;
+}
+
+.kn-card h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.65rem, 1.35rem + 1.4vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.kn-card h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+body.kn-public-shell .kn-card h2 a {
+  display: block;
+  margin-block: -0.35rem;
+  padding-block: 0.35rem;
+  color: var(--kn-text);
+}
+
+body.kn-public-shell .kn-card h2 a:hover {
+  color: var(--kn-accent);
+}
+
+.kn-field {
+  margin-bottom: 1rem;
+}
+
+.kn-field label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  margin-bottom: 0.35rem;
+}
+
+.kn-field input[type="email"],
+.kn-field input[type="text"],
+.kn-field input[type="password"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  border: 1px solid var(--kn-field-border);
+  border-radius: var(--kn-radius);
+  background: var(--kn-surface);
+  color: var(--kn-text);
+}
+
+.kn-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.kn-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--kn-border);
+  border-radius: var(--kn-radius);
+  background: var(--kn-surface);
+  cursor: pointer;
+}
+
+.kn-check-item input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  accent-color: var(--kn-accent);
+}
+
+.kn-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.kn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.55rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--kn-radius);
+  border: 1px solid var(--kn-accent);
+  background: var(--kn-accent);
+  color: var(--kn-accent-contrast);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+body.kn-public-shell a.kn-btn {
+  color: var(--kn-accent-contrast);
+  text-decoration: none;
+}
+
+.kn-btn-secondary {
+  background: var(--kn-surface);
+  color: var(--kn-text);
+  border-color: var(--kn-field-border);
+}
+
+body.kn-public-shell a.kn-btn-secondary {
+  color: var(--kn-text);
+}
+
+.kn-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.kn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--kn-border);
+  background: var(--kn-surface);
+  color: var(--kn-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+body.kn-public-shell .kn-pill {
+  color: var(--kn-text);
+}
+
+body.kn-public-shell .kn-pill.active {
+  background: var(--kn-accent);
+  color: var(--kn-accent-contrast);
+  border-color: var(--kn-accent);
+}
+
+.kn-issue-meta {
+  font-size: 0.9375rem;
+  color: var(--kn-muted);
+  margin: 0.25rem 0 0.75rem;
+}
+
+.kn-issue-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+.kn-issue-body pre {
+  padding: 1rem;
+  border-radius: var(--kn-radius);
+  background: var(--kn-surface-subtle);
+  border: 1px solid var(--kn-border);
+  overflow-x: auto;
+}
+
+.kn-issue-body code {
+  font-family: var(--karu-font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+}
+
+.kn-issue-body blockquote {
+  margin: 1.25rem 0;
+  padding: 0.25rem 1.25rem;
+  border-inline-start: 3px solid var(--kn-accent);
+  color: var(--kn-muted);
+}
+
+@media (min-width: 40rem) {
+  body.kn-public-shell {
+    --kn-margin: 1.75rem;
+  }
+  .kn-public-main {
+    padding-block: 2.5rem 4rem;
+  }
+  .kn-card {
+    padding: 1.5rem 1.75rem;
+  }
+}

@@ -1,0 +1,130 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import icon %}
+{% block title %}{{ _("Subscribers") }}{% endblock %}
+{% block heading %}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="count">{{ _("{count} shown").format(count=subscribers | length) }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="button quiet" href="{{ route('newsletter.subscribers.index') }}?format=csv{% if status_filter %}&status={{ status_filter }}{% endif %}{% if list_filter %}&list={{ list_filter }}{% endif %}{% if q %}&q={{ q }}{% endif %}">{{ _("Export CSV") }}</a>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+{% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+
+<form method="post" action="{{ route('newsletter.subscribers.store') }}" class="add">
+  {{ csrf_field() }}
+  <div>
+    <label for="kn-add-email">{{ _("Email address") }}</label>
+    <input id="kn-add-email" type="email" name="email" placeholder="{{ _('alice@example.com') }}" required>
+  </div>
+  <div>
+    <label for="kn-add-name">{{ _("Name") }} <span class="optional">({{ _("optional") }})</span></label>
+    <input id="kn-add-name" type="text" name="name" placeholder="{{ _('Alice') }}">
+  </div>
+  {% if lists %}
+  <div>
+    <label for="kn-add-list">{{ _("List") }}</label>
+    <select id="kn-add-list" name="list_ids">
+      <option value="">{{ _("Default lists") }}</option>
+      {% for lst in lists %}
+      <option value="{{ lst.id }}">{{ lst.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <button type="submit">{{ _("Add") }}</button>
+</form>
+
+<details class="fold kn-fold-block">
+  <summary>{{ _("Import subscribers from CSV") }}{{ icon("down") }}</summary>
+  <div>
+    <p class="hint">{{ _("Upload a spreadsheet saved as CSV (from Excel or Google Sheets). Only an email column is required; name, status, and lists are optional.") }}</p>
+    <form method="post" action="{{ route('newsletter.subscribers.import') }}" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <label for="kn-csv-file">{{ _("CSV spreadsheet file") }}</label>
+      <input id="kn-csv-file" type="file" name="csv_file" accept=".csv,text/csv">
+      <label for="kn-csv-text">{{ _("Or paste CSV rows") }}</label>
+      <textarea id="kn-csv-text" name="csv_text" rows="4" class="code" placeholder="email,name,lists&#10;alice@example.com,Alice,weekly"></textarea>
+      <label for="kn-csv-status">{{ _("Default status") }}</label>
+      <select id="kn-csv-status" name="default_status">
+        <option value="confirmed">{{ _("Confirmed") }}</option>
+        <option value="pending">{{ _("Pending") }}</option>
+      </select>
+      <div class="buttons">
+        <button type="submit">{{ _("Import") }}</button>
+      </div>
+    </form>
+  </div>
+</details>
+
+<form method="get" action="{{ route('newsletter.subscribers.index') }}" class="filter">
+  <div>
+    <label for="kn-filter-q">{{ _("Search") }}</label>
+    <input id="kn-filter-q" type="search" name="q" value="{{ q }}" placeholder="{{ _('Search email or name') }}">
+  </div>
+  <div>
+    <label for="kn-filter-status">{{ _("Status") }}</label>
+    <select id="kn-filter-status" name="status">
+      <option value="">{{ _("All statuses") }}</option>
+      {% for key, label in status_labels.items() %}
+      <option value="{{ key }}" {% if status_filter == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% if lists %}
+  <div>
+    <label for="kn-filter-list">{{ _("List") }}</label>
+    <select id="kn-filter-list" name="list">
+      <option value="">{{ _("All lists") }}</option>
+      {% for lst in lists %}
+      <option value="{{ lst.id }}" {% if list_filter == lst.id %}selected{% endif %}>{{ lst.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <button class="quiet" type="submit">{{ _("Filter") }}</button>
+  {% if q or status_filter or list_filter %}
+  <a class="filters-clear" href="{{ route('newsletter.subscribers.index') }}">{{ _("Clear") }}</a>
+  {% endif %}
+</form>
+
+{% if subscribers %}
+<div class="scroll">
+  <table class="lines">
+    <thead>
+      <tr>
+        <th>{{ _("Email") }}</th>
+        <th>{{ _("Name") }}</th>
+        <th>{{ _("Status") }}</th>
+        <th>{{ _("Lists") }}</th>
+        <th>{{ _("Actions") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sub in subscribers %}
+      <tr>
+        <td class="name">{{ sub.email }}</td>
+        <td data-label="{{ _('Name') }}">{{ sub.name }}</td>
+        <td data-label="{{ _('Status') }}">
+          <span class="pill{% if sub.status == 'confirmed' %} good{% elif sub.status == 'pending' %} warn{% else %} bad{% endif %}">{{ status_labels.get(sub.status, sub.status) }}</span>
+        </td>
+        <td data-label="{{ _('Lists') }}">{{ subscriber_lists.get(sub.id, []) | join(', ') }}</td>
+        <td class="act">
+          <a href="{{ route('newsletter.subscribers.edit', sub.id) }}">{{ _("Edit") }}</a>
+          <a class="danger" href="{{ route('newsletter.subscribers.delete', sub.id) }}">{{ _("Remove") }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="nothing">
+  <p>{{ _("No subscribers found.") }}</p>
+</div>
+{% endif %}
+{% endblock %}

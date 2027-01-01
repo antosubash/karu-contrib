@@ -1,0 +1,65 @@
+{% extends "newsletter::public/layout" %}
+{% block title %}{{ _("Newsletter Archive") }} — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="kn-card">
+  <h1>{{ _("Subscribe to {site}").format(site=site_name) }}</h1>
+  <form method="post" action="{{ subscribe_url }}">
+    <div class="kn-hp" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="kn-field">
+      <label for="kn-sub-email">{{ _("Email address") }}</label>
+      <input id="kn-sub-email" type="email" name="email" required autocomplete="email" placeholder="{{ _('you@example.com') }}">
+    </div>
+    <div class="kn-field">
+      <label for="kn-sub-name">{{ _("Name (optional)") }}</label>
+      <input id="kn-sub-name" type="text" name="name" autocomplete="name">
+    </div>
+    {% if lists %}
+    <div class="kn-field">
+      <label>{{ _("Lists") }}</label>
+      <div class="kn-check-list">
+        {% for lst in lists %}
+        <label class="kn-check-item">
+          <input type="checkbox" name="lists" value="{{ lst.slug }}" {% if lst.is_default %}checked{% endif %}>
+          <span>
+            <strong>{{ lst.name }}</strong>
+            {% if lst.description %}<br><small>{{ lst.description }}</small>{% endif %}
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <button class="kn-btn" type="submit">{{ _("Subscribe") }}</button>
+  </form>
+</section>
+
+{% if lists %}
+<nav class="kn-pill-row" aria-label="{{ _('Filter by list') }}">
+  <a class="kn-pill{% if not active_list %} active{% endif %}" href="{{ route('newsletter.public.archive.index') }}">{{ _("All issues") }}</a>
+  {% for lst in lists %}
+  <a class="kn-pill{% if active_list and active_list.id == lst.id %} active{% endif %}" href="{{ route('newsletter.public.archive.index') }}?list={{ lst.slug }}">{{ lst.name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if issues %}
+  {% for issue in issues %}
+  <article class="kn-card">
+    <h2><a href="{{ route('newsletter.public.archive.show', issue.slug) }}">{{ issue.subject }}</a></h2>
+    {% if issue.sent_at %}
+    <p class="kn-issue-meta">{{ issue.sent_at.strftime('%Y-%m-%d') }}</p>
+    {% endif %}
+    {% if issue.preview_text %}
+    <p>{{ issue.preview_text }}</p>
+    {% endif %}
+    <p><a href="{{ route('newsletter.public.archive.show', issue.slug) }}">{{ _("Read issue") }} &rarr;</a></p>
+  </article>
+  {% endfor %}
+{% else %}
+  <section class="kn-card">
+    <p>{{ _("No published issues yet.") }}</p>
+  </section>
+{% endif %}
+{% endblock %}

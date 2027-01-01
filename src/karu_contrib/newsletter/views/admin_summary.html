@@ -1,0 +1,13 @@
+<section class="card">
+  <h1>{{ _("Newsletter") }}</h1>
+  <p>{{ _("Confirmed subscribers") }}: <strong>{{ confirmed_count }}</strong> · {{ _("Total") }}: {{ total_subscribers }} · {{ _("Lists") }}: {{ total_lists }} · {{ _("Sent issues") }}: {{ sent_issues }}</p>
+  <p><a class="button" href="{{ editor_path }}">{{ _("Open Newsletter Studio") }}</a></p>
+  {% if recent_issues %}
+  <h2>{{ _("Recent issues") }}</h2>
+  <ul>
+    {% for issue in recent_issues %}
+    <li><a href="{{ editor_path }}/issues/{{ issue.id }}">{{ issue.subject }}</a> ({{ issue.status }})</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>

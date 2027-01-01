@@ -1,0 +1,72 @@
+{% extends "newsletter::studio/layout" %}
+{% block title %}{{ _("Overview") }}{% endblock %}
+{% block heading %}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="count">{{ _("{count} confirmed subscribers").format(count=confirmed_count) }}</p>
+  </div>
+  <div class="head-actions">
+    <a class="button quiet" href="{{ route('newsletter.subscribers.index') }}">{{ _("Add subscriber") }}</a>
+    <a class="button" href="{{ route('newsletter.issues.create') }}">{{ _("New issue") }}</a>
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<dl class="stats" aria-label="{{ _('Key metrics') }}">
+  <div><dt>{{ _("Confirmed subscribers") }}</dt><dd>{{ confirmed_count }}</dd></div>
+  <div><dt>{{ _("Sent issues") }}</dt><dd>{{ sent_issues_count }}</dd></div>
+  <div><dt>{{ _("Avg. open rate") }}</dt><dd>{{ avg_open_rate }}%</dd></div>
+  <div><dt>{{ _("Avg. click rate") }}</dt><dd>{{ avg_click_rate }}%</dd></div>
+</dl>
+
+<div class="panels">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>{{ _("Recent issues") }}</h2>
+      <a href="{{ route('newsletter.issues.index') }}">{{ _("All issues") }}</a>
+    </div>
+    {% if recent_issues %}
+    <ul>
+      {% for issue in recent_issues %}
+      <li>
+        <a class="grow" href="{{ route('newsletter.issues.show', issue.id) }}">
+          <span>
+            {{ issue.subject }}
+            <span class="count">{{ issue.sent_count }} / {{ issue.recipient_count }} {{ _("sent") }} · {{ issue.unique_open_count }} {{ _("opens") }} · {{ issue.unique_click_count }} {{ _("clicks") }}</span>
+          </span>
+        </a>
+        <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending') %} warn{% endif %}">{{ issue.status | title }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">{{ _("No issues yet.") }} <a href="{{ route('newsletter.issues.create') }}">{{ _("Create your first issue") }}</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>{{ _("Lists") }}</h2>
+      <a href="{{ route('newsletter.lists.index') }}">{{ _("Manage lists") }}</a>
+    </div>
+    {% if lists %}
+    <ul>
+      {% for lst in lists %}
+      <li>
+        <a class="grow" href="{{ route('newsletter.lists.edit', lst.id) }}">
+          <span>
+            {{ lst.name }}
+            <span class="count"><code>{{ lst.slug }}</code>{% if lst.is_default %} · {{ _("default") }}{% endif %}</span>
+          </span>
+        </a>
+        <span class="num">{{ list_counts.get(lst.id, 0) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty">{{ _("No lists yet.") }} <a href="{{ route('newsletter.lists.create') }}">{{ _("Create a list") }}</a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

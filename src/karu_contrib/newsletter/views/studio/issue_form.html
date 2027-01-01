@@ -1,0 +1,118 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link, icon %}
+{% set vals = submitted if submitted is defined else {} %}
+{% set fmt = vals.get('body_format', issue.body_format if issue else 'markdown') %}
+{% block title %}{{ issue.subject if issue else _("New issue") }}{% endblock %}
+{% block heading %}
+<button type="submit" form="issue-form" name="action" value="save" class="unseen" tabindex="-1" aria-hidden="true"></button>
+{{ back_link(route("newsletter.issues.index"), _("All issues")) }}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    {% if issue %}
+    <p class="kn-state">
+      <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending') %} warn{% endif %}">{{ issue.status | title }}</span>
+      <span class="count">{{ _("Visual Page Builder") if issue.is_visual else _("Written text") }}</span>
+    </p>
+    {% endif %}
+  </div>
+  <div class="head-actions">
+    {% if issue %}
+    <a class="button quiet" href="{{ route('newsletter.issues.show', issue.id) }}">{{ _("Preview & Send") }}</a>
+    {% endif %}
+    {% if pages_available and (not issue or (issue.is_editable and not issue.is_visual)) %}
+    <button type="submit" form="issue-form" name="action" value="visual" class="quiet">{{ _("Open Visual Page Builder") }}</button>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<form id="issue-form" method="post" action="{{ form_action }}" class="edit two-sides">
+  {{ csrf_field() }}
+
+  <div class="write">
+    {% if errors %}
+    <p class="problem" role="alert">{{ _("Not saved. Check the fields marked below.") }}</p>
+    {% endif %}
+
+    <label for="kn-subject">{{ _("Subject line") }}</label>
+    <input id="kn-subject" type="text" name="subject" value="{{ vals.get('subject', issue.subject if issue else '') }}" required maxlength="255" placeholder="{{ _('e.g. Spring Product Update') }}"{% if errors.get('subject') %} aria-invalid="true"{% endif %}>
+    {% if errors.get('subject') %}<p class="wrong">{{ errors.subject }}</p>{% endif %}
+
+    <label for="kn-preview">{{ _("Inbox preview text") }} <span class="optional">({{ _("optional") }})</span></label>
+    <input id="kn-preview" type="text" name="preview_text" value="{{ vals.get('preview_text', issue.preview_text if issue else '') }}" maxlength="300" placeholder="{{ _('Short summary readers see next to the subject line') }}">
+
+    {% if issue and issue.is_visual %}
+    <div class="panel kn-visual-callout">
+      <div class="panel-head"><h2>{{ _("Visual Page Builder") }}</h2></div>
+      <p>{{ _("This issue is designed visually with drag-and-drop blocks.") }}</p>
+      {% if pages_available and issue.is_editable %}
+      <p><a class="button" href="{{ route('newsletter.issues.blocks.edit', issue.id) }}">{{ _("Open Visual Page Builder") }}</a></p>
+      {% endif %}
+    </div>
+    {% else %}
+    <label for="kn-body">{{ _("Email content") }}</label>
+    <textarea id="kn-body" name="body_markdown" rows="14" class="code" placeholder="{{ _('Write your newsletter here, or click Open Visual Page Builder above to design visually...') }}">{{ vals.get('body_markdown', issue.body_markdown if issue else '') }}</textarea>
+    <p class="hint">{{ _("Supports plain text or simple formatting like **bold**, headings, and [links](https://example.com).") }}</p>
+    {% endif %}
+  </div>
+
+  <div class="side">
+    <details class="fold" open>
+      <summary>{{ _("Audience and schedule") }}{{ icon("down") }}</summary>
+      <div>
+        <label for="kn-list">{{ _("Who should receive this?") }}</label>
+        {% set current_list = vals.get('list_id', issue.list_id if issue else None) %}
+        <select id="kn-list" name="list_id">
+          <option value="">{{ _("All confirmed subscribers") }}</option>
+          {% for lst in lists %}
+          <option value="{{ lst.id }}" {% if current_list == lst.id %}selected{% endif %}>{{ lst.name }}</option>
+          {% endfor %}
+        </select>
+
+        <label for="kn-schedule">{{ _("Schedule send") }} <span class="optional">({{ _("optional") }})</span></label>
+        <input id="kn-schedule" type="datetime-local" name="scheduled_at" value="{{ scheduled_local }}"{% if errors.get('scheduled_at') %} aria-invalid="true"{% endif %}>
+        {% if errors.get('scheduled_at') %}<p class="wrong">{{ errors.scheduled_at }}</p>{% endif %}
+        <p class="hint">{{ _("Leave blank to keep as a draft until you send it manually.") }}</p>
+      </div>
+    </details>
+
+    <details class="fold"{% if issue %} open{% endif %}>
+      <summary>{{ _("Web archive") }}{{ icon("down") }}</summary>
+      <div>
+        {% if issue %}
+        <label for="kn-slug">{{ _("Web link name") }}</label>
+        <input id="kn-slug" type="text" name="slug" value="{{ issue.slug }}" maxlength="180">
+        <p class="hint">{{ _("Used in the public web address after sending.") }}</p>
+        {% endif %}
+        {% set is_pub = vals.get('is_public', issue.is_public if issue else True) %}
+        <label class="check">
+          <input type="checkbox" name="is_public" value="1" {% if is_pub %}checked{% endif %}>
+          <span>{{ _("Show in public web archive after sending") }}</span>
+        </label>
+      </div>
+    </details>
+
+    {% if pages_available and (not issue or issue.is_editable) %}
+    <details class="fold" open>
+      <summary>{{ _("Editor style") }}{{ icon("down") }}</summary>
+      <div>
+        <label for="kn-format">{{ _("Choose how to build this issue") }}</label>
+        <select id="kn-format" name="body_format">
+          <option value="markdown"{% if fmt == 'markdown' %} selected{% endif %}>{{ _("Written text (Markdown)") }}</option>
+          <option value="blocks"{% if fmt == 'blocks' %} selected{% endif %}>{{ _("Visual Page Builder") }}</option>
+        </select>
+        <p class="hint">{{ _("Enter a subject line and click Open Visual Page Builder to design with drag-and-drop blocks.") }}</p>
+      </div>
+    </details>
+    {% endif %}
+  </div>
+
+  <div class="buttons save-bar">
+    <button type="submit" name="action" value="save">{{ _("Save") }}</button>
+    {% if issue %}
+    <button class="quiet" type="submit" name="action" value="preview">{{ _("Save & Preview") }}</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

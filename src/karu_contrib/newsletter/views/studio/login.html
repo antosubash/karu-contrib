@@ -1,0 +1,20 @@
+{% extends "newsletter::studio/layout" %}
+{% block title %}{{ _("Sign in") }}{% endblock %}
+{% block body %}
+<main id="content" class="card">
+  <p class="card-brand"><a class="brand" href="{{ route('newsletter.index') }}"><span class="brand-name">{{ brand.name }}</span><span class="brand-badge">{{ _("Newsletter") }}</span></a></p>
+  <h1>{{ _("Sign in") }}</h1>
+  <form method="post" action="{{ route('newsletter.login.store') }}">
+    {{ csrf_field() }}
+    {% set problem = error("email") or error("password") %}
+    {% if problem %}<p class="problem" id="problem" role="alert">{{ problem }}</p>{% endif %}
+    <label for="email">{{ _("Email") }}</label>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus value="{{ old('email') }}"{% if problem %} aria-invalid="true" aria-describedby="problem"{% endif %}>
+    <label for="password">{{ _("Password") }}</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    {% if can_stay %}<label class="check"><input name="remember" type="checkbox" value="1"> {{ _("Stay signed in") }}</label>{% endif %}
+    <button type="submit">{{ _("Sign in") }}</button>
+  </form>
+  <p class="card-foot"><a href="/">{{ _("Back to site") }}</a></p>
+</main>
+{% endblock %}

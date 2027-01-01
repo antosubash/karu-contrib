@@ -1,0 +1,36 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link %}
+{% block title %}{{ subscriber.email }}{% endblock %}
+{% block heading %}
+{{ back_link(route("newsletter.subscribers.index"), _("All subscribers")) }}
+<h1>{{ self.title() }}</h1>
+{% endblock %}
+{% block content %}
+<form method="post" action="{{ route('newsletter.subscribers.update', subscriber.id) }}" class="edit">
+  {{ csrf_field() }}
+  <label for="kn-sub-name">{{ _("Name") }}</label>
+  <input id="kn-sub-name" type="text" name="name" value="{{ subscriber.name }}" maxlength="160">
+
+  <label for="kn-sub-status">{{ _("Status") }}</label>
+  <select id="kn-sub-status" name="status">
+    <option value="confirmed" {% if subscriber.status == 'confirmed' %}selected{% endif %}>{{ _("Confirmed") }}</option>
+    <option value="pending" {% if subscriber.status == 'pending' %}selected{% endif %}>{{ _("Pending") }}</option>
+    <option value="unsubscribed" {% if subscriber.status == 'unsubscribed' %}selected{% endif %}>{{ _("Unsubscribed") }}</option>
+  </select>
+
+  {% if lists %}
+  <h2>{{ _("Lists") }}</h2>
+  {% for lst in lists %}
+  <label class="check">
+    <input type="checkbox" name="list_ids" value="{{ lst.id }}" {% if lst.id in member_ids %}checked{% endif %}>
+    <span><strong>{{ lst.name }}</strong> <span class="count">(<code>{{ lst.slug }}</code>)</span></span>
+  </label>
+  {% endfor %}
+  {% endif %}
+
+  <div class="buttons save-bar">
+    <button type="submit">{{ _("Save") }}</button>
+    <a class="button quiet" href="{{ route('newsletter.subscribers.index') }}">{{ _("Cancel") }}</a>
+  </div>
+</form>
+{% endblock %}

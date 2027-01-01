@@ -271,7 +271,6 @@ async def test_snapshot_pruning_and_cli_commands() -> None:
         can_edit=anyone,
         collections=sample_collections(),
         max_snapshots_per_entry=3,
-        subscribe_throttle=None,
     )
     async with Browser(app_options(pkg)) as client, client.refresh_database():
         await create_user(client)

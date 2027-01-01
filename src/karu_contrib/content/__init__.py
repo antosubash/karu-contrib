@@ -1,4 +1,4 @@
-"""Multi-type content collections, Page Builder + Markdown authoring, feeds, and newsletter."""
+"""Multi-type content collections, Page Builder + Markdown authoring, and feeds."""
 
 from karu_contrib.content.collections import (
     BodyFormat,
@@ -14,9 +14,6 @@ from karu_contrib.content.events import (
     EntryPublished,
     EntryUnpublished,
     EntryUpdated,
-    NewsletterSent,
-    SubscriberConfirmed,
-    SubscriberUnsubscribed,
 )
 from karu_contrib.content.markdown import estimate_reading_minutes, render_markdown, strip_markdown
 from karu_contrib.content.models import (
@@ -24,17 +21,6 @@ from karu_contrib.content.models import (
     ContentEntryTag,
     ContentSnapshot,
     ContentTag,
-    NewsletterDelivery,
-    NewsletterIssue,
-    Subscriber,
-)
-from karu_contrib.content.newsletter import (
-    confirm_subscriber,
-    create_issue_from_entry,
-    dispatch_issue,
-    send_newsletter_issue,
-    subscribe,
-    unsubscribe_subscriber,
 )
 from karu_contrib.content.package import ContentPackage
 from karu_contrib.content.rules import Rule, anyone, no_one
@@ -68,22 +54,13 @@ __all__ = [
     "EntryUpdated",
     "Field",
     "FieldKind",
-    "NewsletterDelivery",
-    "NewsletterIssue",
-    "NewsletterSent",
     "Rule",
     "ScheduleReport",
     "SnapshotRestoreError",
-    "Subscriber",
-    "SubscriberConfirmed",
-    "SubscriberUnsubscribed",
     "SyncReport",
     "anyone",
-    "confirm_subscriber",
-    "create_issue_from_entry",
     "create_snapshot",
     "default_collections",
-    "dispatch_issue",
     "entry_url",
     "estimate_reading_minutes",
     "list_snapshots",
@@ -93,10 +70,7 @@ __all__ = [
     "restore_batch",
     "restore_snapshot",
     "run_scheduled_publications",
-    "send_newsletter_issue",
     "snapshot_all_entries",
     "strip_markdown",
-    "subscribe",
     "sync_markdown_dir",
-    "unsubscribe_subscriber",
 ]

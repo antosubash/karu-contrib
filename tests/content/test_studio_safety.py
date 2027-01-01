@@ -23,7 +23,7 @@ from content_app import (
 )
 from karu import Routes, db
 from karu.routing import Router
-from karu.testing import MailFake, postgres_schema
+from karu.testing import postgres_schema
 from karu.web import Request, Response, html
 
 from karu_contrib.content import (
@@ -33,10 +33,7 @@ from karu_contrib.content import (
     ContentSnapshot,
     ContentTag,
     Field,
-    NewsletterIssue,
-    Subscriber,
     anyone,
-    dispatch_issue,
     render_markdown,
     restore_batch,
     restore_snapshot,
@@ -200,18 +197,6 @@ async def test_the_studio_takes_or_refuses_unusual_values() -> None:
         (await client.get("/ratings/one")).assert_ok()
 
 
-async def test_an_issue_with_a_subject_on_two_lines_is_sent() -> None:
-    async with Browser(app_options()) as client, client.refresh_database():
-        async with db.session() as session:
-            session.add(Subscriber(email="reader@example.com", status="confirmed"))
-            issue = NewsletterIssue(subject="Two\r\nlines", body_markdown="Text")
-            session.add(issue)
-            await session.flush()
-        with MailFake(client.app.mail) as mails:
-            await dispatch_issue(issue.id)
-        assert [mail.subject for mail in mails.sent_messages()] == ["Two lines"]
-
-
 async def test_a_schedule_is_read_and_shown_in_the_app_timezone() -> None:
     from dataclasses import replace
 
@@ -266,7 +251,7 @@ async def test_saving_an_entry_keeps_the_schedule_nobody_touched(stored: datetim
             assert (await session.get_one(ContentEntry, entry_id)).publish_at == stored
 
 
-@pytest.mark.parametrize("action", ["publish", "snapshot", "newsletter", "visual", "unpublish"])
+@pytest.mark.parametrize("action", ["publish", "snapshot", "visual", "unpublish"])
 async def test_a_button_beside_an_entry_saves_the_form_first(action: str) -> None:
     async with Browser(app_options()) as client, client.refresh_database():
         await create_user(client)
@@ -288,9 +273,6 @@ async def test_a_button_beside_an_entry_saves_the_form_first(action: str) -> Non
             entry = await session.get_one(ContentEntry, entry_id)
             assert entry.title == "New title"
             assert entry.is_published is (action == "publish")
-            if action == "newsletter":
-                issue = (await session.scalars(sa.select(NewsletterIssue))).one()
-                assert issue.subject == "New title"
 
 
 async def test_unpublishing_works_when_the_form_cannot_be_saved() -> None:
@@ -304,20 +286,6 @@ async def test_unpublishing_works_when_the_form_cannot_be_saved() -> None:
         assert "The entry is now a draft." in refused.text
         async with client.app.scope(), db.session(read_only=True) as session:
             assert not (await session.get_one(ContentEntry, entry_id)).is_published
-
-
-async def test_preview_and_send_saves_the_issue_first() -> None:
-    async with Browser(app_options()) as client, client.refresh_database():
-        await create_user(client)
-        token = await sign_in(client)
-        async with client.app.scope(), db.session() as session:
-            issue = NewsletterIssue(subject="Old subject", body_markdown="Text")
-            session.add(issue)
-            await session.flush()
-        form = {"_token": token, "subject": "New subject", "action": "preview"}
-        saved = await client.post(f"/content-studio/issues/{issue.id}", data=form)
-        saved.assert_redirect(f"/content-studio/issues/{issue.id}")
-        assert "New subject" in (await client.get(f"/content-studio/issues/{issue.id}")).text
 
 
 async def test_a_studio_form_can_ask_for_its_token_after_signing_in_again() -> None:
@@ -354,17 +322,11 @@ async def test_deleting_asks_first() -> None:
         token = await sign_in(client)
         entry_id = await create_entry_via_studio(client, token, tags="bread")
         async with client.app.scope(), db.session() as session:
-            issue = NewsletterIssue(subject="Weekly", body_markdown="Text")
-            reader = Subscriber(email="reader@example.com", status="confirmed")
-            session.add_all([issue, reader])
-            await session.flush()
             tag_id = (await session.scalars(sa.select(ContentTag.id))).one()
 
         for listing, path, record_id in (
             (f"entries/{entry_id}/edit", "entries", entry_id),
-            (f"issues/{issue.id}/edit", "issues", issue.id),
             ("tags", "tags", tag_id),
-            ("subscribers", "subscribers", reader.id),
         ):
             url = f"/content-studio/{path}/{record_id}/delete"
             listed = (await client.get(f"/content-studio/{listing}")).text
@@ -393,32 +355,10 @@ async def test_a_schedule_at_a_time_the_clocks_skip_is_refused() -> None:
         assert "is not a date and time in Europe/Vienna." in refused.text
 
 
-async def test_long_lists_come_in_pages_and_say_what_was_done() -> None:
+async def test_duplicate_tag_says_what_was_done() -> None:
     async with Browser(app_options()) as client, client.refresh_database():
         await create_user(client)
         token = await sign_in(client)
-        async with client.app.scope(), db.session() as session:
-            for number in range(60):
-                session.add(Subscriber(email=f"reader{number:02}@example.com", status="confirmed"))
-
-        first = (await client.get("/content-studio/subscribers")).assert_ok()
-        first.assert_see("60 subscriber(s)")
-        first.assert_see("Page 1 of 2")
-        first.assert_dont_see("reader00@example.com")
-        second = await client.get("/content-studio/subscribers?status=confirmed&page=2")
-        second.assert_see("reader00@example.com")
-        past = await client.get("/content-studio/subscribers?page=9")
-        past.assert_see("Page 2 of 2")
-        none = await client.get("/content-studio/subscribers?q=nobody")
-        none.assert_see("No subscribers match.")
-
-        added = await client.post(
-            "/content-studio/subscribers", data={"_token": token, "email": "new@example.com"}
-        )
-        assert added.status_code == 303
-        (await client.get("/content-studio/subscribers")).assert_see(
-            "new@example.com is subscribed."
-        )
         for _attempt in range(2):
             await client.post("/content-studio/tags", data={"_token": token, "name": "Food"})
         (await client.get("/content-studio/tags")).assert_see(
@@ -530,18 +470,3 @@ async def test_preview_does_not_leak_saved_banner_and_publish_unpublish_flash_st
         (await client.get(f"/content-studio/entries/{entry_id}/edit")).assert_see(
             "Unpublished."
         ).assert_dont_see("Saved.")
-
-        # Newsletter issue create flashes Saved., while preview does not leak Saved.
-        created = await client.post(
-            "/content-studio/issues",
-            data={"_token": token, "subject": "Weekly", "body_markdown": "Hi"},
-        )
-        issue_edit = created.headers["location"]
-        (await client.get(issue_edit)).assert_ok().assert_see("Saved.")
-        issue_update = issue_edit.removesuffix("/edit")
-        previewed = await client.post(
-            issue_update,
-            data={"_token": token, "subject": "Weekly", "body_markdown": "Hi", "action": "preview"},
-        )
-        (await client.get(previewed.headers["location"])).assert_ok()
-        (await client.get("/content-studio/issues/new")).assert_ok().assert_dont_see("Saved.")

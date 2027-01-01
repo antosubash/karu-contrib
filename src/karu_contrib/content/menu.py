@@ -11,7 +11,7 @@ __all__ = ["menu_groups", "menu_shortcuts"]
 
 
 def menu_groups(app: App, *, newsletter: bool, admin_url: str | None) -> list[LinkGroup]:
-    """Return the links to the studio's pages, the page builder and the admin panel."""
+    """Return the links to the studio's pages, the page builder, newsletter and admin panel."""
 
     def url(name: str) -> str:
         return app.urls.route_path(name)
@@ -31,22 +31,9 @@ def menu_groups(app: App, *, newsletter: bool, admin_url: str | None) -> list[Li
             ],
         )
     ]
-    if newsletter:
-        groups.append(
-            LinkGroup(
-                gettext_noop("Newsletter"),
-                [
-                    Link("issues", gettext_noop("Issues"), url("content.issues.index"), "mail"),
-                    Link(
-                        "subscribers",
-                        gettext_noop("Subscribers"),
-                        url("content.subscribers.index"),
-                        "users",
-                    ),
-                ],
-            )
-        )
     site = []
+    if newsletter and app.urls.has("newsletter.index"):
+        site.append(Link("newsletter", gettext_noop("Newsletter"), url("newsletter.index"), "mail"))
     if app.urls.has("pages.index"):
         site.append(Link("pages", gettext_noop("Page Builder"), url("pages.index"), "page"))
     if admin_url:
@@ -55,9 +42,7 @@ def menu_groups(app: App, *, newsletter: bool, admin_url: str | None) -> list[Li
 
 
 def menu_shortcuts(groups: list[LinkGroup]) -> list[Link]:
-    """Return the links for the bar of a phone: what is written and, if there is one, its mail."""
+    """Return the links for the bar of a phone."""
     links = {link.key: link for group in groups for link in group.links}
-    wanted = ("entries", "issues", "subscribers")
-    if "issues" not in links:
-        wanted = ("entries", "tags", "snapshots")
-    return [links[key] for key in wanted]
+    wanted = ("entries", "tags", "snapshots")
+    return [links[key] for key in wanted if key in links]

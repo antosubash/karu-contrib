@@ -15,6 +15,7 @@ from karu_contrib.content.collections import Collection
 from karu_contrib.content.languages import in_content_language
 from karu_contrib.content.markdown import render_markdown
 from karu_contrib.content.models import ContentEntry, ContentTag
+from karu_contrib.content.newsletter_bridge import newsletter_subscribe_url
 from karu_contrib.content.page_head import entry_head, language_name
 from karu_contrib.content.settings import Settings
 from karu_contrib.content.site_chrome import builder_assets, forms_of, site_chrome
@@ -27,14 +28,13 @@ from karu_contrib.pages.settings import Settings as PagesSettings
 def public_chrome(request: Request, collection: Collection, locale: str = "") -> dict[str, Any]:
     """Return what every public page shows. ``locale`` is the language its feeds are in."""
     settings = services_of(Settings)
+    nl_action = newsletter_subscribe_url(request.app)
     return {
         "brand": services_of(Settings).brand_of(request.app),
         "collections": settings.collections,
         "collection": collection,
-        "enable_newsletter": settings.enable_newsletter,
-        "newsletter_action": (
-            address("public.newsletter.subscribe") if settings.enable_newsletter else None
-        ),
+        "enable_newsletter": nl_action is not None,
+        "newsletter_action": nl_action,
         "rss_url": _feed_address(collection, "rss", locale),
         "atom_url": _feed_address(collection, "atom", locale),
         "collection_url": collection_index_url(collection),

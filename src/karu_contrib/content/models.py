@@ -98,57 +98,6 @@ class ContentEntryTag(Base):
     tag_id: Mapped[int]
 
 
-class Subscriber(orm.Timestamps, Base):
-    """A newsletter subscriber with double opt-in and one-click unsubscribe state."""
-
-    __tablename__ = "content_subscribers"
-
-    id: Mapped[int] = mapped_column(primary_key=True, init=False)
-    email: Mapped[str]
-    name: Mapped[str] = mapped_column(default="")
-    status: Mapped[str] = mapped_column(default="pending")
-    token_hash: Mapped[str] = mapped_column(default="")
-    confirmed_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
-    unsubscribed_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
-
-    @property
-    def is_confirmed(self) -> bool:
-        """Return whether this subscriber should receive newsletter issues."""
-        return self.status == "confirmed"
-
-
-class NewsletterIssue(orm.Timestamps, Base):
-    """A newsletter email campaign, standalone or derived from a content entry."""
-
-    __tablename__ = "content_newsletter_issues"
-
-    id: Mapped[int] = mapped_column(primary_key=True, init=False)
-    subject: Mapped[str]
-    entry_id: Mapped[int | None] = mapped_column(default=None)
-    preview_text: Mapped[str] = mapped_column(default="")
-    body_markdown: Mapped[str] = mapped_column(default="")
-    status: Mapped[str] = mapped_column(default="draft")
-    sent_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
-    recipient_count: Mapped[int] = mapped_column(default=0)
-    sent_count: Mapped[int] = mapped_column(default=0)
-    failed_count: Mapped[int] = mapped_column(default=0)
-    author_id: Mapped[str | None] = mapped_column(default=None)
-
-
-class NewsletterDelivery(orm.Timestamps, Base):
-    """Idempotent per-subscriber delivery tracking for a newsletter issue."""
-
-    __tablename__ = "content_newsletter_deliveries"
-
-    id: Mapped[int] = mapped_column(primary_key=True, init=False)
-    issue_id: Mapped[int]
-    subscriber_id: Mapped[int]
-    email: Mapped[str]
-    status: Mapped[str] = mapped_column(default="queued")
-    sent_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
-    error: Mapped[str] = mapped_column(default="")
-
-
 class ContentSnapshot(orm.Timestamps, Base):
     """A point-in-time snapshot of a ``ContentEntry`` for automatic backup and rollback."""
 

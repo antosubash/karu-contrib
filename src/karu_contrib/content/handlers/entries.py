@@ -33,7 +33,10 @@ from karu_contrib.content.markdown import estimate_reading_minutes
 from karu_contrib.content.media import media_context
 from karu_contrib.content.menu import menu_groups, menu_shortcuts
 from karu_contrib.content.models import ContentEntry, ContentEntryTag, ContentTag
-from karu_contrib.content.newsletter import create_issue_from_entry
+from karu_contrib.content.newsletter_bridge import (
+    create_issue_from_entry,
+    newsletter_available,
+)
 from karu_contrib.content.publishing import publish_entry, unpublish_entry
 from karu_contrib.content.redirects import public_address, remember_move
 from karu_contrib.content.settings import Settings
@@ -54,7 +57,8 @@ def _studio_nav(request: Request, active: str) -> dict[str, Any]:
     app = request.app
     settings = services_of(Settings)
     admin_url = admin_path(request)
-    groups = menu_groups(app, newsletter=settings.enable_newsletter, admin_url=admin_url)
+    has_newsletter = newsletter_available(app)
+    groups = menu_groups(app, newsletter=has_newsletter, admin_url=admin_url)
     return {
         "active_nav": active,
         "editor_id": _actor_info()[0],
@@ -62,7 +66,7 @@ def _studio_nav(request: Request, active: str) -> dict[str, Any]:
         "saved_drafts": take_saved(request),
         "timezone": str(app.config.app.timezone),
         "collections": settings.collections,
-        "enable_newsletter": settings.enable_newsletter,
+        "enable_newsletter": has_newsletter,
         "menu_groups": groups,
         "menu_shortcuts": menu_shortcuts(groups),
         "brand": settings.brand_of(app),
@@ -526,11 +530,11 @@ async def _after_saving(request: Request, entry_id: int, action: str) -> Respons
     elif action == "snapshot":
         await create_snapshot(entry_id, author_id=actor_id, reason="manual")
         request.session.flash("content_status", _("Snapshot saved."))
-    elif action == "newsletter" and services_of(Settings).enable_newsletter:
+    elif action == "newsletter" and newsletter_available(request.app):
         async with db.session(read_only=True) as session:
             entry = await session.get_one(ContentEntry, entry_id)
-        issue = await create_issue_from_entry(entry, author_id=actor_id)
-        return redirect(address("issues.edit", issue.id), status=303)
+        _issue, edit_url = await create_issue_from_entry(entry, author_id=actor_id)
+        return redirect(edit_url, status=303)
     elif action == "visual":
         return redirect(address("entries.blocks.edit", entry_id), status=303)
     elif action == "preview":

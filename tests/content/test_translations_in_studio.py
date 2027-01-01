@@ -2,23 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-from pathlib import Path
-
 import sqlalchemy as sa
 from content_app import Browser, app_options, create_user, sign_in
 from karu import db
 from karu.db import UniqueViolationError
-from karu.testing import MailFake
 from pytest import MonkeyPatch
 
-from karu_contrib.content import (
-    ContentEntry,
-    ContentPackage,
-    NewsletterIssue,
-    Subscriber,
-    anyone,
-)
+from karu_contrib.content import ContentEntry
 from karu_contrib.content.handlers import entries
 
 
@@ -123,61 +113,6 @@ async def test_a_clash_at_the_last_moment_keeps_the_address(monkeypatch: MonkeyP
         form = {"_token": token, "title": "Intro", "slug": "guides/intro", "locale": "es"}
         refused = await client.post(f"/content-studio/entries/{entry_id}", data=form)
         refused.assert_status(422).assert_see('value="guides/intro"')
-
-
-async def test_an_issue_is_mailed_in_the_language_of_its_entry(tmp_path: Path) -> None:
-    catalog = tmp_path / "es" / "LC_MESSAGES" / "messages.po"  # the app has Spanish
-    catalog.parent.mkdir(parents=True)
-    catalog.write_text('msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n')
-    options = replace(app_options(), locales_path=str(tmp_path))
-    async with Browser(options) as client, client.refresh_database():
-        await create_user(client)
-        token = await sign_in(client)
-        async with client.app.scope(), db.session() as session:
-            session.add(Subscriber(email="reader@example.com", status="confirmed"))
-            entry = ContentEntry(collection_slug="articles", title="Hola", slug="hola", locale="es")
-            session.add(entry)
-            await session.flush()
-            entry_id = entry.id
-        await client.post(f"/content-studio/entries/{entry_id}/issue", data={"_token": token})
-        async with client.app.scope(), db.session() as session:
-            issue = (await session.scalars(sa.select(NewsletterIssue))).one()
-        assert "[Leer en línea]" in issue.body_markdown
-
-        with MailFake(client.app.mail) as mail:
-            await client.post(f"/content-studio/issues/{issue.id}/send", data={"_token": token})
-            sent = mail.sent_messages()[0]
-        assert "Cancelar suscripción" in (sent.html or "")
-
-
-async def test_an_issue_in_a_language_the_app_lacks_is_mailed_in_the_contents(
-    tmp_path: Path,
-) -> None:
-    catalog = tmp_path / "es" / "LC_MESSAGES" / "messages.po"
-    catalog.parent.mkdir(parents=True)
-    catalog.write_text('msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n')
-    package = ContentPackage(default_locale="es", can_edit=anyone, subscribe_throttle=None)
-    options = replace(app_options(package), locales_path=str(tmp_path))
-    async with Browser(options) as client, client.refresh_database():
-        await create_user(client)
-        token = await sign_in(client)
-        async with client.app.scope(), db.session() as session:
-            session.add(Subscriber(email="reader@example.com", status="confirmed"))
-            entry = ContentEntry(collection_slug="articles", title="Salut", slug="s", locale="fr")
-            session.add(entry)
-            await session.flush()
-            issue = NewsletterIssue(subject="Salut", body_markdown="Texte", entry_id=entry.id)
-            session.add(issue)
-            await session.flush()
-            issue_id = issue.id
-
-        with MailFake(client.app.mail) as mail:
-            address = f"/content-studio/issues/{issue_id}"
-            await client.post(f"{address}/test", data={"_token": token})
-            await client.post(f"{address}/send", data={"_token": token})
-            sent = mail.sent_messages()
-        assert len(sent) == 2
-        assert all("Cancelar suscripción" in (message.html or "") for message in sent)
 
 
 async def test_the_page_builder_links_to_the_studio() -> None:

@@ -1,0 +1,37 @@
+{% extends "newsletter::public/layout" %}
+{% block title %}{{ _("Email preferences") }} — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="kn-card">
+  <h1>{{ _("Email preferences") }}</h1>
+  <p class="kn-issue-meta">{{ subscriber.email }}</p>
+  {% if saved %}
+  <p role="status"><strong>{{ _("Your preferences have been saved.") }}</strong></p>
+  {% endif %}
+  <form method="post" action="{{ action_url }}">
+    <div class="kn-field">
+      <label for="kn-pref-name">{{ _("Name") }}</label>
+      <input id="kn-pref-name" type="text" name="name" value="{{ subscriber.name }}" autocomplete="name">
+    </div>
+    {% if lists %}
+    <div class="kn-field">
+      <label>{{ _("Topics & lists") }}</label>
+      <div class="kn-check-list">
+        {% for lst in lists %}
+        <label class="kn-check-item">
+          <input type="checkbox" name="list_ids" value="{{ lst.id }}" {% if lst.id in member_ids %}checked{% endif %}>
+          <span>
+            <strong>{{ lst.name }}</strong>
+            {% if lst.description %}<br><small>{{ lst.description }}</small>{% endif %}
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="kn-actions-row">
+      <button class="kn-btn" type="submit">{{ _("Save preferences") }}</button>
+      <a class="kn-btn kn-btn-secondary" href="{{ unsubscribe_link }}">{{ _("Unsubscribe from all") }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

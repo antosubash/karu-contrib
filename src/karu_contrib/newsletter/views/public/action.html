@@ -1,0 +1,11 @@
+{% extends "newsletter::public/layout" %}
+{% block title %}{{ heading }} — {{ site_name }}{% endblock %}
+{% block content %}
+<section class="kn-card">
+  <h1>{{ heading }}</h1>
+  <p>{{ message }}</p>
+  <form method="post" action="{{ action_url }}">
+    <button class="kn-btn" type="submit">{{ button_label }}</button>
+  </form>
+</section>
+{% endblock %}

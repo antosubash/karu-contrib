@@ -1,7 +1,7 @@
 [project]
 name = "karu-contrib"
 version = "0.0.2"
-description = "Official contrib modules (admin, analytics, content, ml, monitor, pages, sharing, teams) for the Karu Python web framework"
+description = "Official contrib modules (admin, analytics, content, ml, monitor, newsletter, pages, sharing, teams) for the Karu Python web framework"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,6 +15,7 @@ keywords = [
     "admin",
     "analytics",
     "cms",
+    "newsletter",
     "page-builder",
     "monitoring",
     "sharing",
@@ -45,9 +46,10 @@ pages = ["karu[db,i18n]>=0.0.13"]
 content = ["karu-contrib[pages]", "markdown-it-py>=4,<5"]
 ml = []
 monitor = ["karu[db,i18n]>=0.0.13"]
+newsletter = ["karu[db,i18n]>=0.0.13", "markdown-it-py>=4,<5"]
 sharing = ["karu[db]>=0.0.13"]
 teams = ["karu[db,i18n]>=0.0.13"]
-all = ["karu-contrib[admin,analytics,content,ml,monitor,pages,sharing,teams]"]
+all = ["karu-contrib[admin,analytics,content,ml,monitor,newsletter,pages,sharing,teams]"]
 
 [project.urls]
 Homepage = "https://github.com/antosubash/karu-contrib"
@@ -80,7 +82,7 @@ packages = ["src/karu_contrib"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src", "tests", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
+pythonpath = ["src", "tests", "tests/admin", "tests/content", "tests/newsletter", "tests/pages", "tests/teams"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 asyncio_default_test_loop_scope = "function"
@@ -110,4 +112,4 @@ known-first-party = ["karu_contrib"]
 "benchmarks/**/*.py" = ["ANN", "ASYNC230", "S101", "S105", "S106", "S107"]
 
 [tool.ty.environment]
-extra-paths = ["src", "tests", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
+extra-paths = ["src", "tests", "tests/admin", "tests/content", "tests/newsletter", "tests/pages", "tests/teams"]

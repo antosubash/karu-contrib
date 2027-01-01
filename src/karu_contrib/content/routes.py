@@ -8,7 +8,7 @@ from operator import attrgetter
 
 from karu.auth import Authenticate, via
 from karu.i18n import SetLocale
-from karu.middleware import CacheHeaders, PreventStaleDatabaseReads, SecurityHeaders
+from karu.middleware import CacheHeaders, PreventStaleDatabaseReads
 from karu.rate import Throttle
 from karu.routing import Router
 from karu.session import EncryptCookies, StartSession, ValidateCSRFToken
@@ -22,25 +22,16 @@ from karu_contrib.content.handlers import (
     entry_issues,
     entry_previews,
     feeds,
-    issue_dispatches,
-    issue_trials,
-    issues,
     public,
     public_forms,
-    public_newsletter,
     publications,
     restores,
     sessions,
     snapshot_previews,
     snapshots,
-    subscribers,
     tags,
 )
-from karu_contrib.content.middleware import (
-    RequireContentAccess,
-    SignedNewsletterLink,
-    signed_in_user,
-)
+from karu_contrib.content.middleware import RequireContentAccess, signed_in_user
 from karu_contrib.content.urls import login_address
 from karu_contrib.pages.csp import PageSecurityHeaders
 
@@ -49,10 +40,6 @@ def routes_at(
     editor_path: str,
     collections: Sequence[Collection],
     session: StartSession,
-    *,
-    enable_newsletter: bool,
-    newsletter_path: str,
-    subscribe_throttle: Throttle | None,
 ) -> Callable[[Router], None]:
     """Return a registrar callback mounting the Content Studio and public collection routes."""
 
@@ -67,7 +54,7 @@ def routes_at(
             SetLocale(),
             ValidateCSRFToken(),
             PreventStaleDatabaseReads(),
-        ).group(lambda r: _studio_routes(r, enable_newsletter=enable_newsletter))
+        ).group(_studio_routes)
 
         for collection in collections:
             col_group = router.prefix(collection.resolved_path).name(
@@ -78,17 +65,10 @@ def routes_at(
                 SetLocale(),
             ).group(lambda r, col=collection: _collection_routes(r, col))
 
-        if enable_newsletter:
-            nl = router.prefix(newsletter_path).name("content.public.newsletter.")
-            nl.middleware(
-                PageSecurityHeaders(),
-                SetLocale(),
-            ).group(lambda r: _newsletter_routes(r, subscribe_throttle))
-
     return register
 
 
-def _studio_routes(router: Router, *, enable_newsletter: bool) -> None:
+def _studio_routes(router: Router) -> None:
     router.get("/login", sessions.create).name("login")
     # attempt_throttled() counts one address of an account, this one network's tries of all.
     router.post("/login", sessions.store).middleware(
@@ -98,10 +78,10 @@ def _studio_routes(router: Router, *, enable_newsletter: bool) -> None:
     router.middleware(
         Authenticate(redirect_to=login_address),
         RequireContentAccess(),
-    ).group(lambda r: _private_studio_routes(r, enable_newsletter=enable_newsletter))
+    ).group(_private_studio_routes)
 
 
-def _private_studio_routes(router: Router, *, enable_newsletter: bool) -> None:
+def _private_studio_routes(router: Router) -> None:
     router.get("/", entries.index).name("index")
     router.get("/session", sessions.show).name("session.show")
     router.get("/entries/new", entries.create).name("entries.create")
@@ -118,6 +98,7 @@ def _private_studio_routes(router: Router, *, enable_newsletter: bool) -> None:
     router.post("/entries/{entry}/snapshots", snapshots.store).name("entries.snapshots.store")
     router.post("/entries/{entry}/publish", publications.store).name("publications.store")
     router.post("/entries/{entry}/unpublish", publications.destroy).name("publications.destroy")
+    router.post("/entries/{entry}/issue", entry_issues.store).name("entries.issues.store")
 
     router.get("/snapshots", snapshots.index).name("snapshots.index")
     router.post("/snapshots", snapshots.store).name("snapshots.store_all")
@@ -133,33 +114,6 @@ def _private_studio_routes(router: Router, *, enable_newsletter: bool) -> None:
     router.post("/tags", tags.store).name("tags.store")
     router.get("/tags/{tag}/delete", partial(deletions.show, kind="tag")).name("tags.delete")
     router.post("/tags/{tag}/delete", tags.destroy).name("tags.destroy")
-
-    if enable_newsletter:
-        router.post("/entries/{entry}/issue", entry_issues.store).name("entries.issues.store")
-        router.get("/issues", issues.index).name("issues.index")
-        router.get("/issues/new", issues.create).name("issues.create")
-        router.post("/issues", issues.store).name("issues.store")
-        router.get("/issues/{issue}", issues.show).name("issues.show")
-        router.get("/issues/{issue}/edit", issues.edit).name("issues.edit")
-        router.post("/issues/{issue}", issues.update).name("issues.update")
-        router.get("/issues/{issue}/send", issue_dispatches.create).name("issues.confirm_send")
-        router.post("/issues/{issue}/send", issue_dispatches.store).name("issues.send")
-        router.post("/issues/{issue}/test", issue_trials.store).middleware(
-            Throttle(10, 600, prefix="karu-content-test-send")
-        ).name("issues.test")
-        router.get("/issues/{issue}/delete", partial(deletions.show, kind="issue")).name(
-            "issues.delete"
-        )
-        router.post("/issues/{issue}/delete", issues.destroy).name("issues.destroy")
-
-        router.get("/subscribers", subscribers.index).name("subscribers.index")
-        router.post("/subscribers", subscribers.store).name("subscribers.store")
-        router.get(
-            "/subscribers/{subscriber}/delete", partial(deletions.show, kind="subscriber")
-        ).name("subscribers.delete")
-        router.post("/subscribers/{subscriber}/delete", subscribers.destroy).name(
-            "subscribers.destroy"
-        )
 
 
 def _collection_routes(router: Router, collection: Collection) -> None:
@@ -188,30 +142,3 @@ def _collection_routes(router: Router, collection: Collection) -> None:
         "/{slug}",
         partial(public.show, collection_slug=collection.slug),
     ).name("show")
-
-
-def _newsletter_routes(router: Router, subscribe_throttle: Throttle | None) -> None:
-    if subscribe_throttle is not None:
-        router.middleware(subscribe_throttle).post("/subscribe", public_newsletter.store).name(
-            "subscribe"
-        )
-    else:
-        router.post("/subscribe", public_newsletter.store).name("subscribe")
-
-    router.middleware(
-        CacheHeaders(cache_control="no-store"),
-        SecurityHeaders(
-            content_security_policy=None,
-            frame_options=None,
-            referrer_policy="no-referrer",
-            permissions_policy=None,
-        ),
-        SignedNewsletterLink(),
-    ).group(_signed_newsletter_routes)
-
-
-def _signed_newsletter_routes(router: Router) -> None:
-    router.get("/confirm/{subscriber}", public_newsletter.show).name("confirm")
-    router.post("/confirm/{subscriber}", public_newsletter.update).name("confirm.store")
-    router.get("/unsubscribe/{subscriber}", public_newsletter.edit).name("unsubscribe")
-    router.post("/unsubscribe/{subscriber}", public_newsletter.destroy).name("unsubscribe.store")

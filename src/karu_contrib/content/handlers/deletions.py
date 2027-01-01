@@ -11,10 +11,10 @@ from karu.view import view
 from karu.web import Request, Response
 
 from karu_contrib.content.handlers.entries import _studio_nav
-from karu_contrib.content.models import ContentEntry, ContentTag, NewsletterIssue, Subscriber
+from karu_contrib.content.models import ContentEntry, ContentTag
 from karu_contrib.content.urls import address, parse_positive_int64
 
-type Kind = Literal["entry", "issue", "tag", "subscriber"]
+type Kind = Literal["entry", "tag"]
 
 
 async def show(request: Request, *, kind: Kind) -> Response:
@@ -27,21 +27,11 @@ async def show(request: Request, *, kind: Kind) -> Response:
                 question = entry and _("Delete “{name}”?").format(name=entry.title)
                 warning = _("It goes offline. A snapshot is kept, so you can restore it.")
                 section, back = "entries", address("entries.edit", record_id)
-            case "issue":
-                issue = await session.get(NewsletterIssue, record_id)
-                question = issue and _("Delete the issue “{name}”?").format(name=issue.subject)
-                warning = _("This can't be undone.")
-                section, back = "issues", address("issues.edit", record_id)
             case "tag":
                 tag = await session.get(ContentTag, record_id)
                 question = tag and _("Delete the tag “{name}”?").format(name=tag.name)
                 warning = _("Entries lose this tag. This can't be undone.")
                 section, back = "tags", address("tags.index")
-            case "subscriber":
-                subscriber = await session.get(Subscriber, record_id)
-                question = subscriber and _("Remove {name}?").format(name=subscriber.email)
-                warning = _("They get no more issues. This can't be undone.")
-                section, back = "subscribers", address("subscribers.index")
     if question is None:
         raise NotFoundError(_("Not found."))
     return view(
