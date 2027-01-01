@@ -830,7 +830,7 @@ wheels = [
 
 [[package]]
 name = "karu"
-version = "0.0.12"
+version = "0.0.13"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "argon2-cffi" },
@@ -849,9 +849,9 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
     { name = "watchfiles" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/7b/194dd2963246782d7d27499402aa4c4f601df623a2300fd67f788444815e/karu-0.0.12.tar.gz", hash = "sha256:d878cf90dc57a7073a137dbeb3a343fa72aaf2ca0b228b1d13384fa842a170bb", size = 1443655, upload-time = "2027-01-01T10:24:23.965Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/5d/99fb4258d2e52af41c5c60ff2894337ab6838829f1aa5253652efa066678/karu-0.0.13.tar.gz", hash = "sha256:130816e9cd99fd68d8954a67036aef329be4b1321478a9aa036e6cbd1c2e4728", size = 1449076, upload-time = "2027-01-01T14:06:10.442Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/1e/9c97e17b2a1aec44dffbb1ec441b96bbaeb497942224b1d5c60caa2a9bf1/karu-0.0.12-py3-none-any.whl", hash = "sha256:88eee518155d600d218b37ecf83a035c238550876bb75fd245a51687ea83c5af", size = 1866780, upload-time = "2027-01-01T10:24:22.274Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/82/8da4e0a1ad8d3b125a188d88398b7da5b350d8eb287d1cdc6fa9e84e5361/karu-0.0.13-py3-none-any.whl", hash = "sha256:81137bf66d40dc0165a54a9759033842256075d49748b8beaf8416fafd9cd731", size = 1873057, upload-time = "2027-01-01T14:06:08.953Z" },
 ]
 
 [package.optional-dependencies]
@@ -938,13 +938,13 @@ release = [
 
 [package.metadata]
 requires-dist = [
-    { name = "karu", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db"], marker = "extra == 'sharing'", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'admin'", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'analytics'", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'monitor'", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'pages'", specifier = ">=0.0.12" },
-    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'teams'", specifier = ">=0.0.12" },
+    { name = "karu", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db"], marker = "extra == 'sharing'", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'admin'", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'analytics'", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'monitor'", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'pages'", specifier = ">=0.0.13" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'teams'", specifier = ">=0.0.13" },
     { name = "karu-contrib", extras = ["admin", "analytics", "content", "ml", "monitor", "pages", "sharing", "teams"], marker = "extra == 'all'" },
     { name = "karu-contrib", extras = ["pages"], marker = "extra == 'content'" },
     { name = "markdown-it-py", marker = "extra == 'content'", specifier = ">=4,<5" },
@@ -953,7 +953,7 @@ provides-extras = ["admin", "analytics", "pages", "content", "ml", "monitor", "s
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "karu", extras = ["postgres", "sqlite", "schedule", "i18n", "testing", "bcrypt"], specifier = ">=0.0.12" },
+    { name = "karu", extras = ["postgres", "sqlite", "schedule", "i18n", "testing", "bcrypt"], specifier = ">=0.0.13" },
     { name = "markdown-it-py", specifier = ">=4,<5" },
     { name = "playwright", specifier = ">=1.49" },
     { name = "pytest", specifier = ">=8.3" },

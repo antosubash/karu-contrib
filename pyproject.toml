@@ -35,18 +35,18 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
-    "karu>=0.0.12",
+    "karu>=0.0.13",
 ]
 
 [project.optional-dependencies]
-admin = ["karu[db,i18n]>=0.0.12"]
-analytics = ["karu[db,i18n]>=0.0.12"]
-pages = ["karu[db,i18n]>=0.0.12"]
+admin = ["karu[db,i18n]>=0.0.13"]
+analytics = ["karu[db,i18n]>=0.0.13"]
+pages = ["karu[db,i18n]>=0.0.13"]
 content = ["karu-contrib[pages]", "markdown-it-py>=4,<5"]
 ml = []
-monitor = ["karu[db,i18n]>=0.0.12"]
-sharing = ["karu[db]>=0.0.12"]
-teams = ["karu[db,i18n]>=0.0.12"]
+monitor = ["karu[db,i18n]>=0.0.13"]
+sharing = ["karu[db]>=0.0.13"]
+teams = ["karu[db,i18n]>=0.0.13"]
 all = ["karu-contrib[admin,analytics,content,ml,monitor,pages,sharing,teams]"]
 
 [project.urls]
@@ -58,7 +58,7 @@ Issues = "https://github.com/antosubash/karu-contrib/issues"
 
 [dependency-groups]
 dev = [
-    "karu[postgres,sqlite,schedule,i18n,testing,bcrypt]>=0.0.12",
+    "karu[postgres,sqlite,schedule,i18n,testing,bcrypt]>=0.0.13",
     "markdown-it-py>=4,<5",
     "playwright>=1.49",
     "pytest>=8.3",

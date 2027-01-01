@@ -156,4 +156,4 @@ def _add_request_middleware(stacks: MiddlewareStacks) -> None:
 
 
 def _schedule_prune(schedule: Any) -> None:
-    schedule.command("monitor:prune").hourly().without_overlapping()
+    schedule.command("monitor:prune").hourly().without_overlapping().on_one_server()
