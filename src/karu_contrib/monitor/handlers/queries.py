@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from karu.errors import NotFoundError
+from karu.i18n import gettext as _
 from karu.web import Request, Response
 
-from karu_contrib.monitor.pages import page
+from karu_contrib.monitor.pages import kind_urls, page
 from karu_contrib.monitor.store import entries_in_batch, get_entry, list_entries, tags_for_entries
 
 
@@ -21,7 +22,17 @@ async def index(request: Request) -> Response:
         {
             "entries": entries,
             "tags_by_id": tags,
-            "active_tag": tag or "",
+            "kinds": [
+                ("", _("All")),
+                ("slow", _("Slow")),
+                ("n+1", _("Repeated")),
+                ("error", _("Failed")),
+                ("write", _("Writing")),
+            ],
+            "active_kind": tag or "",
+            "kind_name": "tag",
+            "kind_url": kind_urls("queries.index", "tag", q=search),
+            "is_filtered": bool(tag or search),
             "search": search or "",
         },
         section="queries",

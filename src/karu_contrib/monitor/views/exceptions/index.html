@@ -1,34 +1,30 @@
 {% extends "monitor::layout" %}
-{% block title %}Exceptions{% endblock %}
-{% block heading %}Exceptions{% endblock %}
-
+{% from "monitor::_parts" import empty with context %}
+{% block title %}{{ _("Exceptions") }}{% endblock %}
+{% block heading %}<h1>{{ self.title() }}</h1><p class="count">{{ _("The same ones together, newest first") }}</p>{% endblock %}
 {% block content %}
-<section class="mon-panel">
-  {% if groups %}
-    <div class="mon-table-wrap">
-      <table class="mon-table">
-        <thead>
-          <tr>
-            <th>Exception</th>
-            <th>Occurrences</th>
-            <th>Location</th>
-            <th>Last Seen</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for group in groups %}
-            <tr>
-              <td class="mon-mono"><a href="{{ route_url('exceptions.show', group.latest_id) }}">{{ group.summary }}</a></td>
-              <td class="mon-num"><span class="mon-badge mon-badge-err">{{ group.count }}</span></td>
-              <td class="mon-mono mon-muted">{{ group.location or "—" }}</td>
-              <td class="mon-muted mon-nowrap">{{ group.last_seen }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="mon-muted">No exceptions recorded.</p>
-  {% endif %}
-</section>
+{% if groups %}
+<div class="scroll rows" role="region" aria-label="{{ _('Exceptions') }}" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ _("Exception") }}</th>
+        <th scope="col">{{ _("Times") }}</th>
+        <th scope="col">{{ _("Where") }}</th>
+        <th scope="col">{{ _("Last time") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for group in groups %}
+      <tr>
+        <td class="open text"><a class="code" href="{{ route_url('exceptions.show', group.latest_id) }}">{{ group.summary }}</a></td>
+        <td data-label="{{ _('Times') }}"><span class="pill bad">{{ number(group.count) }}</span></td>
+        <td class="code text">{{ group.location }}</td>
+        <td class="num">{{ moment(group.last_seen) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}{{ empty(_("No exceptions yet.")) }}{% endif %}
 {% endblock %}

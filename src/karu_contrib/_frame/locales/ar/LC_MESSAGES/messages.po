@@ -18,3 +18,11 @@ msgstr "اختصارات"
 #: views/parts.html
 msgid "More"
 msgstr "المزيد"
+
+#: views/page.html
+msgid "Skip to the content"
+msgstr "الانتقال إلى المحتوى"
+
+#: views/page.html
+msgid "Back to site"
+msgstr "العودة إلى الموقع"

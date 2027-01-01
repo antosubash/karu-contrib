@@ -67,8 +67,8 @@ async def test_aggregates_record_even_when_sample_rate_is_zero() -> None:
 
         # Overview renders SVG chart and window switcher for 1h and 24h
         page = await client.get("/monitor?window=24h")
-        page.assert_ok().assert_see_text("Request Throughput")
-        page.assert_see_text("Slowest Routes (24h)")
+        page.assert_ok().assert_see_text("Requests over time")
+        page.assert_see_text("Slowest routes")
         assert "<svg" in page.text
 
 

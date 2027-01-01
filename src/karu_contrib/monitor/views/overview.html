@@ -1,252 +1,65 @@
 {% extends "monitor::layout" %}
-{% block title %}Overview{% endblock %}
-{% block heading %}Overview{% endblock %}
-
+{% from "monitor::_parts" import empty, entry_table, ranking with context %}
+{% from "monitor_frame::parts" import icon %}
+{% block title %}{{ _("Overview") }}{% endblock %}
+{% block heading %}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="count state{% if recording %} is-on{% endif %}">{{ _("Recording") if recording else _("Paused") }}</p>
+  </div>
+  {% if can_manage %}
+  <form method="post" action="{{ nav.toggle_recording }}">
+    {{ csrf_field() }}
+    <button class="quiet" type="submit">{{ icon("pause" if recording else "play") }}{{ _("Pause") if recording else _("Resume") }}</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
 {% block content %}
-<div class="mon-filters">
-  <span class="mon-muted">Window:</span>
-  {% for win in windows %}
-    <a href="{{ nav.overview }}?window={{ win }}" class="mon-btn {% if active_window == win %}mon-btn-primary{% endif %}">{{ win }}</a>
-  {% endfor %}
-</div>
-
-<div class="mon-grid">
-  <div class="mon-card">
-    <div class="mon-stat-label">Requests ({{ active_window }})</div>
-    <div class="mon-stat-value">{{ summary.total_requests }}</div>
-  </div>
-  <div class="mon-card">
-    <div class="mon-stat-label">Error Rate ({{ active_window }})</div>
-    <div class="mon-stat-value">{{ "%.1f%%"|format(summary.error_rate_pct) }}</div>
-  </div>
-  <div class="mon-card">
-    <div class="mon-stat-label">Avg / Max Latency</div>
-    <div class="mon-stat-value">{{ "%.0f"|format(summary.avg_request_ms) }} / {{ "%.0f ms"|format(summary.max_request_ms) }}</div>
-  </div>
-  <div class="mon-card">
-    <div class="mon-stat-label">Recorded Entries</div>
-    <div class="mon-stat-value">{{ stats.request_count }}</div>
-  </div>
-  <div class="mon-card">
-    <div class="mon-stat-label">Slow Queries</div>
-    <div class="mon-stat-value">{{ stats.slow_query_count }}</div>
-  </div>
-  <div class="mon-card">
-    <div class="mon-stat-label">N+1 Alerts</div>
-    <div class="mon-stat-value">{{ stats.n_plus_one_count }}</div>
-  </div>
-</div>
-
-<section class="mon-panel">
-  <h2>Request Throughput &amp; Errors ({{ active_window }})</h2>
-  {% if summary.total_requests > 0 %}
-    <svg class="mon-chart" viewBox="0 0 {{ summary.series|length * 10 }} 80" preserveAspectRatio="none" role="img" aria-label="Request throughput chart">
-      {% for pt in summary.series %}
-        {% set x = loop.index0 * 10 %}
-        {% if pt.height_pct > 0 %}
-          {% set h = (pt.height_pct * 72 / 100)|round|int %}
-          <rect x="{{ x + 1 }}" y="{{ 78 - h }}" width="8" height="{{ h }}" class="mon-bar-req"><title>{{ pt.requests }} req, {{ pt.errors }} err</title></rect>
-        {% endif %}
-        {% if pt.error_height_pct > 0 %}
-          {% set eh = (pt.error_height_pct * 72 / 100)|round|int %}
-          <rect x="{{ x + 1 }}" y="{{ 78 - eh }}" width="8" height="{{ eh }}" class="mon-bar-err"></rect>
-        {% endif %}
+<nav class="kinds windows" aria-label="{{ _('Time') }}">
+  {% for key, label in windows %}<a href="{{ nav.overview }}?window={{ key }}"{% if key == active_window %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+<dl class="stats">
+  <div><dt>{{ _("Requests") }}</dt><dd>{{ number(summary.total_requests) }}</dd></div>
+  <div><dt>{{ _("Errors") }}</dt><dd{% if summary.error_requests %} class="is-bad"{% endif %}>{{ percent(summary.error_rate_pct) }}</dd></div>
+  <div><dt>{{ _("Average") }}</dt><dd>{{ duration(summary.avg_request_ms) }}</dd></div>
+  <div><dt>{{ _("Slowest") }}</dt><dd>{{ duration(summary.max_request_ms) }}</dd></div>
+</dl>
+<div class="panels">
+  <section class="panel wide">
+    <div class="panel-head">
+      <h2>{{ _("Requests over time") }}</h2>
+      {% if chart.peak %}<span class="count">{{ _("Most at {time}: {n}", time=chart.peak_time, n=number(chart.peak)) }}</span>{% endif %}
+    </div>
+    {% if chart.peak %}
+    <svg class="chart" viewBox="0 0 {{ chart.bars | length * 10 }} 100" preserveAspectRatio="none" role="img" aria-label="{{ _('Requests over time') }}. {{ _('Most at {time}: {n}', time=chart.peak_time, n=number(chart.peak)) }}">
+      {% for bar in chart.bars %}
+      <g><title>{{ bar.text }}</title>
+        <rect class="chart-hit" x="{{ loop.index0 * 10 }}" width="10" height="100"/>
+        <rect class="chart-bar" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - bar.height }}" width="8" height="{{ bar.height }}"/>
+        {% if bar.error_height %}<rect class="chart-error" x="{{ loop.index0 * 10 + 1 }}" y="{{ 100 - bar.error_height }}" width="8" height="{{ bar.error_height }}"/>{% endif %}
+      </g>
       {% endfor %}
     </svg>
-  {% else %}
-    <p class="mon-muted">No traffic recorded in the last {{ active_window }}.</p>
-  {% endif %}
-</section>
-
-<div class="mon-two-col">
-  <section class="mon-panel">
-    <h2>Slowest Routes ({{ active_window }})</h2>
-    {% if summary.slowest_routes %}
-      <div class="mon-table-wrap">
-        <table class="mon-table">
-          <thead><tr><th>Route</th><th>Hits</th><th>Avg</th><th>Max</th></tr></thead>
-          <tbody>
-            {% for row in summary.slowest_routes %}
-              <tr>
-                <td class="mon-mono">{{ row.key }}</td>
-                <td class="mon-mono mon-num">{{ row.count }}</td>
-                <td class="mon-mono mon-num">{{ "%.1f ms"|format(row.avg_ms) }}</td>
-                <td class="mon-mono mon-num">{{ "%.1f ms"|format(row.max_ms) }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="mon-muted">No route metrics yet.</p>
-    {% endif %}
+    <p class="chart-axis" aria-hidden="true">{% for time in chart.axis %}<span>{{ time }}</span>{% endfor %}</p>
+    {% if summary.error_requests %}<p class="count chart-key"><span class="chart-key-bar"></span>{{ _("All requests") }} <span class="chart-key-error"></span>{{ _("Answered with an error") }}</p>{% endif %}
+    {% else %}{{ empty(_("No requests were recorded in this time.")) }}{% endif %}
   </section>
-
-  <section class="mon-panel">
-    <h2>Slowest SQL Queries ({{ active_window }})</h2>
-    {% if summary.slowest_queries %}
-      <div class="mon-table-wrap">
-        <table class="mon-table">
-          <thead><tr><th>SQL</th><th>Calls</th><th>Avg</th><th>Max</th></tr></thead>
-          <tbody>
-            {% for row in summary.slowest_queries %}
-              <tr>
-                <td class="mon-mono">{{ row.key }}</td>
-                <td class="mon-mono mon-num">{{ row.count }}</td>
-                <td class="mon-mono mon-num">{{ "%.2f ms"|format(row.avg_ms) }}</td>
-                <td class="mon-mono mon-num">{{ "%.2f ms"|format(row.max_ms) }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="mon-muted">No SQL metrics yet.</p>
-    {% endif %}
-  </section>
+  {{ ranking(_("Slowest routes"), summary.slowest_routes, _("No routes yet.")) }}
+  {{ ranking(_("Slowest queries"), summary.slowest_queries, _("No queries yet.")) }}
+  {{ ranking(_("Most frequent exceptions"), summary.top_exceptions, _("No exceptions in this time."), by="count") }}
+  {{ ranking(_("Most active users"), summary.active_users, _("No requests of signed-in users in this time."), by="count") }}
 </div>
-
-<div class="mon-two-col">
-  <section class="mon-panel">
-    <h2>Top Exceptions ({{ active_window }})</h2>
-    {% if summary.top_exceptions %}
-      <div class="mon-table-wrap">
-        <table class="mon-table">
-          <thead><tr><th>Exception</th><th>Count</th></tr></thead>
-          <tbody>
-            {% for row in summary.top_exceptions %}
-              <tr>
-                <td class="mon-mono">{{ row.key }}</td>
-                <td class="mon-num"><span class="mon-badge mon-badge-err">{{ row.count }}</span></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="mon-muted">No exceptions in the last {{ active_window }}.</p>
-    {% endif %}
-  </section>
-
-  <section class="mon-panel">
-    <h2>Most Active Users ({{ active_window }})</h2>
-    {% if summary.active_users %}
-      <div class="mon-table-wrap">
-        <table class="mon-table">
-          <thead><tr><th>User ID</th><th>Requests</th><th>Avg</th></tr></thead>
-          <tbody>
-            {% for row in summary.active_users %}
-              <tr>
-                <td class="mon-mono">{{ row.key }}</td>
-                <td class="mon-mono mon-num">{{ row.count }}</td>
-                <td class="mon-mono mon-num">{{ "%.1f ms"|format(row.avg_ms) }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <p class="mon-muted">No authenticated user traffic in the last {{ active_window }}.</p>
-    {% endif %}
-  </section>
+{% macro recent(title, url, entries, route, first, nothing) %}
+<div class="page-head recent">
+  <h2>{{ title }}</h2>
+  {% if entries %}<a class="button quiet" href="{{ url }}" aria-label="{{ title }}: {{ _('Show all') }}">{{ _("Show all") }}</a>{% endif %}
 </div>
-
-<section class="mon-panel">
-  <h2>Recent Requests</h2>
-  {% if stats.recent_requests %}
-    <div class="mon-table-wrap">
-      <table class="mon-table">
-        <thead>
-          <tr>
-            <th>Request</th>
-            <th>Status</th>
-            <th>Duration</th>
-            <th>Queries</th>
-            <th>Occurred</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for entry in stats.recent_requests %}
-            <tr>
-              <td class="mon-mono"><a href="{{ route_url('requests.show', entry.id) }}">{{ entry.summary }}</a></td>
-              <td>
-                {% set st = entry.status or "" %}
-                <span class="mon-badge {% if st.startswith('5') %}mon-badge-err{% elif st.startswith('4') %}mon-badge-warn{% else %}mon-badge-ok{% endif %}">{{ st }}</span>
-              </td>
-              <td class="mon-mono mon-num">{{ "%.1f ms"|format(entry.duration_ms or 0) }}</td>
-              <td class="mon-mono mon-num">{{ entry.content.get("query_count", 0) }}</td>
-              <td class="mon-muted mon-nowrap">{{ entry.occurred_at }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="mon-muted">No requests recorded yet.</p>
-  {% endif %}
-</section>
-
-<section class="mon-panel">
-  <h2>Recent Slow, N+1 &amp; Failed Queries</h2>
-  {% if stats.recent_slow_queries %}
-    <div class="mon-table-wrap">
-      <table class="mon-table">
-        <thead>
-          <tr>
-            <th>SQL</th>
-            <th>Duration</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for entry in stats.recent_slow_queries %}
-            <tr>
-              <td class="mon-mono"><a href="{{ route_url('queries.show', entry.id) }}">{{ entry.summary }}</a></td>
-              <td class="mon-mono mon-num">{{ "%.2f ms"|format(entry.duration_ms or 0) }}</td>
-              <td>
-                {% if entry.status == "error" %}
-                  <span class="mon-badge mon-badge-err">error</span>
-                {% elif entry.content.get("n_plus_one") %}
-                  <span class="mon-badge mon-badge-warn">n+1 ({{ entry.content.get("duplicate_count") }}x)</span>
-                {% else %}
-                  <span class="mon-badge mon-badge-warn">slow</span>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="mon-muted">No slow, N+1, or failed queries recorded.</p>
-  {% endif %}
-</section>
-
-<section class="mon-panel">
-  <h2>Recent Exceptions</h2>
-  {% if stats.recent_exceptions %}
-    <div class="mon-table-wrap">
-      <table class="mon-table">
-        <thead>
-          <tr>
-            <th>Exception</th>
-            <th>Location</th>
-            <th>Occurred</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for entry in stats.recent_exceptions %}
-            <tr>
-              <td class="mon-mono"><a href="{{ route_url('exceptions.show', entry.id) }}">{{ entry.summary }}</a></td>
-              <td class="mon-mono mon-muted">{{ entry.content.get("file", "") }}:{{ entry.content.get("line", "") }}</td>
-              <td class="mon-muted mon-nowrap">{{ entry.occurred_at }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="mon-muted">No exceptions recorded.</p>
-  {% endif %}
-</section>
+{% if entries %}{{ entry_table(title, entries, route, first, **kwargs) }}{% else %}{{ empty(nothing) }}{% endif %}
+{% endmacro %}
+{{ recent(_("Newest requests"), nav.requests, stats.recent_requests[:5], "requests.show", _("Request"), _("No requests yet."), with_queries=True) }}
+{{ recent(_("Slow, repeated and failed queries"), nav.queries ~ "?tag=slow", stats.recent_slow_queries[:5], "queries.show", _("Query"), _("None yet.")) }}
+<p class="count">{{ _("Stored: {requests} requests, {slow} slow queries and {repeated} repeated ones (N+1).", requests=number(stats.request_count), slow=number(stats.slow_query_count), repeated=number(stats.n_plus_one_count)) }}</p>
+{{ recent(_("Newest exceptions"), nav.exceptions, stats.recent_exceptions[:5], "exceptions.show", _("Exception"), _("No exceptions yet.")) }}
 {% endblock %}

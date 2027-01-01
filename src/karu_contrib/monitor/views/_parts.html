@@ -1,0 +1,83 @@
+{# What several pages of the monitor show in the same way. #}
+{% from "monitor_frame::parts" import icon %}
+
+{# The code that a request was answered with, or how something else ended. #}
+{% macro status_pill(status) %}
+{% set status = status or "ok" %}
+{% set look = "bad" if status[:1] == "5" or status in ("failed", "error", "exception", "critical")
+  else "warn" if status[:1] == "4" or status in ("warning", "skipped", "cancelled") else "good" %}
+<span class="pill {{ look }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro tag_pills(tags) %}{% for tag in tags %}<span class="pill{{ ' bad' if tag == 'error' else ' warn' if tag in ('slow', 'n+1') }}">{{ tag }}</span> {% endfor %}{% endmacro %}
+
+{% macro back_link(url, label, parent=none) %}
+<p class="crumb"><a href="{{ url }}">{{ icon("back") }}{{ label }}</a>
+{% if parent %}<a class="code" href="{{ route_url('requests.show', parent.id) }}">{{ parent.summary }}</a>{% endif %}</p>
+{% endmacro %}
+
+{% macro empty(text) %}<p class="empty">{{ text }}</p>{% endmacro %}
+
+{# A list whose rows lead to an entry. On a phone it has one row for each, with a name and details. #}
+{% macro entry_table(label, entries, route, first, tags_by_id={}, with_type=False, with_queries=False) %}
+<div class="scroll rows" role="region" aria-label="{{ label }}" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{{ first }}</th>
+        {% if with_type %}<th scope="col">{{ _("Type") }}</th>{% endif %}
+        <th scope="col">{{ _("Status") }}</th>
+        <th scope="col">{{ _("Time") }}</th>
+        {% if with_queries %}<th scope="col">{{ _("Queries") }}</th>{% endif %}
+        <th scope="col">{{ _("When") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td class="open text"><a class="code" href="{{ route_url(route, entry.id) }}">{{ entry.summary }}</a></td>
+        {% if with_type %}<td><span class="pill">{{ type_labels[entry.type] }}</span></td>{% endif %}
+        <td>{{ status_pill(entry.status) }} {{ tag_pills(tags_by_id.get(entry.id, []) | select("in", ("slow", "n+1"))) }}</td>
+        <td class="num">{{ duration(entry.duration_ms) }}</td>
+        {% if with_queries %}<td class="num" data-label="{{ _('Queries') }}">{{ entry.content.get("query_count", 0) }}</td>{% endif %}
+        <td class="num">{{ moment(entry.occurred_at) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{# The largest first, each with a bar that is as long as its part of the largest. #}
+{% macro ranking(title, rows, nothing, by="time") %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ title }}</h2></div>
+  {% if rows %}
+  {% set most = rows | map(attribute="max_ms" if by == "time" else "count") | max or 1 %}
+  <ol class="rank">
+    {% for row in rows %}
+    {% set value = row.max_ms if by == "time" else row.count %}
+    <li>
+      <span class="rank-name code">{{ row.key }}</span>
+      <span class="rank-value">{{ duration(value) if by == "time" else number(value) }}</span>
+      <svg class="rank-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="is" width="{{ [value * 100 / most, 1] | max | round(1) }}" height="4"/></svg>
+      {% if by == "time" %}<span class="count rank-more">{{ ngettext("{n} time, {average} on average", "{n} times, {average} on average", row.count, average=duration(row.avg_ms)) }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}{{ empty(nothing) }}{% endif %}
+</section>
+{% endmacro %}
+
+{# Facts about one entry, as pairs of a name and a text. Empty ones are left out. #}
+{% macro facts(pairs) %}
+<dl class="record">
+  {% for name, text in pairs if text not in (none, "") %}<div><dt>{{ name }}</dt><dd>{{ text }}</dd></div>{% endfor %}
+</dl>
+{% endmacro %}
+
+{# A block of code or data, which scrolls inside its own box. #}
+{% macro code_block(title, text) %}
+<h2 id="{{ title | lower | replace(' ', '-') }}">{{ title }}</h2>
+<pre class="code-block" tabindex="0" role="region" aria-labelledby="{{ title | lower | replace(' ', '-') }}">{{ text }}</pre>
+{% endmacro %}

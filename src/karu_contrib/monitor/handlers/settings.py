@@ -6,6 +6,8 @@ from typing import Any
 
 from karu import require_app, services_of
 from karu.errors import NotFoundError
+from karu.i18n import gettext as _
+from karu.i18n import ngettext
 from karu.settings import MemorySettingsStore, Setting, SettingsManager, parse_setting_input
 from karu.web import Request, Response, redirect
 
@@ -70,7 +72,7 @@ async def update(request: Request) -> Response:
     except ValueError as exc:
         request.session.flash("monitor_problem", str(exc))
         return redirect(route_url("settings.index"), status=303)
-    request.session.flash("monitor_status", f"Saved {defn.label}.")
+    request.session.flash("monitor_status", _("{name} was saved.", name=_(defn.label)))
     return redirect(route_url("settings.index"), status=303)
 
 
@@ -81,7 +83,7 @@ async def destroy(request: Request) -> Response:
     with recording_paused():
         await manager.reset(key)
         manager.flush_cache()
-    request.session.flash("monitor_status", f"Reset {defn.label} to its default.")
+    request.session.flash("monitor_status", _("{name} has its default again.", name=_(defn.label)))
     return redirect(route_url("settings.index"), status=303)
 
 
@@ -92,15 +94,17 @@ async def toggle_recording(request: Request) -> Response:
         current = bool(await manager.get(MONITOR_RECORDING))
         await manager.set(MONITOR_RECORDING, not current)
         manager.flush_cache()
-    state = "paused" if current else "resumed"
-    request.session.flash("monitor_status", f"Recording {state}.")
+    message = _("Recording is paused.") if current else _("Recording goes on.")
+    request.session.flash("monitor_status", message)
     return redirect(route_url("overview"), status=303)
 
 
 async def clear_entries(request: Request) -> Response:
     """Delete all recorded monitor entries from the UI."""
     deleted = await clear_all()
-    request.session.flash("monitor_status", f"Cleared {deleted} recorded entry(ies).")
+    request.session.flash(
+        "monitor_status", ngettext("{n} entry was deleted.", "{n} entries were deleted.", deleted)
+    )
     return redirect(route_url("settings.index"), status=303)
 
 
@@ -121,7 +125,7 @@ def _find(request: Request, manager: SettingsManager) -> tuple[str, Setting[Any]
 
 def _default_text(defn: Setting[Any]) -> str:
     if isinstance(defn.default, bool):
-        return "On" if defn.default else "Off"
+        return _("On") if defn.default else _("Off")
     if defn.default == "":
-        return "Empty"
+        return _("Empty")
     return str(defn.default)

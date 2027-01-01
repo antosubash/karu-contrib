@@ -23,6 +23,7 @@ except ModuleNotFoundError as exc:
     ) from exc
 
 from karu_contrib.monitor.aggregates import window_summary
+from karu_contrib.monitor.formats import number_formats
 from karu_contrib.monitor.rules import Rule
 from karu_contrib.monitor.settings import MONITOR_RECORDING, MonitorConfig
 from karu_contrib.monitor.store import overview_stats
@@ -66,6 +67,7 @@ async def _admin_monitor_index(request: Request) -> Response:
             "recording": recording,
             "stats": stats,
             "summary": summary,
+            **number_formats(),
         },
     )
 

@@ -90,12 +90,12 @@ async def test_phase3_watchers_and_activity_ui() -> None:
         assert models_after[0].summary == "FakeOrder.created #99"
 
         # Activity UI renders list, type filters, and detail view
-        (await client.get("/monitor/activity")).assert_ok().assert_see_text("Activity Feed")
+        (await client.get("/monitor/activity")).assert_ok().assert_see_text("Newest first")
         (await client.get("/monitor/activity?type=job")).assert_ok().assert_see_text(
             "app.jobs.SendInvoice"
         )
         (await client.get(f"/monitor/activity/{jobs[0].id}")).assert_ok().assert_see_text(
-            "Parent Request"
+            "GET /trigger"
         )
 
 

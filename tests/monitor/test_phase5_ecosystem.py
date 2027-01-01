@@ -220,7 +220,7 @@ async def test_monitor_admin_pages_integration() -> None:
 
         resp = await client.get("/admin/monitor")
         resp.assert_ok()
-        assert "Open full Monitor dashboard" in resp.text
+        assert "Open the monitor" in resp.text
         assert 'href="/monitor"' in resp.text
         assert "Recording" in resp.text
 
@@ -252,7 +252,7 @@ async def test_monitor_admin_pages_when_disabled_or_unmounted() -> None:
 
         resp = await client.get("/admin/monitor")
         resp.assert_ok()
-        assert "Disabled" in resp.text
+        assert "The monitor is off." in resp.text
         assert 'href="/monitor"' not in resp.text
 
     unmounted_options = Options(

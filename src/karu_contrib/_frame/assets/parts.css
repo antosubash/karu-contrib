@@ -1,0 +1,466 @@
+/* The parts that the pages of a panel are made of, on top of frame.css: buttons, fields, cards and
+   lists. They style plain elements, so only a module whose pages are all its own loads this. */
+/* A link that stands on its own is as easy to hit as a button. */
+.crumb a, .card-foot a, th a, td.open a, td.row-buttons a, .content > p:not([class]) > a:only-child, a.danger {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+.card > p:not([class]) > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* Auth & error cards */
+.card {
+  width: min(26rem, 100% - 2rem);
+  margin: clamp(1rem, 4dvh, 3rem) auto 2rem;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.card-brand {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-block-end: 1.25rem;
+  font-weight: 600;
+}
+.card-foot { margin: 1.25rem 0 0; text-align: center; }
+.status { margin: 0; color: var(--soft); }
+
+/* Touch-friendly, >= 16px controls so iOS Safari never auto-zooms */
+label { display: block; margin-block: 1rem .35rem; font-weight: 500; }
+label.check {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  margin-block: .75rem;
+  font-weight: 400;
+}
+label.check input[type="checkbox"] { flex-shrink: 0; width: 1.15rem; height: 1.15rem; accent-color: var(--main); }
+input:not([type="checkbox"]), textarea, select {
+  width: 100%;
+  min-height: 3rem;
+  padding: .6rem .75rem;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+}
+input[type="file"] {
+  padding: .35rem 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+input[type="file"]::file-selector-button {
+  min-height: 2.5rem;
+  margin-inline-end: .75rem;
+  padding: .4rem .9rem;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+input[type="file"]::file-selector-button:hover { background: var(--subtle); }
+input:not([type="checkbox"]):focus, textarea:focus, select:focus { border-color: var(--main); }
+[aria-invalid="true"] { border-color: var(--bad) !important; }
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 3rem;
+  padding: .55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--on-main);
+  background: var(--main);
+  border: 1px solid var(--main);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+button:hover, .button:hover { background: var(--main-hover); }
+button.quiet, .button.quiet { min-height: 2.75rem; color: inherit; background: var(--card); border-color: var(--field-line); }
+button.quiet:hover, .button.quiet:hover { background: var(--subtle); }
+:is(button, .button) .icon { width: 1.25rem; height: 1.25rem; }
+.bar button .icon { width: 1.5rem; height: 1.5rem; }
+button.danger { color: var(--on-bad); background: var(--bad); border-color: var(--bad); }
+a.danger { color: var(--bad); }
+.card button, .card .button { margin-block-start: 1.25rem; width: 100%; }
+
+.hint { margin: .25rem 0 0; color: var(--soft); font-size: .875rem; }
+.code-block { margin: .75rem 0; padding: .75rem 1rem; background: var(--subtle); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--karu-font-mono); font-size: .9375rem; overflow-x: auto; }
+.center { text-align: center; margin-block-start: 1rem; }
+
+.problem {
+  padding: .75rem 1rem;
+  color: var(--bad);
+  background: var(--bad-back);
+  border-radius: var(--radius);
+}
+.notice {
+  padding: .75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.notice[role="status"] { color: var(--good); background: var(--good-back); border-color: currentColor; }
+
+.actions { margin-block-start: 1.25rem; }
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  width: fit-content;
+  padding: .4rem .2rem;
+  cursor: pointer;
+  color: var(--main);
+}
+
+.edit { width: 100%; max-width: 44rem; }
+.save-bar { position: sticky; z-index: 10; inset-block-end: var(--notice); }
+textarea { field-sizing: content; min-height: 7.5rem; resize: vertical; }
+.code { font-family: var(--karu-font-mono); font-size: .9375rem; }
+.optional { color: var(--soft); font-weight: 400; }
+.wrong { position: relative; margin: .3rem 0 0; padding-inline-start: 1.5rem; color: var(--bad); font-size: .9375rem; text-align: start; }
+.wrong::before {
+  content: "";
+  position: absolute;
+  inset-block-start: .15em;
+  inset-inline-start: 0;
+  width: 1.2em;
+  height: 1.2em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.8 20h18.4zM12 10v4.5M12 17.2v.1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: .75rem;
+  margin-block-start: 1.5rem;
+}
+.buttons a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; }
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin-block-end: 1rem;
+}
+.page-head h1, h1:has(+ .count) { margin: 0; }
+h1 + .count { margin: .25rem 0 0; }
+.content > h1 + .count { margin-block-end: 1rem; }
+
+.tools { display: flex; flex-wrap: wrap; gap: .75rem; margin-block-end: 1rem; }
+.tools .search { flex: 1 1 16rem; }
+.tools .kinds { margin: 0; align-self: start; }
+
+/* Two or more lists to choose from, such as the current and the deleted records */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  margin-block: 1rem;
+  padding: .1875rem;
+  background: var(--subtle);
+  border-radius: var(--radius);
+}
+.kinds a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: .35rem 1rem;
+  border-radius: calc(var(--radius) * .8);
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.kinds a[aria-current] { color: var(--text); background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+
+/* A word for a state or a number */
+.pill {
+  display: inline-block;
+  padding: .15rem .625rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--soft);
+  background: var(--subtle);
+  border-radius: 99px;
+}
+.pill.bad { color: var(--bad); background: var(--bad-back); }
+.pill.warn { color: var(--warn); background: var(--warn-back); }
+.pill.good { color: var(--good); background: var(--good-back); }
+
+/* The cards of the first page */
+.panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; margin-block-end: 1rem; }
+.panel { padding: .5rem 1.25rem .25rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 3rem; }
+.panel h2 { margin: 0; }
+.panel ul { margin: 0; padding: 0; list-style: none; }
+.panel li { display: flex; align-items: center; gap: .75rem; min-height: 3rem; padding-block: .625rem; border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
+.panel li:has(> a.grow) { padding: 0; }
+.panel a:not(.button) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.panel a.grow { min-height: 3rem; color: inherit; font-weight: 500; text-decoration: none; }
+.panel a.grow:hover { color: var(--main); text-decoration: underline; }
+.panel .count { display: block; font-size: .875rem; }
+.grow { flex: 1; min-width: 0; }
+.at { max-width: 45%; font-size: .875rem; text-align: end; }
+.sign { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: var(--radius); }
+.sign .icon { width: 1.25rem; height: 1.25rem; }
+.sign.bad { color: var(--bad); background: var(--bad-back); }
+.sign.warn { color: var(--warn); background: var(--warn-back); }
+.sign.good { color: var(--good); background: var(--good-back); }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0; }
+.facts div { padding: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.facts dt { color: var(--soft); font-size: .875rem; }
+.facts dd { margin: .25rem 0 0; font-size: 1.15rem; font-weight: 600; overflow-wrap: anywhere; }
+
+.search { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; }
+.search label { margin: 0; align-self: center; }
+.search input:not([type="hidden"]) { flex: 1 1 9rem; min-width: 0; }
+.count, .crumb, .empty { color: var(--soft); }
+.crumb { margin: 0 0 .25rem; }
+
+/* Lists: a card for each record on a phone, and a table on larger screens */
+.scroll { overflow-x: visible; }
+.hint + .scroll { margin-block-start: 1rem; }
+table, tbody, tr, td { display: block; }
+table { width: 100%; border-collapse: collapse; }
+thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+tbody tr {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: .25rem 1rem .5rem;
+  margin-block-end: .75rem;
+}
+tbody td {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .25rem .75rem;
+  padding: .2rem 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+tbody td[data-label]::before {
+  content: attr(data-label);
+  color: var(--soft);
+  font-size: .875rem;
+  font-weight: 500;
+  text-align: start;
+  margin-inline-end: auto;
+}
+/* A card starts with the link to its record, and leaves out what is empty. */
+.open { padding: 0; margin-block-end: .25rem; border-block-end: 1px solid var(--line); }
+.open a { flex: 1; font-weight: 600; }
+tbody td:has(> .empty) { display: none; }
+.row-buttons { gap: .5rem; justify-content: flex-end; }
+.row-buttons form { display: inline-block; }
+tbody td button { white-space: nowrap; }
+/* What opens to ask for a confirmation reads as text, not as one value of a card. */
+tbody td.confirm { display: block; text-align: start; }
+
+/* The cards have no headings, so a list's sortable ones become a row of links above them. */
+.sortable thead { position: static; display: block; width: auto; height: auto; overflow-x: auto; clip-path: none; }
+.sortable th a { outline-offset: -3px; }
+.sortable thead tr { display: flex; align-items: center; gap: 1rem; }
+.sortable thead tr::before { content: attr(data-label); color: var(--soft); font-size: .875rem; }
+.sortable th:not(:has(a)), .sortable thead tr:not(:has(a)) { display: none; }
+
+/* Records on a phone: one row for each, with its name and two details. The row is the link. */
+.rows tbody { overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.rows tbody tr {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding-block: .625rem;
+  padding-inline: 1rem 2.5rem;
+  border: 0;
+  border-radius: 0;
+}
+.rows tbody tr + tr { border-block-start: 1px solid var(--line); }
+.rows tbody tr::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - .25rem);
+  inset-inline-end: 1.25rem;
+  width: .5rem;
+  height: .5rem;
+  border: solid var(--soft);
+  border-width: 2px 2px 0 0;
+  rotate: 45deg;
+}
+[dir="rtl"] .rows tbody tr::after { rotate: -135deg; }
+.rows tbody td { gap: .375rem; padding: 0; justify-content: start; font-size: .875rem; text-align: start; }
+.rows tbody td[data-label]::before { margin: 0; font-weight: 400; }
+.rows tbody .open { flex: 1 0 100%; margin: 0; border: 0; font-size: 1rem; }
+.rows tbody .open a { min-height: 1.75rem; color: inherit; text-decoration: none; }
+.rows tbody .open a::after { content: ""; position: absolute; z-index: 1; inset: 0; }
+.rows tbody .open a:focus-visible { outline: 0; }
+.rows tbody .open a:focus-visible::after { outline: 3px solid var(--karu-focus); outline-offset: -3px; }
+.rows tbody td.extra { display: none; }
+/* Another record that the row names stays a link of its own, above the one of the row. */
+.rows tbody td:not(.open) a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 2rem; }
+
+.pages { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-start: 1rem; }
+.pages a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; }
+
+.record { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.record.owner-summary { max-width: 44rem; margin-block-end: 1rem; }
+.record div { display: grid; grid-template-columns: 1fr; gap: .2rem; padding: .75rem 1rem; }
+.record div + div { border-block-start: 1px solid var(--line); }
+.record dt { color: var(--soft); font-size: .875rem; }
+.record dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Settings: a field with its button */
+.setting-form { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: 100%; }
+.setting-form :is(input:not([type="checkbox"]), select) { flex: 1 1 8rem; min-width: 0; width: auto; }
+.setting-form label.check { flex: 1 1 auto; margin: 0; }
+.setting-meta .hint { margin: .25rem 0 0; font-size: .875rem; }
+.setting-meta .code { font-size: .875rem; color: var(--soft); }
+.settings-table td.setting-meta { display: block; text-align: start; padding-block-start: .5rem; }
+.settings-table td.setting-meta::before { display: none; }
+.settings-table td.setting-value { flex-direction: column; align-items: stretch; text-align: start; }
+
+/* Several filters of a list */
+.filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .75rem;
+  margin-block: 1rem 1.25rem;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  margin: 0;
+  font-size: .875rem;
+  min-width: 0;
+}
+.filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+.filters-actions button { width: 100%; }
+.filters-clear {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: .25rem;
+}
+
+/* The button to save stays at the bottom of a phone, where the bar is on other pages. */
+.frame:has(.save-bar), .content:has(.save-bar), .edit:has(.save-bar) { display: flex; flex: 1 0 auto; flex-direction: column; }
+.content:has(.save-bar) { padding-block-end: 0; }
+.edit > :has(+ .save-bar) { margin-block-end: 1.5rem; }
+html:has(.save-bar) { scroll-padding-block-end: 9rem; }
+.save-bar {
+  flex-direction: row;
+  margin-inline: calc(-1 * max(1rem, var(--safe-start))) calc(-1 * max(1rem, var(--safe-end)));
+  margin-block: auto 0;
+  padding-block: .625rem max(.75rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
+  background: var(--card);
+  border-block-start: 1px solid var(--line);
+}
+.save-bar button { flex: 1; }
+.save-bar a { padding-inline: .75rem; }
+
+@media (min-width: 40rem) {
+  input:not([type="checkbox"]), textarea, select, button, .button { min-height: 2.75rem; }
+  .card { padding: 2rem; }
+  .buttons { flex-direction: row; align-items: center; gap: 1rem; }
+  .frame:has(.save-bar) { display: grid; }
+  .content:has(.save-bar), .edit:has(.save-bar) { display: block; }
+  .content:has(.save-bar) { padding-block-end: 2rem; }
+  html:has(.save-bar) { scroll-padding-block-end: 1rem; }
+  .save-bar { position: static; margin: 1.5rem 0 0; padding: 0; background: none; border: 0; }
+  .save-bar button { flex: none; }
+  .save-bar a { padding: 0; }
+  .search input:not([type="hidden"]) { flex: 0 1 20rem; }
+  .record div { grid-template-columns: minmax(9rem, 1fr) 3fr; gap: 1rem; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .filters-actions button { width: auto; }
+
+  .scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  table { display: table; }
+  thead, .sortable thead {
+    position: static;
+    display: table-header-group;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  tbody, .rows tbody { display: table-row-group; overflow: visible; background: none; border: 0; }
+  thead tr, tbody tr, .sortable thead tr, .sortable thead tr:not(:has(a)), .rows tbody tr {
+    position: static;
+    display: table-row;
+    background: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .sortable thead tr::before, .rows tbody tr::after { content: none; }
+  th, tbody td, tbody td:has(> .empty), tbody td.confirm, .sortable th:not(:has(a)), .rows tbody td,
+  .rows tbody td.extra, .settings-table td.setting-meta {
+    display: table-cell;
+    padding: .5rem .75rem;
+    font-size: 1rem;
+    text-align: start;
+  }
+  tbody td, .rows tbody .open {
+    border-block-start: 1px solid var(--line);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  tbody td[data-label]::before, .rows tbody td[data-label]::before { content: none; }
+  th, tbody td.open { white-space: nowrap; }
+  th { font-weight: 600; background: var(--subtle); }
+  th a { color: inherit; }
+  tbody tr:hover { background: color-mix(in oklab, var(--subtle) 50%, transparent); }
+  tbody td.open { padding: .5rem .75rem; border-block-end: 0; }
+  .rows tbody .open { min-width: 9rem; }
+  .rows tbody .open a { min-height: 2.75rem; color: var(--main); text-decoration: underline; }
+  .rows tbody .open a::after { content: none; }
+  .rows tbody .open a:focus-visible { outline: 3px solid var(--karu-focus); }
+  .row-buttons form { margin: .15rem .35rem .15rem 0; }
+  td.when { width: 9.5rem; }
+  /* Short names stay whole when another column of the table holds a long text. */
+  td.code { min-width: 9rem; }
+  td.text { min-width: 14rem; overflow-wrap: anywhere; }
+  .settings-table { table-layout: fixed; }
+  .settings-table th:nth-child(1) { width: 36%; }
+  .settings-table th:nth-child(2) { width: 38%; }
+  .settings-table td { vertical-align: middle; }
+}
+
+@media (min-width: 64rem) {
+  .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .panel.wide { grid-column: 1 / -1; }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
