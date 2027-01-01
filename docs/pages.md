@@ -8,7 +8,7 @@ A drag-and-drop visual page builder for [Karu](https://github.com/antosubash/kar
 uv add "karu-contrib[pages]"
 ```
 
-It has the same version as Karu and requires exactly that version, so upgrade the two together. Then turn it on:
+`karu-contrib` declares its compatible `karu` version range in `pyproject.toml`. Then turn it on:
 
 ```python
 from karu import Options

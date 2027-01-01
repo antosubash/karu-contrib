@@ -30,8 +30,6 @@ from karu_contrib.ml.registry import (
 )
 from karu_contrib.ml.testing import MLFake, RecordedPrediction, fake_ml
 
-__version__ = "0.0.11"
-
 __all__ = [
     "DEFAULT_MAX_ARTIFACT_BYTES",
     "ArtifactVerificationError",
@@ -53,7 +51,6 @@ __all__ = [
     "ReadinessStatus",
     "RecordedPrediction",
     "StagedArtifact",
-    "__version__",
     "fake_ml",
     "stage_artifact",
     "verify_onnx_external_data_paths",

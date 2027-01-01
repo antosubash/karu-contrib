@@ -1,6 +1,6 @@
 # karu-teams
 
-Teams, roles and permissions for [Karu](https://github.com/antosubash/karu) apps. Define roles in your code, give them to users, and ask in one line whether someone may do something. The same line works in your handlers, in the [admin panel](https://github.com/antosubash/karu/tree/main/packages/karu-admin) and in the [page builder](https://github.com/antosubash/karu/tree/main/packages/karu-pages).
+Teams, roles and permissions for [Karu](https://github.com/antosubash/karu) apps. Define roles in your code, give them to users, and ask in one line whether someone may do something. The same line works in your handlers, in the [admin panel](admin.md) and in the [page builder](pages.md).
 
 You can use only the roles, or also [teams](#teams): groups of users that keep their records apart from other groups, with roles of their own inside each team.
 
@@ -10,7 +10,7 @@ You can use only the roles, or also [teams](#teams): groups of users that keep t
 uv add "karu-contrib[teams]"
 ```
 
-It has the same version as Karu and requires exactly that version, so upgrade the two together. Then define your roles:
+`karu-contrib` declares its compatible `karu` version range in `pyproject.toml`. Then define your roles:
 
 ```python
 from karu_contrib.teams import Role, TeamsPackage
@@ -356,7 +356,7 @@ TeamsPackage(
 | `home` | `"/teams/{team}/members"` | Where people go who made, chose or joined a team. It is a path of your app |
 | `links` | `()` | Your app's links for the menu of these pages, each a label and a path, such as `(("Notifications", "/notifications"),)`. Signed-in people see them. The first ones are also in the bar at the bottom of a phone. Mark a label with `gettext_noop()` to have it translated |
 | `home_label` | `"Overview"` | What the tab to `home` is called on a team's pages, when `home` is a page of yours |
-| `can_create` | `is_verified` | Who may make a team: a function that gets the user, or an `Ability` such as `can(...)`. By default everyone who is signed in, and if your user model is a `MustVerifyEmail`, only with a verified address. `no_one` from `karu_teams` switches it off |
+| `can_create` | `is_verified` | Who may make a team: a function that gets the user, or an `Ability` such as `can(...)`. By default everyone who is signed in, and if your user model is a `MustVerifyEmail`, only with a verified address. `no_one` from `karu_contrib.teams` switches it off |
 | `session` | `StartSession()` | The same as in your own middleware, if yours has a store of its own |
 | `pages` | `True` | `False` leaves all of these pages out. Then set `invitation_url` to a page of your own |
 
@@ -428,7 +428,7 @@ The pages flash their messages as `status` and `error`, which that layout shows 
 
 ## In the admin panel
 
-If your app has the [admin panel](https://github.com/antosubash/karu/tree/main/packages/karu-admin), the package has pages for it. Installing `karu-teams` doesn't install the panel, so run `uv add "karu-contrib[admin]"` first. Then give it the pages:
+If your app has the [admin panel](admin.md), the package has pages for it. Installing `karu-teams` doesn't install the panel, so run `uv add "karu-contrib[admin]"` first. Then give it the pages:
 
 ```python
 from karu_contrib.admin import AdminPackage
