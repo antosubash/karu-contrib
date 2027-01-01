@@ -1,66 +1,21 @@
 /* The pages where members use their teams, in light and dark mode, without scripts.
    Colors, corners and fonts come from the app's brand (/_karu/theme.css). Everything is a class
    that starts with "teams-", so that it changes nothing else in a layout of the app. */
-.teams-body {
-  margin: 0;
-  min-height: 100dvh;
-  font: 1rem/1.5 var(--karu-font-sans);
-  background: var(--karu-bg);
-  color: var(--karu-ink);
-}
-.teams-body *, .teams-page, .teams-page * { box-sizing: border-box; }
-.teams-body :focus-visible, .teams-page :focus-visible {
-  outline: 3px solid var(--karu-focus);
-  outline-offset: 2px;
-}
-.teams-skip { position: absolute; inset-block-start: -4rem; inset-inline-start: 1rem; z-index: 1; }
-.teams-skip:focus {
-  inset-block-start: .5rem;
-  padding: .6rem 1rem;
-  background: var(--karu-surface);
-  border-radius: var(--karu-radius);
-}
+.teams-page, .teams-page * { box-sizing: border-box; }
+.teams-page :focus-visible { outline: 3px solid var(--karu-focus); outline-offset: 2px; }
 
-.teams-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .25rem 1rem;
-  /* The header reaches under the status bar of an installed app. */
-  padding-block-start: env(safe-area-inset-top, 0px);
-  min-height: calc(3.75rem + env(safe-area-inset-top, 0px));
-  background: var(--karu-surface);
-  border-block-end: 1px solid var(--karu-border);
-}
-.teams-body > .teams-top, .teams-body > .teams-page {
-  padding-inline: max(1rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-}
-.teams-body > .teams-page { max-width: 44rem; margin-inline: auto; padding-block: 1.5rem 3rem; }
-.teams-brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  min-width: 2.75rem;
-  color: inherit;
-  font-weight: 700;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
+/* Our own frame: frame.css has the menu, and these are the app's name and the log-out button. */
+.teams-brand img { display: block; height: 1.75rem; width: auto; max-width: 10rem; object-fit: contain; }
 .teams-mark {
   display: grid;
   place-items: center;
   flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  margin-inline-end: .6rem;
+  width: 2rem;
+  height: 2rem;
   color: var(--karu-on-accent);
   background: var(--karu-accent);
-  border-radius: calc(var(--karu-radius) * .7);
+  border-radius: calc(var(--karu-radius) * .8);
 }
-.teams-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; }
-.teams-menu form { margin: 0; }
-.teams-menu a[aria-current] { font-weight: 700; text-decoration-thickness: 2px; }
 .teams-logout {
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -72,15 +27,88 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.teams-brand img { display: block; height: 1.75rem; width: auto; max-width: 10rem; object-fit: contain; }
+/* A menu of the app in place of ours */
+.teams-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.25rem; padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end)); }
+.teams-menu form { margin: 0; }
+.teams-body .teams-page { max-width: 48rem; }
+@media (min-width: 40rem) {
+  .teams-body .teams-brand img { max-width: 4.5rem; }
+  /* Without our menu, such as with one of the app in its place, the name stays at the top. */
+  .teams-body:not(:has(.menu)) .teams-top { display: flex; }
+  .teams-body:not(:has(.menu)) .frame { display: block; }
+}
+@media (min-width: 64rem) {
+  .teams-body .teams-brand img { max-width: 10rem; }
+  .teams-body .menu .teams-brand { flex-wrap: nowrap; }
+}
 
+/* Where people arrive: the app's kolam on a panel, and the page on a sheet below or beside it */
+.teams-door .teams-top {
+  position: relative;
+  align-items: start;
+  height: clamp(9rem, 30svh, 16rem);
+  overflow: hidden;
+  color: var(--karu-on-accent-deep);
+  background: var(--karu-accent-deep);
+}
+.teams-door .teams-top::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 4.25rem;
+  inset-inline-start: calc(50% - 11.25rem);
+  width: 22.5rem;
+  aspect-ratio: 1;
+  background: color-mix(in oklab, var(--karu-accent-deep) 40%, var(--karu-on-accent-deep));
+  mask: var(--karu-kolam, linear-gradient(#0000, #0000)) center / contain no-repeat;
+}
+.teams-door .teams-brand { position: relative; }
+.teams-door .teams-brand:focus-visible { outline-color: currentColor; }
+.teams-door .teams-mark { color: var(--karu-accent-deep); background: var(--karu-on-accent-deep); }
+.teams-door .teams-light { padding: .25rem .5rem; height: 2.25rem; background: var(--karu-on-accent-deep); border-radius: calc(var(--karu-radius) * .8); }
+.teams-door .teams-page {
+  position: relative;
+  max-width: none;
+  margin-block-start: -1.75rem;
+  padding-block: 1.75rem calc(max(2rem, env(safe-area-inset-bottom, 0px)) + var(--notice));
+  background: var(--karu-bg);
+  border-radius: 1.75rem 1.75rem 0 0;
+}
+.teams-door .teams-page > * { max-width: 25rem; margin-inline: auto; }
+@media (min-width: 40rem) {
+  .teams-door { display: grid; grid-template-columns: 42fr 58fr; }
+  .teams-door .teams-top { height: auto; padding-block-start: 1.75rem; }
+  .teams-door .teams-top::before {
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    width: min(130%, 42rem);
+    translate: -50% -50%;
+  }
+  [dir="rtl"] .teams-door .teams-top::before { translate: 50% -50%; }
+  .teams-door .teams-page {
+    display: grid;
+    align-content: center;
+    min-height: 100dvh;
+    margin: 0;
+    padding-block: 3rem calc(3rem + var(--notice));
+    padding-inline: 2.5rem max(2.5rem, var(--safe-end));
+    border-radius: 0;
+  }
+  .teams-door .teams-page > * { width: 100%; }
+}
+@media (min-width: 64rem) { .teams-door { grid-template-columns: 1fr 1fr; } }
+
+.teams-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .teams-page { overflow-wrap: anywhere; }
-.teams-page h1 { margin: 0 0 .75rem; font-size: clamp(1.4rem, 1.2rem + 1vw, 1.75rem); line-height: 1.25; }
+.teams-page h1 { margin: 0 0 .75rem; font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; }
+.teams-page .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .teams-page h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
 .teams-page p { margin: 0 0 1rem; }
 .teams-page a:not(.teams-button, .teams-row), .teams-link { color: var(--karu-accent); }
 .teams-link, .teams-back a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .teams-page .teams-back { margin: 0; }
+.teams-page .teams-back a { gap: .25rem; margin-inline-start: -.25rem; font-weight: 600; text-decoration: none; }
+.teams-page .teams-back a:hover { text-decoration: underline; }
+[dir="rtl"] .teams-page :is(.teams-back, .teams-row) > .icon, [dir="rtl"] .teams-page .teams-back .icon { scale: -1 1; }
 .teams-soft { color: var(--karu-ink-muted); font-weight: 400; }
 .teams-page .teams-about { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .9375rem; }
 .teams-heading {
@@ -93,25 +121,53 @@
 }
 .teams-page h2[id="invitations"] { margin-block: 2rem .75rem; }
 
+.teams-heading h1 { margin: 0; }
+
+/* The name of a team with its tile, over the links to its pages */
+.teams-team { display: flex; align-items: center; gap: .875rem; margin-block: .25rem 1.25rem; }
+.teams-team > div { min-width: 0; }
+.teams-page .teams-team :is(h1, p) { margin: 0; }
+.teams-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-weight: 700;
+  color: var(--karu-accent);
+  background: var(--karu-accent-surface);
+  border-radius: var(--karu-radius);
+}
+.teams-person { font-size: .9375rem; border-radius: 50%; }
+.teams-open { color: var(--karu-ink-muted); background: var(--karu-surface-subtle); }
+.teams-big { width: 3.5rem; height: 3.5rem; font-size: 1.375rem; border-radius: calc(var(--karu-radius) * 1.4); }
+
 .teams-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: .25rem;
+  width: fit-content;
+  max-width: 100%;
   margin-block-end: 1.5rem;
-  border-block-end: 1px solid var(--karu-border);
+  padding: .1875rem;
+  background: var(--karu-surface-subtle);
+  border-radius: var(--karu-radius);
 }
 .teams-page .teams-tabs a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-inline: .85rem;
+  padding: .35rem 1rem;
   color: var(--karu-ink-muted);
-  font-weight: 550;
+  font-weight: 600;
   text-decoration: none;
-  border-block-end: 3px solid transparent;
+  border-radius: calc(var(--karu-radius) * .8);
 }
 .teams-page .teams-tabs a:hover { color: var(--karu-ink); }
-.teams-page .teams-tabs a[aria-current] { color: var(--karu-accent); border-color: var(--karu-accent); }
+.teams-page .teams-tabs a[aria-current] {
+  color: var(--karu-ink);
+  background: var(--karu-surface);
+  box-shadow: 0 0 0 1px var(--karu-border);
+}
 
 .teams-list {
   margin: 0 0 1.5rem;
@@ -127,21 +183,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem .75rem;
-  min-height: 3.5rem;
+  min-height: 4rem;
   padding: .75rem 1rem;
   color: inherit;
   text-decoration: none;
 }
-a.teams-row { justify-content: space-between; border-radius: inherit; }
-a.teams-row:hover .teams-name { color: var(--karu-accent); text-decoration: underline; }
-.teams-who { display: flex; flex: 1 1 14rem; flex-direction: column; min-width: 0; }
+a.teams-row { flex-wrap: nowrap; }
+.teams-row > .teams-person { display: none; }
+@media (min-width: 22rem) { .teams-row > .teams-person { display: grid; } }
+a.teams-row > .icon { color: var(--karu-ink-muted); }
+a.teams-row:hover { background: var(--karu-surface-subtle); }
+.teams-list > li:first-child > a { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+.teams-list > li:last-child > a { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.teams-who { display: flex; flex: 1 1 8rem; flex-direction: column; min-width: 0; }
 .teams-who .teams-soft { font-size: .9375rem; }
 .teams-name { min-width: 0; font-weight: 600; }
 .teams-badge {
   padding: .15rem .65rem;
-  font-size: .875rem;
+  font-size: .8125rem;
   background: var(--karu-surface-subtle);
-  border: 1px solid var(--karu-border);
+  font-weight: 600;
+  color: var(--karu-ink-muted);
   border-radius: 999px;
 }
 .teams-pager { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
@@ -159,7 +221,7 @@ a.teams-row:hover .teams-name { color: var(--karu-accent); text-decoration: unde
 .teams-card :is(input:not([type="hidden"]), select) {
   display: block;
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: .6rem .75rem;
   font: inherit;
   font-size: max(1rem, 16px);
@@ -176,7 +238,8 @@ a.teams-row:hover .teams-name { color: var(--karu-accent); text-decoration: unde
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
+  gap: .5rem;
+  min-height: 3rem;
   margin: 0;
   padding: .55rem 1.1rem;
   font: inherit;
@@ -195,13 +258,20 @@ a.teams-row:hover .teams-name { color: var(--karu-accent); text-decoration: unde
   background: var(--karu-surface);
   border-color: var(--karu-field-border);
 }
+.teams-page .teams-row .teams-button { min-height: 2.75rem; }
+.teams-page .teams-bad { color: var(--karu-danger); }
 .teams-page .teams-quiet:hover { background: var(--karu-surface-subtle); }
 .teams-page .teams-danger, .teams-page .teams-danger:hover {
   color: var(--karu-on-danger);
   background: var(--karu-danger);
 }
 .teams-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-block-start: 1.25rem; }
-.teams-row form { margin: 0; }
+.teams-row form, .teams-answers form { margin: 0; }
+/* What the page is for, one below the other and as wide as the page */
+.teams-answers { display: grid; gap: .75rem; max-width: 25rem; margin-block-start: 1.5rem; }
+.teams-page .teams-answers .teams-button { width: 100%; }
+.teams-self { display: flex; align-items: center; gap: .75rem; padding: 1rem; }
+.teams-page .teams-self p { margin: 0; }
 
 .teams-page :is(.teams-notice, .teams-problem) {
   padding: .75rem 1rem;

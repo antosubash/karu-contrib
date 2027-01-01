@@ -10,6 +10,7 @@ from karu.routing import Router
 from karu.session import EncryptCookies, StartSession, ValidateCSRFToken
 from karu.web import Request, Response, html
 from member_app import PAGES, filled_team, open_pages, outsider, send
+from panel_menu import menu_links
 from teams_app import Browser, add_user, app_options
 from teams_models import TEAM_ROLES, add_project, delete_user, forget_created_at, routes
 
@@ -141,7 +142,7 @@ async def test_the_app_adds_its_links_and_names_its_tab(database: str) -> None:
             await send(client, "/teams/new", "/teams/new", name="Blue")
             (mine,) = await teams_of(user)
             page = await client.get(f"/teams/{mine.team.slug}/members")
-            page.assert_see('href="/notifications">Notifications</a>')
+            assert menu_links(page.text)["Notifications"] == "/notifications"
             page.assert_see(">Projects</a>").assert_dont_see(">Overview</a>")
 
 

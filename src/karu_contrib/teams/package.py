@@ -12,6 +12,7 @@ from karu import Registrar, require_app
 from karu.auth import Ability
 from karu.session import StartSession
 
+from karu_contrib._frame import add_frame
 from karu_contrib.teams.commands import (
     GrantCommand,
     PruneInvitationsCommand,
@@ -83,6 +84,7 @@ class TeamsPackage:
         r.translations(_HERE / "locales")
         if self.pages and self.team_roles:
             r.vendor_assets("teams", _HERE / "assets")
+            add_frame(r, "teams")
             r.bare(routes_at(self.session, joins=self.invitation_url == _JOIN))
         if self.roles or self.team_roles:
             r.on_startup(_check_users)

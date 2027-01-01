@@ -779,3 +779,12 @@ msgstr "Tu sesión es la de {email}. Los demás miembros pueden ver esta direcci
 #: views/join/gone.html
 msgid "Back home"
 msgstr "Volver al inicio"
+
+#: views/teams/index.html
+#, python-brace-format
+msgid "Your role: {role}"
+msgstr "Tu rol: {role}"
+
+#: views/join/show.html
+msgid "No, thanks"
+msgstr "No, gracias"

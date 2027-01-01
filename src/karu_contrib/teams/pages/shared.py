@@ -12,11 +12,13 @@ from karu.i18n import gettext as _
 from karu.view import view
 from karu.web import Request, Response, redirect
 
+from karu_contrib._frame import LinkGroup
 from karu_contrib.teams.accounts import Account, account_of, address_of
 from karu_contrib.teams.current import current_team
 from karu_contrib.teams.forms import label_of
 from karu_contrib.teams.members import has_one_owner, team_role, teams_of
 from karu_contrib.teams.models import Team
+from karu_contrib.teams.pages.menu import SHORTCUTS, app_menu, menu_links, path_of
 from karu_contrib.teams.roles import MANAGE_MEMBERS, OWNER, Role
 from karu_contrib.teams.settings import current_settings
 
@@ -69,6 +71,12 @@ async def own_rights() -> Rights:
     return Rights(await team_role(current_team(), user), await account_of(user))
 
 
+def initials_of(name: str) -> str:
+    """Return the first letters of a name's first and last word, for the tile next to it."""
+    words = name.partition("@")[0].split()
+    return "".join(word[0] for word in (words[:1] + words[1:][-1:])).upper()
+
+
 def role_text(role: Role | None) -> str:
     """Return what people read for a role whose stored name isn't known here."""
     return _("No role") if role is None else label_of(role, role.name)
@@ -78,11 +86,17 @@ async def page(name: str, data: dict[str, Any] | None = None, *, status: int = 2
     """Render a page. A layout of the app gets ``my_teams`` too, to show and switch the team."""
     user = signed_in()
     settings = current_settings()
+    menu = app_menu()
+    links = [] if user is None else menu_links(menu, settings.links)
     shared = {
         "app_links": [(_(label), path) for label, path in settings.links],
         "home_label": _(settings.home_label) if settings.home_label else "",
         "my_teams": await teams_of(user),
-        "app_menu": _app_menu(),
+        "app_menu": menu,
+        "menu_groups": [LinkGroup("", links)],
+        "menu_shortcuts": links[:SHORTCUTS],
+        "account_name": "" if user is None else name_of(user),
+        "initials_of": initials_of,
         "is_guest": user is None,
         "on_team_list": name == "teams::teams/index",
     }
@@ -94,25 +108,6 @@ async def team_page(name: str, rights: Rights, data: dict[str, Any] | None = Non
     team = current_team()
     shared = {"team": team, "rights": rights, "home": _own_home(team)}
     return await page(name, {**shared, **(data or {})})
-
-
-def _app_menu() -> dict[str, str]:
-    """Return what the header links to in the app: its ``dashboard`` and its ``logout`` route.
-
-    Logging out changes something, so it needs a form: ``logout_method`` is what that form sends.
-    An app whose ``logout`` route takes only GET, or has neither route, gets no button.
-    """
-    app = require_app("karu_teams")
-    menu = {}
-    if dashboard := path_of("dashboard"):
-        menu["dashboard"] = dashboard
-    if logout := path_of("logout"):
-        methods = next(row.methods for row in app.route_entries() if row.name == "logout")
-        method = next((one for one in ("DELETE", "POST") if one in methods), None)
-        if method is not None:
-            menu["logout"] = logout
-            menu["logout_method"] = method
-    return menu
 
 
 def home_of(team: Team) -> str:
@@ -134,17 +129,6 @@ def _own_home(team: Team) -> str:
 def name_of(user: Any) -> str:
     """Return what other members read for a user: the address, or else the id."""
     return address_of(user) or f"#{user.auth_id()}"
-
-
-def path_of(name: str) -> str | None:
-    """Return the address of a route of the app, or None if there is none that needs no values."""
-    urls = require_app("karu_teams").urls
-    if not urls.has(name):
-        return None
-    try:
-        return urls.route_path(name)
-    except (KeyError, ValueError):  # such as "/{locale}/logout"
-        return None
 
 
 def verification_address() -> str | None:

@@ -21,7 +21,7 @@ from karu.auth import (
 )
 from karu.mail import make_verification_sender
 from karu.middleware import MiddlewareStacks
-from karu.options import Routes
+from karu.options import Options, Routes
 from karu.routing import Router
 from karu.session import EncryptCookies, StartSession, ValidateCSRFToken, current_session
 from karu.testing.web import TestResponse
@@ -106,6 +106,16 @@ def _web_routes(router: Router) -> None:
     web.group(_login_routes)
 
 
+def page_options(package: TeamsPackage = PAGES, **settings: str) -> Options:
+    """The app with the pages and the login, which checks the tokens of forms too."""
+
+    def middleware(_stacks: MiddlewareStacks) -> None:
+        pass
+
+    options = team_options(package, **settings)
+    return replace(options, routes=Routes(web=_web_routes), middleware=middleware)
+
+
 @asynccontextmanager
 async def open_pages(
     database: str,
@@ -116,16 +126,11 @@ async def open_pages(
     locales: Path | None = None,
     **settings: str,
 ) -> AsyncGenerator[Browser]:
-    """The app, which checks the tokens of forms too."""
-
-    def middleware(_stacks: MiddlewareStacks) -> None:
-        pass
-
-    options = team_options(package, DB_URL=database, **settings)
+    """The app with the pages, and with the login unless it has none."""
+    make = page_options if has_login else team_options
+    options = make(package, DB_URL=database, **settings)
     if locales is not None:
         options = replace(options, locales_path=str(locales))
-    if has_login:
-        options = replace(options, routes=Routes(web=_web_routes), middleware=middleware)
     if more_routes is not None:
         options = replace(options, routes=Routes(web=more_routes))
     async with Browser(options) as client, client.refresh_database():

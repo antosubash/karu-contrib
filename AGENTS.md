@@ -14,6 +14,7 @@
 - `karu_contrib/__init__.py` must never eagerly import submodules.
 - Every module must use only `karu`'s public API (no imports from private `karu._*` modules).
 - Cross-module imports inside `karu_contrib` are disallowed unless explicitly listed in `ALLOWED_CROSS_IMPORTS` in `tests/test_boundaries.py` (currently `content -> pages`, optional `teams -> admin`, optional `monitor -> admin`).
+- `src/karu_contrib/_frame/` is private and shared by the modules with pages of their own: the style of the frame, the menu and its icons. It imports no module. A module adds it with `add_frame(r, "<module>")`, which serves it under the module's own name. Change the menu there, not in a copy. What only one module shows stays in that module.
 - Every `Package` subclass must pass `karu.testing.contracts.contract_package()`.
 
 ## Commands

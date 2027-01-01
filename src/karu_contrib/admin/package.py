@@ -19,6 +19,7 @@ from karu.schedule import (
 )
 from karu.session import StartSession
 
+from karu_contrib._frame import add_frame
 from karu_contrib.admin.access import is_member
 from karu_contrib.admin.accounts import id_field
 from karu_contrib.admin.commands import (
@@ -96,6 +97,7 @@ class AdminPackage:
         r.views("admin", _HERE / "views")
         r.vendor_assets("admin", _HERE / "assets")
         r.translations(_HERE / "locales")
+        add_frame(r, "admin")
         r.bare(routes_at(self.path, self.session, stylesheet=stylesheet, pages=tuple(self.pages)))
         r.listen(ScheduledTaskStarting, on_starting)
         r.listen(ScheduledTaskFinished, on_finished)

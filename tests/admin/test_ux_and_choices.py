@@ -121,15 +121,16 @@ def _articles_resource(**overrides: Any) -> Resource[Article]:
 
 
 def test_admin_css_mobile_header_drawer_table_and_form_rules() -> None:
-    css_path = Path(karu_contrib.admin.__file__).parent / "assets" / "admin.css"
-    css = css_path.read_text(encoding="utf-8")
-    assert "z-index: 40;" in css
+    modules = Path(karu_contrib.admin.__file__).parents[1]
+    frame = (modules / "_frame/assets/frame.css").read_text(encoding="utf-8")
+    assert "z-index: 40;" in frame
+    css = (modules / "admin/assets/admin.css").read_text(encoding="utf-8")
     assert "min-height: 7.5rem;" in css
     assert 'input[type="file"] {' in css
     assert "th, tbody td.open { white-space: nowrap; }" in css
     # A row's buttons may go on a second line, so that none is off the screen; no label breaks.
     assert "tbody td button { white-space: nowrap; }" in css
-    assert "h1, h2, .crumb, .notice, .problem, td.code { overflow-wrap: anywhere; }" in css
+    assert "h1, h2, .crumb, .notice, .problem, td.code { overflow-wrap: anywhere; }" in frame
     assert "tbody td.confirm { display: block; text-align: start; }" in css
     assert ".sortable th:not(:has(a)), .sortable thead tr:not(:has(a)) { display: none; }" in css
     assert "white-space: normal;\n    overflow-wrap: break-word;" in css

@@ -354,7 +354,7 @@ TeamsPackage(
 | Option | Default | What it says |
 | --- | --- | --- |
 | `home` | `"/teams/{team}/members"` | Where people go who made, chose or joined a team. It is a path of your app |
-| `links` | `()` | Your app's links for the menu at the top of these pages, each a label and a path, such as `(("Notifications", "/notifications"),)`. Signed-in people see them. Mark a label with `gettext_noop()` to have it translated |
+| `links` | `()` | Your app's links for the menu of these pages, each a label and a path, such as `(("Notifications", "/notifications"),)`. Signed-in people see them. The first ones are also in the bar at the bottom of a phone. Mark a label with `gettext_noop()` to have it translated |
 | `home_label` | `"Overview"` | What the tab to `home` is called on a team's pages, when `home` is a page of yours |
 | `can_create` | `is_verified` | Who may make a team: a function that gets the user, or an `Ability` such as `can(...)`. By default everyone who is signed in, and if your user model is a `MustVerifyEmail`, only with a verified address. `no_one` from `karu_teams` switches it off |
 | `session` | `StartSession()` | The same as in your own middleware, if yours has a store of its own |
@@ -413,7 +413,7 @@ Copy the templates into your app, and keep only those that you change:
 karu vendor:publish --namespace=teams
 ```
 
-They are in `resources/views/vendor/teams/` then. The header of the pages links to "Teams", and to your app's routes `dashboard` and `logout` if it has them by these names (`logout` as a `DELETE` or `POST` route). A route whose path needs a value, such as `/{locale}/logout`, gets no link. To show your own menu instead, change only `_menu.html`. To put all pages into your layout, change only `layout.html`. This works with the layout that `karu new --jinja` makes:
+They are in `resources/views/vendor/teams/` then. The menu of the pages links to "Teams", and to your app's routes `dashboard` and `logout` if it has them by these names (`logout` as a `DELETE` or `POST` route). A route whose path needs a value, such as `/{locale}/logout`, gets no link. It is a bar at the bottom of a phone, a rail on a tablet and a sidebar on a desktop. To show your own menu instead, change only `_menu.html`: it goes above the page then, below the name of the app. To change only the name or the logo, change `_brand.html`. To put all pages into your layout, change only `layout.html`. The pages of an invitation set `is_door`, for which our layout shows the kolam and no menu. In your layout they look like the other pages. This works with the layout that `karu new --jinja` makes:
 
 ```jinja
 {% extends "layouts/base.html" %}
