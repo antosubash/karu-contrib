@@ -1,0 +1,323 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2);\n"
+
+msgid "24 hours"
+msgstr "24 horas"
+
+msgid "30 days"
+msgstr "30 días"
+
+msgid "7 days"
+msgstr "7 días"
+
+msgid "90 days"
+msgstr "90 días"
+
+msgid "A change here is lost when the app restarts, and other processes don't see it. Set SETTINGS_STORE=database, and add settings_migration() to your migrations."
+msgstr "Un cambio hecho aquí se pierde cuando la aplicación se reinicia, y otros procesos no lo ven. Usa SETTINGS_STORE=database y añade settings_migration() a tus migraciones."
+
+msgid "A change works at once, without a restart."
+msgstr "Un cambio funciona al momento, sin reiniciar."
+
+msgid "A visitor is counted once a day, without cookies."
+msgstr "Cada visitante se cuenta una vez al día, sin cookies."
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Add utm_source, utm_medium or utm_campaign to the links you share, and their visits will be here."
+msgstr "Añade utm_source, utm_medium o utm_campaign a los enlaces que compartes y sus visitas aparecerán aquí."
+
+msgid "Admin"
+msgstr "Administración"
+
+msgid "All"
+msgstr "Todas"
+
+msgid "All operations"
+msgstr "Todas las operaciones"
+
+msgid "Analytics"
+msgstr "Analítica"
+
+msgid "Average"
+msgstr "Media"
+
+msgid "Average time to answer"
+msgstr "Tiempo medio de respuesta"
+
+msgid "Browsers"
+msgstr "Navegadores"
+
+msgid "Campaign media"
+msgstr "Medios de campaña"
+
+msgid "Campaign sources"
+msgstr "Fuentes de campaña"
+
+msgid "Campaigns"
+msgstr "Campañas"
+
+msgid "Comma-separated URL prefixes excluded from page-visit tracking."
+msgstr "Prefijos de URL separados por comas que no se cuentan como visitas."
+
+msgid "Control"
+msgstr "Control"
+
+msgid "Count hashed daily active authenticated users without storing raw IDs."
+msgstr "Cuenta los usuarios activos de cada día sin guardar sus identificadores."
+
+msgid "Delete everything"
+msgstr "Borrar todo"
+
+msgid "Delete what was recorded"
+msgstr "Borrar lo registrado"
+
+msgid "Desktop"
+msgstr "Ordenador"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Events are stored every few seconds. They are lost when more arrive than max_buffer allows."
+msgstr "Los eventos se guardan cada pocos segundos. Se pierden cuando llegan más de los que permite max_buffer."
+
+msgid "Failed"
+msgstr "Con error"
+
+msgid "Filter bots & crawlers"
+msgstr "Ignorar robots"
+
+msgid "Ignore common search engine crawlers and automated bot user agents."
+msgstr "Ignora los buscadores y los robots más comunes."
+
+msgid "Ignored path prefixes"
+msgstr "Rutas ignoradas"
+
+msgid "Jobs"
+msgstr "Tareas en cola"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Kinds of operations"
+msgstr "Tipos de operaciones"
+
+msgid "Languages"
+msgstr "Idiomas"
+
+msgid "Last 7 days"
+msgstr "Últimos 7 días"
+
+msgid "Lost"
+msgstr "Perdidos"
+
+msgid "Master switch for collecting page visits and operational metrics."
+msgstr "Interruptor general del registro de visitas y operaciones."
+
+msgid "Mobile"
+msgstr "Móvil"
+
+msgid "Most"
+msgstr "Máximo"
+
+msgid "Most frequent"
+msgstr "Las más frecuentes"
+
+msgid "No links from other sites in this time."
+msgstr "Ningún enlace desde otros sitios en este tiempo."
+
+msgid "No page was visited in this time."
+msgstr "No se visitó ninguna página en este tiempo."
+
+msgid "No routes in this time."
+msgstr "Ninguna ruta en este tiempo."
+
+msgid "Nothing in this time."
+msgstr "Nada en este tiempo."
+
+msgid "Nothing ran in this time."
+msgstr "No se ejecutó nada en este tiempo."
+
+msgid "Number of days to keep rollup buckets and daily unique sets."
+msgstr "Número de días que se conservan los datos."
+
+msgid "Open the analytics"
+msgstr "Abrir la analítica"
+
+msgid "Operating systems"
+msgstr "Sistemas operativos"
+
+msgid "Operation"
+msgstr "Operación"
+
+msgid "Operations"
+msgstr "Operaciones"
+
+msgid "Operations over time"
+msgstr "Operaciones a lo largo del tiempo"
+
+msgid "Other"
+msgstr "Otros"
+
+msgid "Other sites"
+msgstr "Otros sitios"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Page views"
+msgstr "Páginas vistas"
+
+msgid "Page views over time"
+msgstr "Páginas vistas a lo largo del tiempo"
+
+msgid "Page visits"
+msgstr "Visitas"
+
+msgid "Part that failed"
+msgstr "Parte con error"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Record HTTP, queue, schedule, workflow, auth, AI, and custom operations."
+msgstr "Registra peticiones HTTP, tareas, flujos de trabajo, accesos, IA y eventos propios."
+
+msgid "Record page views, cookieless unique visitors, referrers, and devices."
+msgstr "Registra páginas vistas, visitantes sin cookies, sitios de origen y dispositivos."
+
+msgid "Recording"
+msgstr "Registrando"
+
+msgid "Recording enabled"
+msgstr "Registrar"
+
+msgid "Recording goes on."
+msgstr "El registro continúa."
+
+msgid "Recording is paused, so nothing new is added here."
+msgstr "El registro está en pausa, así que aquí no se añade nada nuevo."
+
+msgid "Recording is paused."
+msgstr "El registro está en pausa."
+
+msgid "Requests"
+msgstr "Peticiones"
+
+msgid "Requests, jobs, tasks, workflows, sign-ins and your own events will be here."
+msgstr "Aquí aparecerán las peticiones, las tareas, los flujos de trabajo, los accesos y tus propios eventos."
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "Retention (days)"
+msgstr "Conservación (días)"
+
+msgid "Scheduled tasks"
+msgstr "Tareas programadas"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Sign-ins"
+msgstr "Accesos"
+
+msgid "Signed-in users"
+msgstr "Usuarios con sesión"
+
+msgid "Tablet"
+msgstr "Tableta"
+
+msgid "The analytics are off. Set ANALYTICS_ENABLED=true and restart the app to use them."
+msgstr "La analítica está apagada. Usa ANALYTICS_ENABLED=true y reinicia la aplicación para usarla."
+
+msgid "The pages that people visit will be here."
+msgstr "Aquí aparecerán las páginas que visita la gente."
+
+msgid "There is no setting called {name}."
+msgstr "No hay ningún ajuste llamado {name}."
+
+msgid "This deletes every visit, visitor and operation that was counted. You can't undo it."
+msgstr "Esto borra todas las visitas, visitantes y operaciones contadas. No se puede deshacer."
+
+msgid "Time"
+msgstr "Tiempo"
+
+msgid "Times"
+msgstr "Veces"
+
+msgid "Top pages"
+msgstr "Páginas más vistas"
+
+msgid "Top routes"
+msgstr "Rutas más vistas"
+
+msgid "Track active users (DAU/WAU/MAU)"
+msgstr "Contar usuarios activos (DAU/WAU/MAU)"
+
+msgid "Track operations"
+msgstr "Contar operaciones"
+
+msgid "Track page visits"
+msgstr "Contar visitas"
+
+msgid "Visitors"
+msgstr "Visitantes"
+
+msgid "Waiting"
+msgstr "En espera"
+
+msgid "Waiting to be stored"
+msgstr "Pendiente de guardar"
+
+msgid "What visitors use"
+msgstr "Qué usan los visitantes"
+
+msgid "Where visitors come from"
+msgstr "De dónde vienen los visitantes"
+
+msgid "Workflows"
+msgstr "Flujos de trabajo"
+
+msgid "Your events"
+msgstr "Tus eventos"
+
+msgid "Your own events appear here too. Record one with:"
+msgstr "Tus propios eventos también aparecen aquí. Registra uno con:"
+
+msgid "{name} has its default again."
+msgstr "{name} vuelve a tener su valor predeterminado."
+
+msgid "{name} was saved."
+msgstr "{name} se guardó."
+
+msgid "{rate} failed"
+msgstr "{rate} con error"
+
+msgid "{share} of the views"
+msgstr "{share} de las vistas"
+
+msgid "{time}: {operations} operations, {failed} failed"
+msgstr "{time}: {operations} operaciones, {failed} con error"
+
+msgid "{time}: {views} page views, {visitors} visitors"
+msgstr "{time}: {views} páginas vistas, {visitors} visitantes"
+
+msgid "{n} visitor"
+msgid_plural "{n} visitors"
+msgstr[0] "{n} visitante"
+msgstr[1] "{n} de visitantes"
+msgstr[2] "{n} visitantes"
+
+msgid "{n} row was deleted."
+msgid_plural "{n} rows were deleted."
+msgstr[0] "Se borró {n} fila."
+msgstr[1] "Se borraron {n} de filas."
+msgstr[2] "Se borraron {n} filas."

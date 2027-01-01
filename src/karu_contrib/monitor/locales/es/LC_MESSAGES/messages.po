@@ -79,9 +79,6 @@ msgstr "Base de datos"
 msgid "Days to keep time-bucketed aggregate rollups when monitor:prune runs."
 msgstr "Días de totales que monitor:prune conserva."
 
-msgid "Default"
-msgstr "Predeterminado"
-
 msgid "Delete everything"
 msgstr "Borrar todo"
 
@@ -90,9 +87,6 @@ msgstr "Borrar lo registrado"
 
 msgid "Details"
 msgstr "Detalles"
-
-msgid "Empty"
-msgstr "Vacío"
 
 msgid "Errors"
 msgstr "Errores"
@@ -178,10 +172,6 @@ msgstr "Monitor"
 msgid "Most active users"
 msgstr "Usuarios más activos"
 
-#, python-brace-format
-msgid "Most at {time}: {n}"
-msgstr "Máximo a las {time}: {n}"
-
 msgid "Most frequent exceptions"
 msgstr "Excepciones más frecuentes"
 
@@ -247,12 +237,6 @@ msgstr "Aún no hay nada. Aquí aparecerán tareas, correos, accesos y más."
 
 msgid "Number of identical normalized SQL queries in one batch before flagging N+1."
 msgstr "Cuántas consultas SQL iguales en una petición se marcan como N+1."
-
-msgid "Off"
-msgstr "No"
-
-msgid "On"
-msgstr "Sí"
 
 msgid "Open the monitor"
 msgstr "Abrir el monitor"
@@ -365,9 +349,6 @@ msgstr "Peticiones"
 msgid "Requests over time"
 msgstr "Peticiones a lo largo del tiempo"
 
-msgid "Reset"
-msgstr "Restablecer"
-
 msgid "Resume"
 msgstr "Reanudar"
 
@@ -383,17 +364,11 @@ msgstr "SQL"
 msgid "Sample rate"
 msgstr "Parte que se registra"
 
-msgid "Save"
-msgstr "Guardar"
-
 msgid "Schedule"
 msgstr "Tareas programadas"
 
 msgid "Search"
 msgstr "Buscar"
-
-msgid "Setting"
-msgstr "Ajuste"
 
 msgid "Settings"
 msgstr "Ajustes"
@@ -458,9 +433,6 @@ msgstr "Tipo"
 
 msgid "User"
 msgstr "Usuario"
-
-msgid "Value"
-msgstr "Valor"
 
 msgid "Values"
 msgstr "Valores"
@@ -539,14 +511,6 @@ msgstr "{name} vuelve a tener su valor predeterminado."
 #, python-brace-format
 msgid "{name} was saved."
 msgstr "{name} se guardó."
-
-#, python-brace-format
-msgid "{n} ms"
-msgstr "{n} ms"
-
-#, python-brace-format
-msgid "{n} s"
-msgstr "{n} s"
 
 #, python-brace-format
 msgid "{n}, which took {time}"

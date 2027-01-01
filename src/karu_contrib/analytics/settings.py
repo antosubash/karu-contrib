@@ -9,6 +9,7 @@ from typing import Any
 from karu import require_app
 from karu.auth import Ability
 from karu.brand import Brand, ThemeStylesheet
+from karu.i18n import gettext_noop as _
 from karu.settings import Setting
 
 __all__ = [
@@ -41,50 +42,50 @@ def _validate_retention_days(value: int) -> None:
 ANALYTICS_RECORDING: Setting[bool] = Setting(
     key="analytics.recording",
     default=True,
-    label="Recording enabled",
-    description="Master switch for collecting page visits and operational metrics.",
+    label=_("Recording enabled"),
+    description=_("Master switch for collecting page visits and operational metrics."),
     group="analytics",
 )
 ANALYTICS_TRACK_PAGES: Setting[bool] = Setting(
     key="analytics.track_pages",
     default=True,
-    label="Track page visits",
-    description="Record page views, cookieless unique visitors, referrers, and devices.",
+    label=_("Track page visits"),
+    description=_("Record page views, cookieless unique visitors, referrers, and devices."),
     group="analytics",
 )
 ANALYTICS_TRACK_OPERATIONS: Setting[bool] = Setting(
     key="analytics.track_operations",
     default=True,
-    label="Track operations",
-    description="Record HTTP, queue, schedule, workflow, auth, AI, and custom operations.",
+    label=_("Track operations"),
+    description=_("Record HTTP, queue, schedule, workflow, auth, AI, and custom operations."),
     group="analytics",
 )
 ANALYTICS_IGNORE_BOTS: Setting[bool] = Setting(
     key="analytics.ignore_bots",
     default=True,
-    label="Filter bots & crawlers",
-    description="Ignore common search engine crawlers and automated bot user agents.",
+    label=_("Filter bots & crawlers"),
+    description=_("Ignore common search engine crawlers and automated bot user agents."),
     group="analytics",
 )
 ANALYTICS_TRACK_USERS: Setting[bool] = Setting(
     key="analytics.track_users",
     default=True,
-    label="Track active users (DAU/WAU/MAU)",
-    description="Count hashed daily active authenticated users without storing raw IDs.",
+    label=_("Track active users (DAU/WAU/MAU)"),
+    description=_("Count hashed daily active authenticated users without storing raw IDs."),
     group="analytics",
 )
 ANALYTICS_IGNORED_PATHS: Setting[str] = Setting(
     key="analytics.ignored_paths",
     default=DEFAULT_IGNORED_PATHS,
-    label="Ignored path prefixes",
-    description="Comma-separated URL prefixes excluded from page-visit tracking.",
+    label=_("Ignored path prefixes"),
+    description=_("Comma-separated URL prefixes excluded from page-visit tracking."),
     group="analytics",
 )
 ANALYTICS_RETENTION_DAYS: Setting[int] = Setting(
     key="analytics.retention_days",
     default=90,
-    label="Retention (days)",
-    description="Number of days to keep rollup buckets and daily unique sets.",
+    label=_("Retention (days)"),
+    description=_("Number of days to keep rollup buckets and daily unique sets."),
     group="analytics",
     validator=_validate_retention_days,
 )

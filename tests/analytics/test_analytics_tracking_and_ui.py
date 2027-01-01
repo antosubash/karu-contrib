@@ -219,15 +219,17 @@ async def test_ui_routes_settings_cli_and_admin_integration() -> None:
         # Overview, pages, operations, and settings UI render cleanly with security headers
         res = await client.get("/analytics")
         res.assert_ok()
-        res.assert_see_text("Analytics Overview")
+        res.assert_see_text("Page views over time")
         assert res.headers.get("x-frame-options") == "DENY"
         assert "no-store" in (res.headers.get("cache-control") or "")
 
-        (await client.get("/analytics/pages?window=24h")).assert_ok().assert_see_text("Page Visits")
+        (await client.get("/analytics/pages?window=24h")).assert_ok().assert_see_text(
+            "Where visitors come from"
+        )
         ops_res = await client.get("/analytics/operations?window=24h&category=http")
-        ops_res.assert_ok().assert_see_text("Operations Analytics")
+        ops_res.assert_ok().assert_see_text("GET /")
         settings_res = await client.get("/analytics/settings")
-        settings_res.assert_ok().assert_see_text("Live runtime settings")
+        settings_res.assert_ok().assert_see_text("Retention (days)")
 
         # Toggle recording off via POST with CSRF token from form
         match = re.search(r'name="_token"\s+value="([^"]+)"', res.text)
@@ -307,4 +309,4 @@ async def test_cross_day_active_users_and_admin_summary_page() -> None:
         client.acting_as(user)
         admin_res = await client.get("/admin/analytics")
         admin_res.assert_ok()
-        admin_res.assert_see_text("Open full Analytics dashboard")
+        admin_res.assert_see_text("Open the analytics")

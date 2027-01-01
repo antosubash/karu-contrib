@@ -25,6 +25,7 @@ except ModuleNotFoundError as exc:
     ) from exc
 
 from karu_contrib.analytics.buffer import flush, recording_paused
+from karu_contrib.analytics.formats import number_formats
 from karu_contrib.analytics.rules import Rule
 from karu_contrib.analytics.settings import ANALYTICS_RECORDING, AnalyticsConfig
 from karu_contrib.analytics.store import overview_summary
@@ -64,6 +65,7 @@ async def _admin_analytics_index(request: Request) -> Response:
             "analytics_path": cfg.path,
             "recording": recording,
             "summary": summary,
+            **number_formats(),
         },
     )
 

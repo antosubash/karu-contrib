@@ -53,14 +53,11 @@ _MAX_KEY_BYTES = 500
 
 @dataclass(frozen=True, slots=True)
 class TrendPoint:
-    """One time bucket for inline SVG trend charts."""
+    """What one time bucket of a trend chart counted."""
 
     bucket: int
-    label: str
     primary: int
     secondary: int
-    primary_pct: int
-    secondary_pct: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -409,35 +406,16 @@ def _window_bounds(window: str) -> tuple[str, int, int, int]:
     return key, period, start_bucket, end_bucket
 
 
-def _bucket_label(bucket: int, period: int) -> str:
-    dt = datetime.fromtimestamp(bucket, tz=UTC)
-    return dt.strftime("%H:%M") if period < 86400 else dt.strftime("%b %d")
-
-
 def _build_series(
     start_bucket: int,
     end_bucket: int,
     period: int,
     by_bucket: dict[int, tuple[int, int]],
 ) -> list[TrendPoint]:
-    buckets = list(range(start_bucket, end_bucket + 1, period))
-    max_val = max((by_bucket.get(b, (0, 0))[0] for b in buckets), default=0)
-    points: list[TrendPoint] = []
-    for b in buckets:
-        primary, secondary = by_bucket.get(b, (0, 0))
-        p_pct = round((primary / max_val) * 100) if max_val > 0 else 0
-        s_pct = round((secondary / max_val) * 100) if max_val > 0 else 0
-        points.append(
-            TrendPoint(
-                bucket=b,
-                label=_bucket_label(b, period),
-                primary=primary,
-                secondary=secondary,
-                primary_pct=p_pct,
-                secondary_pct=s_pct,
-            )
-        )
-    return points
+    return [
+        TrendPoint(bucket, *by_bucket.get(bucket, (0, 0)))
+        for bucket in range(start_bucket, end_bucket + 1, period)
+    ]
 
 
 async def _top_dimensions(

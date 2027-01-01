@@ -16,6 +16,7 @@ from karu.session import StartSession
 from karu.task import Tick
 from karu.workflow import RunCancelled, RunCompleted, RunFailed
 
+from karu_contrib._frame import add_frame
 from karu_contrib.analytics.buffer import AnalyticsBuffer, flush
 from karu_contrib.analytics.collectors import (
     AUTH_EVENTS,
@@ -116,10 +117,11 @@ class AnalyticsPackage:
         r.migrations(*MIGRATIONS)
         r.commands(PruneCommand(), ClearCommand(), SummaryCommand())
         r.views("analytics", _HERE / "views")
+        r.translations(_HERE / "locales")
         if not enabled:
             return
 
-        r.vendor_assets("analytics", _HERE / "assets")
+        add_frame(r, "analytics")
         r.middleware(_add_analytics_middleware)
         r.ticks(Tick("analytics:flush", interval=self.flush_interval, fn=flush))
         r.on_shutdown(flush)

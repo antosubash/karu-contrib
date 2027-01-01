@@ -11,6 +11,7 @@ from karu.i18n import ngettext
 from karu.settings import MemorySettingsStore, Setting, SettingsManager, parse_setting_input
 from karu.web import Request, Response, redirect
 
+from karu_contrib._frame.settings import setting_rows
 from karu_contrib.monitor.pages import page, route_url
 from karu_contrib.monitor.recorder import recording_paused
 from karu_contrib.monitor.settings import MONITOR_RECORDING, MonitorConfig
@@ -22,28 +23,7 @@ async def index(request: Request) -> Response:
     cfg = services_of(MonitorConfig)
     manager = _manager()
     with recording_paused():
-        overrides = await manager.overrides()
-    definitions = manager.definitions_snapshot()
-    rows: list[dict[str, Any]] = []
-    for key in cfg.runtime_keys:
-        defn = definitions.get(key)
-        if defn is None:
-            continue
-        is_overridden = key in overrides
-        current = overrides.get(key, defn.default)
-        rows.append(
-            {
-                "key": key,
-                "label": defn.label,
-                "description": defn.description,
-                "kind": defn.kind,
-                "value": current,
-                "default_text": _default_text(defn),
-                "overridden": is_overridden,
-                "save_url": route_url("settings.update", key),
-                "reset_url": route_url("settings.destroy", key) if is_overridden else "",
-            }
-        )
+        rows = await setting_rows(manager, cfg.runtime_keys, route_url)
     in_memory = isinstance(manager.store, MemorySettingsStore)
     return await page(
         request,
@@ -121,11 +101,3 @@ def _find(request: Request, manager: SettingsManager) -> tuple[str, Setting[Any]
     if defn is None:
         raise NotFoundError("Unknown monitor setting.")
     return key, defn
-
-
-def _default_text(defn: Setting[Any]) -> str:
-    if isinstance(defn.default, bool):
-        return _("On") if defn.default else _("Off")
-    if defn.default == "":
-        return _("Empty")
-    return str(defn.default)

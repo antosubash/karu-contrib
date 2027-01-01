@@ -1,30 +1,20 @@
 {% extends "admin::layout" %}
-{% block title %}Analytics{% endblock %}
-
+{% block title %}{{ _("Analytics") }}{% endblock %}
 {% block content %}
-<section class="card">
-  <h1>Analytics</h1>
-  {% if not enabled %}
-    <p>Analytics is disabled (<code>ANALYTICS_ENABLED=false</code>).</p>
-  {% else %}
-    <p>
-      Status: <strong>{{ "Recording" if recording else "Paused" }}</strong>
-      {% if analytics_path %}
-        — <a href="{{ analytics_path }}">Open full Analytics dashboard</a>
-      {% endif %}
-    </p>
-    {% if summary %}
-      <dl>
-        <dt>Page views (7d)</dt>
-        <dd>{{ summary.page_views }}</dd>
-        <dt>Unique visitors (7d)</dt>
-        <dd>{{ summary.unique_visitors }}</dd>
-        <dt>Active users (7d)</dt>
-        <dd>{{ summary.active_users }}</dd>
-        <dt>Operations (7d)</dt>
-        <dd>{{ summary.total_operations }} ({{ summary.operation_errors }} errors, {{ "%.1f"|format(summary.operation_error_rate_pct) }}%)</dd>
-      </dl>
-    {% endif %}
-  {% endif %}
-</section>
+{% if not enabled %}
+<p class="notice">{{ _("The analytics are off. Set ANALYTICS_ENABLED=true and restart the app to use them.") }}</p>
+{% else %}
+<div class="page-head">
+  <p class="count">{{ _("Recording") if recording else _("Paused") }}</p>
+  <a class="button" href="{{ analytics_path or '/' }}">{{ _("Open the analytics") }}</a>
+</div>
+<h2>{{ _("Last 7 days") }}</h2>
+<dl class="facts">
+  <div><dt>{{ _("Page views") }}</dt><dd>{{ number(summary.page_views) }}</dd></div>
+  <div><dt>{{ _("Visitors") }}</dt><dd>{{ number(summary.unique_visitors) }}</dd></div>
+  <div><dt>{{ _("Signed-in users") }}</dt><dd>{{ number(summary.active_users) }}</dd></div>
+  <div><dt>{{ _("Operations") }}</dt><dd>{{ number(summary.total_operations) }}</dd></div>
+  <div><dt>{{ _("Failed") }}</dt><dd>{{ number(summary.operation_errors) }} ({{ percent(summary.operation_error_rate_pct) }})</dd></div>
+</dl>
+{% endif %}
 {% endblock %}

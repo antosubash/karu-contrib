@@ -1,55 +1,12 @@
 {% extends "monitor::layout" %}
+{% from "monitor_frame::parts" import settings_table %}
 {% block title %}{{ _("Settings") }}{% endblock %}
 {% block content %}
 <p class="hint">{{ _("A change works at once, without a restart.") }}</p>
 {% if in_memory %}
 <p class="notice" role="note">{{ _("A change here is lost when the app restarts, and other processes don't see it. Set SETTINGS_STORE=database, and add settings_migration() to your migrations.") }}</p>
 {% endif %}
-<div class="scroll" role="region" aria-label="{{ _('Settings') }}" tabindex="0">
-  <table class="settings-table">
-    <thead>
-      <tr>
-        <th scope="col">{{ _("Setting") }}</th>
-        <th scope="col">{{ _("Value") }}</th>
-        <th scope="col">{{ _("Default") }}</th>
-        <th scope="col"><span class="unseen">{{ _("Reset") }}</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in rows %}
-      <tr id="setting-{{ row.key }}">
-        <td class="setting-meta">
-          <strong>{{ _(row.label) }}</strong>
-          <div class="code">{{ row.key }}</div>
-          {% if row.description %}<p class="hint">{{ _(row.description) }}</p>{% endif %}
-        </td>
-        <td class="setting-value">
-          {% if can_manage %}
-          <form method="post" action="{{ row.save_url }}" class="setting-form">
-            {{ csrf_field() }}
-            {% if row.kind == "bool" %}
-            <label class="check"><input type="checkbox" name="value" value="true"{% if row.value %} checked{% endif %}> {{ _("On") }}</label>
-            {% else %}
-            <input name="value" value="{{ row.value }}" aria-label="{{ _(row.label) }}"{% if row.kind == "int" %} type="number" step="1"{% elif row.kind == "float" %} type="number" step="any"{% endif %}>
-            {% endif %}
-            <button class="quiet" type="submit" aria-label="{{ _('Save') }}: {{ _(row.label) }}">{{ _("Save") }}</button>
-          </form>
-          {% else %}{{ (_("On") if row.value else _("Off")) if row.kind == "bool" else row.value }}{% endif %}
-        </td>
-        <td data-label="{{ _('Default') }}">{{ row.default_text }}</td>
-        <td class="row-buttons">
-          {% if can_manage and row.overridden %}
-          <form method="post" action="{{ row.reset_url }}">
-            {{ csrf_field() }}
-            <button class="quiet" type="submit" aria-label="{{ _('Reset') }}: {{ _(row.label) }}">{{ _("Reset") }}</button>
-          </form>
-          {% else %}<span class="empty">—</span>{% endif %}
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+{{ settings_table(rows, can_manage) }}
 {% if can_manage %}
 <h2>{{ _("Delete what was recorded") }}</h2>
 <details>

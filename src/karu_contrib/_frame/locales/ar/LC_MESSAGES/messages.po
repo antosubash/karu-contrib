@@ -50,3 +50,36 @@ msgstr "التالي"
 #: views/parts.html
 msgid "Page {page} of {total}"
 msgstr "الصفحة {page} من {total}"
+
+msgid "Default"
+msgstr "الافتراضي"
+
+msgid "Empty"
+msgstr "فارغ"
+
+msgid "Most at {time}: {n}"
+msgstr "الأكثر في {time}: {n}"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "On"
+msgstr "مفعّل"
+
+msgid "Reset"
+msgstr "إعادة الضبط"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Setting"
+msgstr "الإعداد"
+
+msgid "Value"
+msgstr "القيمة"
+
+msgid "{n} ms"
+msgstr "{n} م.ث"
+
+msgid "{n} s"
+msgstr "{n} ث"

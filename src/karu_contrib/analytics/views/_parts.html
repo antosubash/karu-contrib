@@ -1,0 +1,19 @@
+{# What several pages of the analytics show in the same way. #}
+{% from "analytics_frame::parts" import rank %}
+
+{# What was seen most often, with its part of all views. "details" says what else a row has,
+   and "translate" is for names that we give, such as a device, and not for ones from a visitor. #}
+{% macro ranking(title, rows, nothing, details="", code=False, translate=False) %}
+<section class="panel">
+  <div class="panel-head"><h2>{{ title }}</h2></div>
+  {% if rows %}
+  <ol class="rank">
+    {% for row in rows %}
+    {% set more = _("{share} of the views", share=percent(row.share_pct)) %}
+    {% if details %}{% set more = more ~ " · " ~ (duration(row.avg_ms) if details == "time" else ngettext("{n} visitor", "{n} visitors", row.uniques)) %}{% endif %}
+    {{ rank(word(row.key) if translate else row.key, number(row.views), row.share_pct, more, code=code) }}
+    {% endfor %}
+  </ol>
+  {% else %}<p class="empty">{{ nothing }}</p>{% endif %}
+</section>
+{% endmacro %}
