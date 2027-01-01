@@ -1,7 +1,7 @@
 [project]
 name = "karu-contrib"
 version = "0.0.2"
-description = "Official contrib modules (admin, analytics, content, ml, monitor, pages, teams) for the Karu Python web framework"
+description = "Official contrib modules (admin, analytics, content, ml, monitor, pages, sharing, teams) for the Karu Python web framework"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +17,7 @@ keywords = [
     "cms",
     "page-builder",
     "monitoring",
+    "sharing",
     "teams",
     "ml",
 ]
@@ -44,8 +45,9 @@ pages = ["karu[db,i18n]>=0.0.12"]
 content = ["karu-contrib[pages]", "markdown-it-py>=4,<5"]
 ml = []
 monitor = ["karu[db,i18n]>=0.0.12"]
+sharing = ["karu[db]>=0.0.12"]
 teams = ["karu[db,i18n]>=0.0.12"]
-all = ["karu-contrib[admin,analytics,content,ml,monitor,pages,teams]"]
+all = ["karu-contrib[admin,analytics,content,ml,monitor,pages,sharing,teams]"]
 
 [project.urls]
 Homepage = "https://github.com/antosubash/karu-contrib"
