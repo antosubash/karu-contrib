@@ -17,7 +17,7 @@
   (_("When"), moment(entry.occurred_at)),
   (_("Database"), entry.content.get("dialect")),
   (_("Kind"), _("Write") if entry.content.get("is_write") else _("Read from a replica") if entry.content.get("is_replica") else _("Read")),
-  (_("Times in this request"), number(entry.content["duplicate_count"]) if entry.content.get("duplicate_count")),
+  (_("Times run together"), number(entry.content["duplicate_count"]) if entry.content.get("duplicate_count")),
   (_("Group"), entry.family_hash),
 ]) }}
 {% endblock %}

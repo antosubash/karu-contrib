@@ -70,7 +70,10 @@ def word(stored: str) -> str:
         "cancelled": _("cancelled"),
         "slow": _("slow"),
         "n+1": _("repeated"),
-        "write": _("writes"),
+        "write": _("write"),
+        "hit": _("hit"),
+        "miss": _("miss"),
+        "forget": _("forget"),
         "replica": _("replica"),
     }
     return words.get(stored, stored)

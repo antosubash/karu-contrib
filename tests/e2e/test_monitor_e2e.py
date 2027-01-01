@@ -135,6 +135,7 @@ async def test_the_overview_shows_a_day_as_a_chart(monitor: tuple[str, Any]) -> 
     assert await page.get_by_text("/vendor/monitor").count() == 0  # not its own files
     assert await page.locator(".chart-bar[height='100.0']").count() >= 1
     assert await page.locator(".chart-error").count() > 0
+    await page.locator("td .pill").get_by_text("repeated", exact=True).first.wait_for()
     await page.get_by_text("Answered with an error").wait_for()
     await page.get_by_role("button", name="Pause").click()
     await page.get_by_role("status").get_by_text("Recording is paused.").wait_for()

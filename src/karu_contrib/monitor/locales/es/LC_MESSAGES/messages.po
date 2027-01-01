@@ -603,11 +603,20 @@ msgstr "lenta"
 msgid "repeated"
 msgstr "repetida"
 
-msgid "writes"
+msgid "hit"
+msgstr "acierto"
+
+msgid "miss"
+msgstr "fallo"
+
+msgid "forget"
+msgstr "borrado"
+
+msgid "write"
 msgstr "escritura"
 
 msgid "replica"
 msgstr "réplica"
 
-msgid "Times in this request"
-msgstr "Veces en esta petición"
+msgid "Times run together"
+msgstr "Veces que se ejecutó junta"
