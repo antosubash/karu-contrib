@@ -281,7 +281,7 @@ You can also embed blocks inside your own templates with `await render_blocks(pa
 
 ## Change the look
 
-Published pages and the editor use the colors, corners, font and icons of the app's `Brand`, in light and dark mode. A section with the `dark` theme is always dark, and the cards, forms and buttons in it use the brand's dark colors.
+Published pages and the editor use the colors, corners, font and icons of the app's `Brand`, in light and dark mode. A section with the `dark` theme is always dark, and the cards, forms and buttons in it use the brand's dark colors. A hero with the theme "Deep, with your kolam" shows the drawing that Karu makes from the app's name, in front of the brand's deep color.
 
 To go further, add a stylesheet with `pages.stylesheet(...)`. The styles of the built-in blocks are in the CSS layer `karu-pages`, so a rule of your own that is not in a layer wins without a stronger selector:
 
