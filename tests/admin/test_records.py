@@ -426,7 +426,9 @@ async def test_a_mistake_stops_the_start(resources: Any, problem: str) -> None:
 
 async def test_an_empty_list_says_why_and_what_to_do(client: Browser) -> None:
     base = "/admin/data/blog-posts"
-    (await client.get(base)).assert_see_text("No records yet.")
+    empty = await client.get(base)
+    empty.assert_see_text("No records yet.")
+    empty.assert_see_text("Articles will show up here as the app adds them.")
     await _save(Post(title="Banana"))
     page = await client.get(f"{base}?q=zzz")
     page.assert_see_text("Nothing matches “zzz”.").assert_see(f'href="{base}">Show all</a>')
@@ -434,6 +436,21 @@ async def test_an_empty_list_says_why_and_what_to_do(client: Browser) -> None:
     page.assert_see_text("There is nothing on this page.").assert_see("Go to the first page")
     page.assert_dont_see("Page 9 of")
     (await client.get(f"{base}?deleted=1")).assert_see_text("No deleted records.")
+
+
+async def test_an_empty_creatable_list_offers_to_add_the_first_record() -> None:
+    from karu_contrib.admin import anyone
+
+    resource = Resource(Post, label="Articles", can_create=anyone)
+    async with Browser(app_options(_panel(resource), POSTS)) as client, client.refresh_database():
+        async with db.session() as session:
+            session.add(ada := User(name="Ada", email="ada@example.com", password="x"))
+        client.acting_as(ada)
+        page = (await client.get("/admin/data/blog-posts")).assert_ok()
+        page.assert_see_text("No records yet.")
+        page.assert_see_text("New Articles will show up here once you add them.")
+        page.assert_see('href="/admin/data/blog-posts/new"')
+        page.assert_see_text("Add the first Post")
 
 
 async def test_a_missing_page_says_what_may_have_happened(client: Browser) -> None:

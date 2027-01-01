@@ -217,3 +217,13 @@ async def test_save_stays_at_the_bottom_of_a_phone_and_covers_nothing(
     await _fits(page, 1280, 800)
     last, box = await fields.last.bounding_box(), await bar.bounding_box()
     assert last["y"] + last["height"] < box["y"] < last["y"] + last["height"] + 60
+    write_box = await page.locator("form.edit .write").bounding_box()
+    side_box = await page.locator("form.edit .side").bounding_box()
+    assert side_box["x"] >= write_box["x"] + write_box["width"]
+    assert side_box["x"] + side_box["width"] <= 1280
+    assert await page.locator("form.edit .side").get_by_role("heading", name="Details").is_visible()
+
+    await _fits(page, 390, 844)
+    phone_write = await page.locator("form.edit .write").bounding_box()
+    phone_side = await page.locator("form.edit .side").bounding_box()
+    assert phone_side["y"] >= phone_write["y"] + phone_write["height"]

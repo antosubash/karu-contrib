@@ -192,6 +192,15 @@ async def test_the_command_mails_a_problem_once_a_day() -> None:
             assert "1 failed job" in (await _check(client, mail))[0]
 
 
+async def test_overview_shows_how_long_a_problem_has_lasted() -> None:
+    async with _open() as client:
+        await _fail_a_job(client)
+        client.travel(timedelta(hours=2))
+        page = (await client.get("/admin")).assert_ok()
+        page.assert_see_text("1 failed job")
+        page.assert_see_text("For 2 hours, since ")
+
+
 async def test_more_failures_are_mailed_once_an_hour() -> None:
     async with _open() as client:
         with client.fake_mail() as mail:

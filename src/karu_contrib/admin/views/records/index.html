@@ -1,6 +1,6 @@
 {% extends "admin::layout" %}
 {% block title %}{{ _(section.label) }}{% endblock %}
-{% from "admin_frame::parts" import icon %}
+{% from "admin_frame::parts" import icon, nothing %}
 {% from "admin::records/_cell" import cell %}
 {% macro heading(field) %}
 {% set active = sorted_by and sorted_by.name == field.name %}
@@ -60,12 +60,24 @@
 </div>
 {% endif %}
 {% if not records.items %}
-<p class="empty">
-  {%- if records.total %}{{ _("There is nothing on this page.") }} <a href="{{ link(sort=sort) }}">{{ _("Go to the first page") }}</a>
-  {%- elif term %}{{ _("Nothing matches “{term}”.", term=term) }} <a href="{{ link(q='', sort=sort) }}">{{ _("Show all") }}</a>
-  {%- elif deleted %}{{ _("No deleted records.") }}
-  {%- else %}{{ _("No records yet.") }}
-  {%- endif %}</p>
+  {% if records.total %}
+  {% call nothing(_("There is nothing on this page.")) %}
+  <p><a class="button quiet" href="{{ link(sort=sort) }}">{{ _("Go to the first page") }}</a></p>
+  {% endcall %}
+  {% elif term %}
+  {{ nothing(_("Nothing matches “{term}”.", term=term), link(q='', sort=sort)) }}
+  {% elif deleted %}
+  {{ nothing(_("No deleted records.")) }}
+  {% else %}
+  {% call nothing(_("No records yet.")) %}
+  {% if can_create %}
+  <p>{{ _("New {records} will show up here once you add them.", records=_(section.label)) }}</p>
+  <p><a class="button quiet" href="{{ route_path('admin.changes.create', section.name) }}">{{ icon("plus") }}{{ _("Add the first {name}", name=_(section.singular)) }}</a></p>
+  {% else %}
+  <p>{{ _("{records} will show up here as the app adds them.", records=_(section.label)) }}</p>
+  {% endif %}
+  {% endcall %}
+  {% endif %}
 {% endif %}
 {% if records.items and records.last_page > 1 %}
 <nav class="pages" aria-label="{{ _('Pages') }}">

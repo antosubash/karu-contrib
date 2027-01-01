@@ -49,3 +49,7 @@
   .audit-table td.audit-who { min-width: 9rem; }
   .audit-who-value { text-align: start; }
 }
+
+.details-card .record { border: 0; border-radius: 0; background: transparent; }
+.details-card .record div { grid-template-columns: 1fr; gap: .2rem; padding-inline: 0; }
+.details-card .record div:first-child { border-block-start: 1px solid var(--line); }

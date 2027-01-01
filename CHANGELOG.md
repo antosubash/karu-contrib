@@ -4,6 +4,8 @@ All notable changes to `karu-contrib` are documented in this file.
 
 ## [Unreleased]
 
+- **admin:** edit forms now show read-only record details beside the form on desktops (`>= 1024px`), the overview's *Needs attention* list shows how long each problem has lasted and since when, and empty resource lists explain what will appear there with a direct button to add the first record when creation is allowed.
+
 ## [0.0.2] - 2027-01-01
 
 - **analytics:** new `karu_contrib.analytics` module (`karu-contrib[analytics]`) providing self-hosted, privacy-first page-visit analytics (views, cookieless daily unique visitors, top pages/routes, referrers, UTM campaigns, devices/browsers/OS/locales, bot and noise-path filtering) and long-term operational analytics (HTTP routes, queue jobs, scheduled tasks, workflows, auth events, authenticated DAU/WAU/MAU, AI usage, and custom `await analytics.track(...)` events), backed by a bounded per-`App` buffer, multi-resolution SQLite/PostgreSQL rollups, mobile-first SVG dashboard at `/analytics`, live `karu.settings` configuration, optional `karu_contrib.admin` summary pages (`analytics_admin_pages()`), CLI commands (`analytics:prune`, `analytics:clear`, `analytics:summary`), and test assertion helpers (`karu_contrib.analytics.testing`).

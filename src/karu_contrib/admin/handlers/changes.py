@@ -20,6 +20,7 @@ from karu.db.errors import is_unusable_value
 from karu.i18n import gettext as _
 from karu.validation import Exists, FieldRule, Rule, UploadFile, ValidationError, field
 from karu.web import Request, Response, redirect
+from sqlalchemy.orm import Bundle
 from sqlalchemy.orm.exc import StaleDataError
 
 from karu_contrib.admin.accounts import (
@@ -34,7 +35,7 @@ from karu_contrib.admin.columns import single_lines
 from karu_contrib.admin.display import key_text, text_of
 from karu_contrib.admin.forms import Form, Input, is_taken, remove_box
 from karu_contrib.admin.history import of_record
-from karu_contrib.admin.lookup import find_record, find_section, is_outdated
+from karu_contrib.admin.lookup import among, find_record, find_section, is_outdated
 from karu_contrib.admin.pages import page
 from karu_contrib.admin.resources import Section
 from karu_contrib.admin.settings import Settings
@@ -43,6 +44,7 @@ from karu_contrib.admin.tenants import (
     AcrossTenants,
     ExistsForCurrentTenant,
     InTenant,
+    across,
     owned_target,
     save,
 )
@@ -345,6 +347,7 @@ async def _show_form(
             shown["kind"] = "line"
         await _offer(section, item, shown, tenant)
     title = "" if key is None else (await titles_of(section, [key])).get(key, text_of(key))
+    details = [] if key is None else await _details(section, form, key)
     return await page(
         "records/form",
         {
@@ -355,6 +358,7 @@ async def _show_form(
             "marks": {"name": _MARKS, "value": texts.get(_MARKS, "")},
             "asks_tenant": asks_tenant,
             "owner": None if key is None else await _owner(section, tenant),
+            "details": details,
             "send_to": send_to,
             "back": back,
             "key": None if key is None else title,
@@ -404,6 +408,31 @@ async def _owner(section: Section, tenant: Any) -> dict[str, str] | None:
     target = await named_target(field)
     names = await titles_of(target, [tenant]) if target else {}
     return {"label": field.label, "text": names.get(tenant) or text_of(tenant)}
+
+
+async def _details(section: Section, form: Form, key: Any) -> list[dict[str, str]]:
+    """Return the read-only fields of a record to show beside its edit form on a desktop."""
+    editable = {item.name for item in form.inputs}
+    read_only = [field for field in section.fields if field.name not in editable]
+    if not read_only:
+        return []
+    query = among(
+        sa.select(Bundle("record", *(field.column for field in read_only))),
+        section,
+        deleted=None,
+    ).where(section.key == key)
+    async with db.session(read_only=True) as session:
+        with across(section.reads_tenants):
+            row = (await session.execute(query)).scalar_one_or_none()
+    if row is None:
+        return []
+    items: list[dict[str, str]] = []
+    for col, value in zip(read_only, row, strict=True):
+        name = ""
+        if value is not None and (target := await named_target(col)):
+            name = (await titles_of(target, [value])).get(value, "")
+        items.append({"label": col.label, "text": name or text_of(value)})
+    return items
 
 
 async def _offer(
