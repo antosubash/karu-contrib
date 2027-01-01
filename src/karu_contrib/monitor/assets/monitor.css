@@ -58,10 +58,11 @@
   padding-block: .625rem;
 }
 .rank li + li { border-block-start: 1px solid var(--line); }
-.rank-name { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.rank-name { overflow-wrap: anywhere; }
 .rank-value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .rank-bar { grid-column: 1 / -1; display: block; width: 100%; height: .375rem; border-radius: 99px; fill: var(--subtle); }
 .rank-bar .is { fill: var(--main); }
+.place { display: block; line-height: 1.4; }
 .rank-more { grid-column: 1 / -1; }
 
 .recent { margin-block: 1.75rem .75rem; }

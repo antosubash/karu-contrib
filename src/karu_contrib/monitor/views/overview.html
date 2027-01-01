@@ -48,7 +48,7 @@
   </section>
   {{ ranking(_("Slowest routes"), summary.slowest_routes, _("No routes yet.")) }}
   {{ ranking(_("Slowest queries"), summary.slowest_queries, _("No queries yet.")) }}
-  {{ ranking(_("Most frequent exceptions"), summary.top_exceptions, _("No exceptions in this time."), by="count") }}
+  {{ ranking(_("Most frequent exceptions"), summary.top_exceptions, _("No exceptions in this time."), by="count", with_average=False) }}
   {{ ranking(_("Most active users"), summary.active_users, _("No requests of signed-in users in this time."), by="count") }}
 </div>
 {% macro recent(title, url, entries, route, first, nothing) %}
@@ -59,7 +59,7 @@
 {% if entries %}{{ entry_table(title, entries, route, first, **kwargs) }}{% else %}{{ empty(nothing) }}{% endif %}
 {% endmacro %}
 {{ recent(_("Newest requests"), nav.requests, stats.recent_requests[:5], "requests.show", _("Request"), _("No requests yet."), with_queries=True) }}
-{{ recent(_("Slow, repeated and failed queries"), nav.queries ~ "?tag=slow", stats.recent_slow_queries[:5], "queries.show", _("Query"), _("None yet.")) }}
+{{ recent(_("Slow, repeated and failed queries"), nav.queries, stats.recent_slow_queries[:5], "queries.show", _("Query"), _("None yet."), tags_by_id=query_tags) }}
 <p class="count">{{ _("Stored: {requests} requests, {slow} slow queries and {repeated} repeated ones (N+1).", requests=number(stats.request_count), slow=number(stats.slow_query_count), repeated=number(stats.n_plus_one_count)) }}</p>
 {{ recent(_("Newest exceptions"), nav.exceptions, stats.recent_exceptions[:5], "exceptions.show", _("Exception"), _("No exceptions yet.")) }}
 {% endblock %}

@@ -6,10 +6,10 @@
 {% set status = status or "ok" %}
 {% set look = "bad" if status[:1] == "5" or status in ("failed", "error", "exception", "critical")
   else "warn" if status[:1] == "4" or status in ("warning", "skipped", "cancelled") else "good" %}
-<span class="pill {{ look }}">{{ status }}</span>
+<span class="pill {{ look }}">{{ word(status) }}</span>
 {% endmacro %}
 
-{% macro tag_pills(tags) %}{% for tag in tags %}<span class="pill{{ ' bad' if tag == 'error' else ' warn' if tag in ('slow', 'n+1') }}">{{ tag }}</span> {% endfor %}{% endmacro %}
+{% macro tag_pills(tags) %}{% for tag in tags %}<span class="pill{{ ' bad' if tag == 'error' else ' warn' if tag in ('slow', 'n+1') }}">{{ word(tag) }}</span> {% endfor %}{% endmacro %}
 
 {% macro back_link(url, label, parent=none) %}
 <p class="crumb"><a href="{{ url }}">{{ icon("back") }}{{ label }}</a>
@@ -35,7 +35,8 @@
     <tbody>
       {% for entry in entries %}
       <tr>
-        <td class="open text"><a class="code" href="{{ route_url(route, entry.id) }}">{{ entry.summary }}</a></td>
+        <td class="open text"><a class="code" href="{{ route_url(route, entry.id) }}">{{ entry.summary }}</a>
+          {% if entry.content.get("file") %}<span class="count code place">{{ entry.content["file"] }}:{{ entry.content.get("line", "") }}</span>{% endif %}</td>
         {% if with_type %}<td><span class="pill">{{ type_labels[entry.type] }}</span></td>{% endif %}
         <td>{{ status_pill(entry.status) }} {{ tag_pills(tags_by_id.get(entry.id, []) | select("in", ("slow", "n+1"))) }}</td>
         <td class="num">{{ duration(entry.duration_ms) }}</td>
@@ -49,7 +50,7 @@
 {% endmacro %}
 
 {# The largest first, each with a bar that is as long as its part of the largest. #}
-{% macro ranking(title, rows, nothing, by="time") %}
+{% macro ranking(title, rows, nothing, by="time", with_average=True) %}
 <section class="panel">
   <div class="panel-head"><h2>{{ title }}</h2></div>
   {% if rows %}
@@ -61,7 +62,7 @@
       <span class="rank-name code">{{ row.key }}</span>
       <span class="rank-value">{{ duration(value) if by == "time" else number(value) }}</span>
       <svg class="rank-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="is" width="{{ [value * 100 / most, 1] | max | round(1) }}" height="4"/></svg>
-      {% if by == "time" %}<span class="count rank-more">{{ ngettext("{n} time, {average} on average", "{n} times, {average} on average", row.count, average=duration(row.avg_ms)) }}</span>{% endif %}
+      {% if with_average %}<span class="count rank-more">{{ ngettext("{n} time, {average} on average", "{n} times, {average} on average", row.count, average=duration(row.avg_ms)) }}</span>{% endif %}
     </li>
     {% endfor %}
   </ol>

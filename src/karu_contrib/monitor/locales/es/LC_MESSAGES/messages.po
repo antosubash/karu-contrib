@@ -569,3 +569,45 @@ msgid_plural "{n} times, {average} on average"
 msgstr[0] "{n} vez, {average} de media"
 msgstr[1] "{n} de veces, {average} de media"
 msgstr[2] "{n} veces, {average} de media"
+
+msgid "ok"
+msgstr "bien"
+
+msgid "failed"
+msgstr "con error"
+
+msgid "error"
+msgstr "error"
+
+msgid "not accepted"
+msgstr "no aceptada"
+
+msgid "exception"
+msgstr "excepción"
+
+msgid "critical"
+msgstr "crítico"
+
+msgid "warning"
+msgstr "aviso"
+
+msgid "skipped"
+msgstr "omitida"
+
+msgid "cancelled"
+msgstr "cancelado"
+
+msgid "slow"
+msgstr "lenta"
+
+msgid "repeated"
+msgstr "repetida"
+
+msgid "writes"
+msgstr "escritura"
+
+msgid "replica"
+msgstr "réplica"
+
+msgid "Times in this request"
+msgstr "Veces en esta petición"

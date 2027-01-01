@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import AsyncGenerator
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from admin_app import PASSWORD, app_options
 from browser_helpers import assert_mobile_first, import_playwright_async, launch_chromium
 from karu import Options, Routes, db
 from karu.brand import Brand
@@ -17,7 +19,9 @@ from karu.routing import Router
 from karu.testing import live_server
 from karu.web import Request, Response, text
 
+from karu_contrib.admin import AdminPackage, anyone
 from karu_contrib.monitor import MonitorPackage
+from karu_contrib.monitor.admin import monitor_admin_pages
 from karu_contrib.monitor.aggregates import record_batch_aggregates
 from karu_contrib.monitor.recorder import PendingEntry
 
@@ -25,12 +29,26 @@ pytestmark = pytest.mark.e2e
 
 SIZES = ((320, 640), (390, 844), (844, 390), (820, 1180), (1280, 800))
 LONG = "GET /organisations/international-veterinary-association/appointments/reminders/2027"
-PAGES = ("", *(f"/{name}" for name in ("requests?tag=slow&q=x", "activity", "settings")))
+PAGES = (
+    "",
+    *(
+        f"/{name}"
+        for name in (
+            "requests?tag=slow&q=x",
+            "activity",
+            "settings",
+            "requests",
+            "queries",
+            "exceptions",
+        )
+    ),
+)
 
 
 def _routes(router: Router) -> None:
     async def home(_request: Request) -> Response:
-        await db.select("SELECT 1 AS ok")
+        for _ in range(6):
+            await db.select("SELECT 1 AS ok")
         return text("hello")
 
     async def boom(_request: Request) -> Response:
@@ -133,3 +151,40 @@ async def test_a_phone_opens_a_request_with_a_tap_on_its_row(monitor: tuple[str,
     await page.mouse.click(box["x"] + box["width"] - 20, box["y"] + box["height"] / 2)
     await page.get_by_role("heading", name="GET /boom").wait_for()
     await page.get_by_role("heading", name="Exceptions in this request").wait_for()
+
+
+async def test_the_page_in_the_admin_panel_fits_every_screen(tmp_path: Path) -> None:
+    panel = AdminPackage(pages=monitor_admin_pages(), can_enter=anyone, can_operate=anyone)
+    database = f"sqlite+aiosqlite:///{tmp_path / 'admin.sqlite'}"
+    options = replace(
+        app_options(panel, APP_ENV="local", DB_URL=database),
+        packages=(panel, MonitorPackage()),
+        routes=Routes(web=_routes),
+    )
+    async with (
+        live_server(options) as server,
+        import_playwright_async().async_playwright() as pw,
+    ):
+        await server.app.migrator().run()
+        async with server.app.scope():
+            users = server.app.users
+            assert users is not None
+            await users.create(
+                name="Ada",
+                email="ada@example.com",
+                password=await server.app.hasher.make(PASSWORD),
+            )
+        page = await (await launch_chromium(pw)).new_page()
+        await page.request.get(f"{server.url}/boom")
+        await page.goto(f"{server.url}/admin/login")
+        await page.fill("#email", "ada@example.com")
+        await page.fill("#password", PASSWORD)
+        await page.click("button[type=submit]")
+        await page.wait_for_url(f"{server.url}/admin")
+        await page.goto(f"{server.url}/admin/monitor")
+        await page.get_by_text("The printer is out of paper").wait_for()
+        for width, height in SIZES:
+            await _fits(page, width, height)
+        await assert_mobile_first(page, touch_selectors=("main .button", "main td.open a"))
+        await page.get_by_role("link", name="Open the monitor").click()
+        await page.wait_for_url(f"{server.url}/monitor")

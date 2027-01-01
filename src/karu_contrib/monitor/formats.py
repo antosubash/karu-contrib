@@ -11,7 +11,7 @@ from karu.i18n import gettext as _
 
 from karu_contrib.monitor.aggregates import WindowSummary
 
-__all__ = ["Bar", "Chart", "chart_of", "duration", "moment", "number_formats", "percent"]
+__all__ = ["Bar", "Chart", "chart_of", "duration", "moment", "number_formats", "percent", "word"]
 
 _WEEK = "7d"
 
@@ -37,7 +37,13 @@ class Chart:
 
 def number_formats() -> dict[str, Callable[..., str]]:
     """Return the functions that the templates write numbers and times with."""
-    return {"duration": duration, "moment": moment, "number": format_decimal, "percent": percent}
+    return {
+        "duration": duration,
+        "moment": moment,
+        "number": format_decimal,
+        "percent": percent,
+        "word": word,
+    }
 
 
 def duration(milliseconds: float | None) -> str:
@@ -48,6 +54,26 @@ def duration(milliseconds: float | None) -> str:
         return _("{n} s", n=format_decimal(round(milliseconds / 1000, 1)))
     digits = 2 if milliseconds < 1 else 1 if milliseconds < 10 else None
     return _("{n} ms", n=format_decimal(round(milliseconds, digits)))
+
+
+def word(stored: str) -> str:
+    """Translate a status or a tag. What has no word, such as 404 or the name of a route, stays."""
+    words = {
+        "ok": _("ok"),
+        "failed": _("failed"),
+        "error": _("error"),
+        "client-error": _("not accepted"),
+        "exception": _("exception"),
+        "critical": _("critical"),
+        "warning": _("warning"),
+        "skipped": _("skipped"),
+        "cancelled": _("cancelled"),
+        "slow": _("slow"),
+        "n+1": _("repeated"),
+        "write": _("writes"),
+        "replica": _("replica"),
+    }
+    return words.get(stored, stored)
 
 
 def percent(value: float) -> str:
