@@ -111,24 +111,25 @@ def _render_newsletter_signup(ctx: BlockContext) -> Markup:
         '<input type="text" name="website" tabindex="-1" autocomplete="off">'
         "</div>"
         '<div class="kp-form-field">'
-        '<input type="email" name="email" required autocomplete="email" '
-        'placeholder="{email_hint}" aria-label="{email_label}">'
+        '<label for="{block}-email">{email_label}</label>'
+        '<input id="{block}-email" type="email" name="email" required autocomplete="email" '
+        'placeholder="{email_hint}">'
         "</div>"
         '<div class="kp-form-field">'
-        '<input type="text" name="name" autocomplete="name" '
-        'placeholder="{name_hint}" aria-label="{name_label}">'
+        '<label for="{block}-name">{name_label}</label>'
+        '<input id="{block}-name" type="text" name="name" autocomplete="name">'
         "</div>"
         '<button class="kp-btn kp-btn-primary" type="submit">{button}</button>'
         "</form>"
         "</section>"
     ).format(
+        block=f"kc-{ctx.block_id}",
         heading=heading,
         description=description,
         action=action,
         email_hint=_("you@example.com"),
         email_label=_("Email address"),
-        name_hint=_("Name (optional)"),
-        name_label=_("Name"),
+        name_label=_("Name (optional)"),
         button=button_label,
     )
 

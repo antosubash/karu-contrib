@@ -55,17 +55,6 @@
     {{ body_html }}
   </div>
 
-  {% if enable_newsletter and newsletter_action %}
-  <section class="kc-newsletter-box">
-    <h2>{{ _("Subscribe to the newsletter") }}</h2>
-    <p class="kc-meta">{{ _("Get new updates delivered straight to your inbox.") }}</p>
-    <form method="post" action="{{ newsletter_action }}" class="kc-newsletter-form">
-      <input type="email" name="email" required placeholder="{{ _('you@example.com') }}" aria-label="{{ _('Email address') }}">
-      <input type="text" name="name" placeholder="{{ _('Name (optional)') }}" aria-label="{{ _('Name') }}">
-      <div class="kc-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-      <button type="submit" class="kc-btn kc-btn-primary">{{ _("Subscribe") }}</button>
-    </form>
-  </section>
-  {% endif %}
+  {% if enable_newsletter and newsletter_action %}{% include "content::public/newsletter_form" %}{% endif %}
 </article>
 {% endblock %}
