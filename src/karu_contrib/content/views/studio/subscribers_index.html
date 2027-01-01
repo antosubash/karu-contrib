@@ -15,10 +15,8 @@
 {% block content %}
 <form method="post" action="{{ route('content.subscribers.store') }}" class="add">
   {{ csrf_field() }}
-  <label class="unseen" for="email">{{ _("Email") }}</label>
-  <input id="email" type="email" name="email" placeholder="{{ _('you@example.com') }}" autocomplete="off" required{% if error %} aria-invalid="true" aria-describedby="add-problem"{% endif %}>
-  <label class="unseen" for="name">{{ _("Name") }}</label>
-  <input id="name" type="text" name="name" placeholder="{{ _('Name (optional)') }}" autocomplete="off">
+  <div><label for="email">{{ _("Email") }}</label><input id="email" type="email" name="email" placeholder="{{ _('you@example.com') }}" autocomplete="off" required{% if error %} aria-invalid="true" aria-describedby="add-problem"{% endif %}></div>
+  <div><label for="name">{{ _("Name (optional)") }}</label><input id="name" type="text" name="name" autocomplete="off"></div>
   <button type="submit">{{ icon("plus") }}{{ _("Add subscriber") }}</button>
   {% if error %}<p class="wrong" id="add-problem" role="alert">{{ error }}</p>{% endif %}
 </form>

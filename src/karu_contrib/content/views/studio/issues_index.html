@@ -28,7 +28,7 @@
         {# A draft opens where it is written, and a sent one as it was sent. #}
         <td class="open text"><a href="{{ route('content.issues.edit' if issue.status == 'draft' else 'content.issues.show', issue.id) }}">{{ issue.subject }}</a></td>
         <td>{{ issue_status(issue) }}</td>
-        <td>
+        <td{% if issue.status != 'draft' %} data-label="{{ _('Delivered') }}"{% endif %}>
           {%- if issue.status != 'draft' %}{{ _("{sent} of {total}").format(sent=issue.sent_count, total=issue.recipient_count) }}{% if issue.failed_count %} <span class="pill bad">{{ _("{n} failed").format(n=issue.failed_count) }}</span>{% endif %}{% endif -%}
         </td>
       </tr>

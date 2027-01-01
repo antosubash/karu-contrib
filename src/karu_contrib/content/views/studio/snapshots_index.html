@@ -10,16 +10,16 @@
 {% block content %}
 <form class="add" method="post" action="{{ route('content.snapshots.store_all') }}">
   {{ csrf_field() }}
-  <input aria-label="{{ _('Optional backup note…') }}" type="text" name="note" maxlength="255" placeholder="{{ _('Optional backup note…') }}">
+  <div><label for="note">{{ _("Note (optional)") }}</label><input id="note" type="text" name="note" maxlength="255"></div>
   <button type="submit">{{ icon("history") }}{{ _("Snapshot all entries") }}</button>
 </form>
 
-<form class="search snapshot-filter" method="get" action="{{ home }}">
-  <select name="collection" aria-label="{{ _('Collection') }}">
+<form class="snapshot-filter" method="get" action="{{ home }}">
+  <div><label for="collection">{{ _("Collection") }}</label><select id="collection" name="collection">
     <option value="">{{ _("All collections") }}</option>
     {% for col in collections %}<option value="{{ col.slug }}"{% if collection_filter == col.slug %} selected{% endif %}>{{ _(col.label) }}</option>{% endfor %}
-  </select>
-  <input aria-label="{{ _('Filter by slug…') }}" type="search" name="slug" value="{{ slug_filter }}" placeholder="{{ _('Filter by slug…') }}">
+  </select></div>
+  <div><label for="slug">{{ _("Slug") }}</label><input id="slug" type="search" name="slug" value="{{ slug_filter }}"></div>
   {% if batch_filter %}<input type="hidden" name="batch" value="{{ batch_filter }}">{% endif %}
   <button type="submit" class="quiet">{{ _("Filter") }}</button>
   {% if collection_filter or slug_filter or batch_filter or entry_id_filter %}<a class="button quiet" href="{{ home }}">{{ _("Clear filters") }}</a>{% endif %}

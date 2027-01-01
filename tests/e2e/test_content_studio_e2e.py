@@ -156,3 +156,6 @@ async def test_a_wide_screen_has_the_cards_open_beside_the_text(studio: tuple[st
     text = await page.get_by_label("Markdown body").bounding_box()
     slug = await page.get_by_label("Slug").bounding_box()
     assert slug["x"] >= text["x"] + text["width"]
+    await page.goto(url)
+    for link in await page.locator(".row-links a").all():
+        assert (await link.bounding_box())["height"] >= 44

@@ -5,10 +5,8 @@
 {% block content %}
 <form method="post" action="{{ route('content.tags.store') }}" class="add">
   {{ csrf_field() }}
-  <label class="unseen" for="name">{{ _("Tag name") }}</label>
-  <input id="name" type="text" name="name" placeholder="{{ _('Tag name') }}" required{% if error %} aria-invalid="true" aria-describedby="add-problem"{% endif %}>
-  <label class="unseen" for="description">{{ _("Description (optional)") }}</label>
-  <input id="description" type="text" name="description" placeholder="{{ _('Description (optional)') }}">
+  <div><label for="name">{{ _("Tag name") }}</label><input id="name" type="text" name="name" required{% if error %} aria-invalid="true" aria-describedby="add-problem"{% endif %}></div>
+  <div><label for="description">{{ _("Description (optional)") }}</label><input id="description" type="text" name="description"></div>
   <button type="submit">{{ icon("plus") }}{{ _("Add tag") }}</button>
   {% if error %}<p class="wrong" id="add-problem" role="alert">{{ error }}</p>{% endif %}
 </form>
