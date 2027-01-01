@@ -1,71 +1,35 @@
-{# A page for someone who is signed in. #}
+{# A page for someone who is signed in. The menu is a rail of icons on a tablet and a sidebar on a
+   desktop. A phone has a bar with the first links, whose "More" opens the whole menu. #}
 {% extends "admin::page" %}
-{% set _brand = admin_brand | default(brand) %}
+{% from "admin::_icons" import icon %}
 {% block body %}
-<header class="top">
-  <div class="top-start">
-    <button class="quiet menu-toggle" type="button" popovertarget="admin-nav">{{ _("Menu") }}</button>
-    <a class="brand" href="{{ route_path('admin.dashboard') }}">
-      {% if _brand.logo and _brand.logo_dark %}
-      <img class="brand-logo brand-logo-light" src="{{ _brand.logo }}" alt="{{ _brand.name or _('Admin') }}">
-      <img class="brand-logo brand-logo-dark" src="{{ _brand.logo_dark }}" alt="{{ _brand.name or _('Admin') }}">
-      {% elif _brand.logo %}
-      <img class="brand-logo" src="{{ _brand.logo }}" alt="{{ _brand.name or _('Admin') }}">
-      {% else %}
-      <span class="brand-name">{{ _brand.name or _("Admin") }}</span>
-      {% endif %}
-      {% if _brand.name %}<span class="brand-badge">{{ _("Admin") }}</span>{% endif %}
-    </a>
-  </div>
-  <form class="account" method="post" data-pwa-logout action="{{ route_path('admin.logout') }}">
-    {{ csrf_field() }}
-    <button class="quiet" type="submit">{{ _("Sign out") }}</button>
-  </form>
-</header>
+{# On added pages, a variable of theirs called section or tool marks nothing. #}
+{% set open_page = "page:" ~ admin_here if admin_here | default("")
+  else "data:" ~ section.name if section else "tool:" ~ tool if tool else "overview" %}
+{% macro menu_link(link) %}
+<li><a href="{{ link.url }}"{% if link.key == open_page %} aria-current="page"{% endif %}>{{ icon(link.icon) }}<span>{{ _(link.label) }}</span></a></li>
+{% endmacro %}
+<header class="top">{% include "admin::_brand" %}</header>
 <div class="frame">
   <nav id="admin-nav" class="menu" popover aria-label="{{ _('Menu') }}">
     <div class="menu-head">
-      <span class="brand-name">{{ _brand.name or _("Admin") }}</span>
+      {% include "admin::_brand" %}
       <button class="quiet menu-close" type="button" popovertarget="admin-nav" popovertargetaction="hide">{{ _("Close") }}</button>
     </div>
-    {# On added pages, a variable of theirs called section or tool marks nothing. #}
-    {% set here = admin_here | default("") %}
-    {% set section_here = "" if here else (section.name if section else "") %}
-    {% set tool_here = "" if here else tool %}
-    <ul>
-      <li><a href="{{ route_path('admin.dashboard') }}"{% if not here and not section and not tool %} aria-current="page"{% endif %}>{{ _("Overview") }}</a></li>
-      {% for item in menu %}
-      <li><a href="{{ route_path('admin.records.index', item.name) }}"{% if section_here == item.name %} aria-current="page"{% endif %}>{{ _(item.label) }}</a></li>
-      {% endfor %}
-      {% for item in added_pages %}
-      <li><a href="{{ item.url }}"{% if here == item.name %} aria-current="page"{% endif %}>{{ _(item.label) }}</a></li>
-      {% endfor %}
-      {% if builder_path %}
-      <li><a href="{{ builder_path }}">{{ _("Page builder") }}</a></li>
-      {% endif %}
-      {% if studio_path %}
-      <li><a href="{{ studio_path }}">{{ _("Content studio") }}</a></li>
-      {% endif %}
-      {% if can_operate %}
-      <li><a href="{{ route_path('admin.jobs.index') }}"{% if tool_here == "jobs" %} aria-current="page"{% endif %}>{{ _("Jobs") }}</a></li>
-      <li><a href="{{ route_path('admin.schedule.index') }}"{% if tool_here == "schedule" %} aria-current="page"{% endif %}>{{ _("Schedule") }}</a></li>
-      <li><a href="{{ route_path('admin.caches.index') }}"{% if tool_here == "caches" %} aria-current="page"{% endif %}>{{ _("Cache") }}</a></li>
-      {% if has_workflows %}
-      <li><a href="{{ route_path('admin.workflows.index') }}"{% if tool_here == "workflows" %} aria-current="page"{% endif %}>{{ _("Workflows") }}</a></li>
-      {% endif %}
-      {% if has_features %}
-      <li><a href="{{ route_path('admin.features.index') }}"{% if tool_here == "features" %} aria-current="page"{% endif %}>{{ _("Feature flags") }}</a></li>
-      {% endif %}
-      {% if has_settings %}
-      <li><a href="{{ route_path('admin.settings.index') }}"{% if tool_here == "settings" %} aria-current="page"{% endif %}>{{ _("Settings") }}</a></li>
-      {% endif %}
-      {% if has_audit %}
-      <li><a href="{{ route_path('admin.audit.index') }}"{% if tool_here == "audit" %} aria-current="page"{% endif %}>{{ _("Audit log") }}</a></li>
-      {% endif %}
-      <li><a href="{{ route_path('admin.history.index') }}"{% if tool_here == "history" %} aria-current="page"{% endif %}>{{ _("History") }}</a></li>
-      {% endif %}
+    {% for group in menu_groups %}
+    {% if group.label %}<h2 id="menu-{{ loop.index }}">{{ _(group.label) }}</h2>{% endif %}
+    <ul{% if group.label %} aria-labelledby="menu-{{ loop.index }}"{% endif %}>
+      {% for link in group.links %}{{ menu_link(link) }}{% endfor %}
     </ul>
-    <p class="menu-foot"><a href="/">{{ _("Back to site") }}</a></p>
+    {% endfor %}
+    <div class="menu-foot">
+      {% if account_name %}<p class="menu-account">{{ account_name }}</p>{% endif %}
+      <form method="post" data-pwa-logout action="{{ route_path('admin.logout') }}">
+        {{ csrf_field() }}
+        <button class="quiet" type="submit">{{ _("Sign out") }}</button>
+      </form>
+      <p><a href="/">{{ _("Back to site") }}</a></p>
+    </div>
   </nav>
   <main id="content" class="content">
     {% block heading %}<h1>{{ self.title() }}</h1>{% endblock %}
@@ -74,4 +38,10 @@
     {% block content %}{% endblock %}
   </main>
 </div>
+<nav class="bar" aria-label="{{ _('Shortcuts') }}">
+  <ul>
+    {% for link in menu_shortcuts %}{{ menu_link(link) }}{% endfor %}
+    <li><button type="button" popovertarget="admin-nav"{% if open_page not in menu_shortcuts | map(attribute="key") %} class="holds-open"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
+  </ul>
+</nav>
 {% endblock %}

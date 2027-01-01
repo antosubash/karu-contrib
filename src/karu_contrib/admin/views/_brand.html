@@ -1,0 +1,13 @@
+{# The panel's logo or name, as a link to its first page. #}
+{% set _brand = admin_brand | default(brand) %}
+<a class="brand" href="{{ route_path('admin.dashboard') }}">
+  {% if _brand.logo and _brand.logo_dark %}
+  <img class="brand-logo brand-logo-light" src="{{ _brand.logo }}" alt="{{ _brand.name or _('Admin') }}">
+  <img class="brand-logo brand-logo-dark" src="{{ _brand.logo_dark }}" alt="{{ _brand.name or _('Admin') }}">
+  {% elif _brand.logo %}
+  <img class="brand-logo" src="{{ _brand.logo }}" alt="{{ _brand.name or _('Admin') }}">
+  {% else %}
+  <span class="brand-name">{{ _brand.name or _("Admin") }}</span>
+  {% endif %}
+  {% if _brand.name %}<span class="brand-badge">{{ _("Admin") }}</span>{% endif %}
+</a>

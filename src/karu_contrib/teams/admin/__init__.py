@@ -41,11 +41,18 @@ def teams_pages(*, teams: bool = True, roles: bool = True) -> tuple[AdminPages, 
                 name=TEAMS_PAGES,
                 label=gettext_noop("Teams"),
                 routes=team_routes,
+                group="records",
+                icon="person",
                 tenant_names={TeamOwned: Team.name},
             )
         )
     if roles:
         found.append(
-            AdminPages(name=ROLES_PAGES, label=gettext_noop("People and roles"), routes=role_routes)
+            AdminPages(
+                name=ROLES_PAGES,
+                label=gettext_noop("People and roles"),
+                routes=role_routes,
+                icon="users",
+            )
         )
     return tuple(found)

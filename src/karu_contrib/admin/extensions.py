@@ -12,6 +12,7 @@ from karu.routing import Router, compile_router
 from karu.web import Response
 from sqlalchemy.orm import InstrumentedAttribute
 
+from karu_contrib.admin.menu import GROUPS, ICONS, Group, Icon
 from karu_contrib.admin.pages import render
 from karu_contrib.admin.rules import Rule, ability
 from karu_contrib.admin.settings import AddedPages
@@ -67,6 +68,13 @@ class AdminPages:
     """Who may use them, out of those who may use the panel. By default whom ``can_operate``
     lets in. It is asked on every request."""
 
+    group: Group = "control"
+    """Where the menu lists them: with the ``records``, the ``site``, what is ``running`` or what
+    gives ``control``."""
+
+    icon: Icon = "file"
+    """The icon in the menu, by name."""
+
     tenant_names: Mapping[type[Any], InstrumentedAttribute[Any]] = field(
         default_factory=dict[type[Any], InstrumentedAttribute[Any]]
     )
@@ -97,8 +105,14 @@ def checked_pages(
             raise ValueError(f"Two AdminPages are called {one.name!r}: give one another name=.")
         if not one.label:
             raise ValueError(f"AdminPages(name={one.name!r}) needs a label= for the menu.")
+        for option, value, known in (("group", one.group, GROUPS), ("icon", one.icon, ICONS)):
+            if value not in known:
+                raise ValueError(
+                    f"AdminPages(name={one.name!r}, {option}={value!r}) is unknown: use one of "
+                    f"{', '.join(known)}."
+                )
         rule = can_operate if one.can_view is None else ability(one.can_view)
-        found[one.name] = AddedPages(one.label, rule)
+        found[one.name] = AddedPages(one.label, rule, one.group, one.icon)
     return found
 
 

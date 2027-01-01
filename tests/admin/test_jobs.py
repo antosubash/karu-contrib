@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from admin_app import Browser, app_options, signed_in
 from karu.queue import JobEnvelope, MemoryDriver, job
+from panel_menu import open_links
 from pydantic import TypeAdapter, ValidationError
 
 from karu_contrib.admin import AdminPackage, anyone
@@ -59,9 +60,8 @@ async def test_a_failed_job_is_listed_and_shown_without_secrets() -> None:
         address = await _fail(client, number=7, api_token="t0ps3cret", national_id="12345")
         page = (await client.get(PAGE)).assert_ok().assert_see(f'href="{address}"')
         page.assert_see_text("1 failed job").assert_see("send_invoice").assert_see("no invoice 7")
-        page.assert_dont_see("hunter2").assert_dont_see("12345").assert_see(
-            'aria-current="page">Jobs'
-        )
+        page.assert_dont_see("hunter2").assert_dont_see("12345")
+        assert open_links(page.text) == {"Jobs": PAGE}
         page = (await client.get(address)).assert_ok().assert_see("no invoice 7")
         page.assert_see("&#34;number&#34;: 7")
         page.assert_see_text_in_order(["Error", "ValueError: no invoice 7", "Traceback"])

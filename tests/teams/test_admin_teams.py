@@ -10,6 +10,7 @@ import pytest
 import sqlalchemy as sa
 from karu import db
 from panel_app import history, open_panel, panel_options
+from panel_menu import open_links
 from teams_app import Browser, User, about, add_user
 from teams_models import add_project, delete_user
 
@@ -55,7 +56,7 @@ async def test_the_list_finds_teams_by_name_and_slug(client: Browser) -> None:
     shown = (await client.get("/admin/teams")).assert_ok()
     shown.assert_see_text_in_order(["Acme", acme.slug, "2"])
     shown.assert_see_text_in_order(["Bolt_100%", other.slug, "1"])
-    shown.assert_see('<a href="/admin/teams" aria-current="page">Teams</a>')
+    assert open_links(shown.text) == {"Teams": "/admin/teams"}
     for term, found in (("acm", True), (acme.slug[-8:], True), ("_", False), ("%25", False)):
         page = (await client.get(f"/admin/teams?q={term}")).assert_ok()
         assert (acme.slug in page.text) is found, term

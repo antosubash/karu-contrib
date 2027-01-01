@@ -87,5 +87,6 @@ def monitor_admin_pages(
             label=label,
             routes=_monitor_admin_routes,
             can_view=can_view,
+            icon="pulse",
         ),
     )

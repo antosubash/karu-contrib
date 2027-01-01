@@ -94,8 +94,6 @@ async def test_workflow_history_table_and_svg_fragment_favicon() -> None:
                 {
                     "menu": [],
                     "can_operate": True,
-                    "has_workflows": True,
-                    "has_features": False,
                     "run": type("Run", (), {"id": "wf-1", "name": "demo", "parent_run_id": None})(),
                     "row": type("Row", (), {"status": "done", "waits_for": "", "error": ""})(),
                     "parent_url": None,
