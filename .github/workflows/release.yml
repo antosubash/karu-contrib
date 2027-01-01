@@ -212,7 +212,8 @@ jobs:
       - name: Smoke-test built wheel in isolated venv
         run: |
           uv venv /tmp/karu-contrib-smoke
-          uv pip install --python /tmp/karu-contrib-smoke/bin/python "dist/*.whl[all]"
+          wheel=(dist/*.whl)
+          uv pip install --python /tmp/karu-contrib-smoke/bin/python "${wheel[0]}[all]"
           /tmp/karu-contrib-smoke/bin/python -c '
           import importlib.metadata
           from pathlib import Path
