@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
+from karu import require_app
 from karu.auth import Ability
 from karu.brand import Brand, ThemeStylesheet
 from karu.settings import Setting
@@ -19,8 +21,10 @@ __all__ = [
     "ANALYTICS_TRACK_USERS",
     "DEFAULT_IGNORED_PATHS",
     "AnalyticsConfig",
+    "RuntimeSettings",
     "build_runtime_settings",
     "parse_ignored_paths",
+    "read_runtime_settings",
 ]
 
 DEFAULT_IGNORED_PATHS = (
@@ -86,6 +90,7 @@ ANALYTICS_RETENTION_DAYS: Setting[int] = Setting(
 )
 
 
+@lru_cache(maxsize=64)
 def parse_ignored_paths(raw: str) -> tuple[str, ...]:
     """Split a comma-separated list of ignored URL path prefixes."""
     return tuple(part.strip() for part in raw.split(",") if part.strip())
@@ -101,6 +106,45 @@ def build_runtime_settings() -> tuple[Setting[Any], ...]:
         ANALYTICS_TRACK_USERS,
         ANALYTICS_IGNORED_PATHS,
         ANALYTICS_RETENTION_DAYS,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class RuntimeSettings:
+    """Snapshot of live ``analytics.*`` runtime settings read in a single settings lookup."""
+
+    recording: bool = True
+    track_pages: bool = True
+    track_operations: bool = True
+    ignore_bots: bool = True
+    track_users: bool = True
+    ignored_paths: tuple[str, ...] = parse_ignored_paths(DEFAULT_IGNORED_PATHS)
+
+
+_DEFAULT_RUNTIME = RuntimeSettings()
+
+
+async def read_runtime_settings() -> RuntimeSettings:
+    """Read all ``analytics.*`` runtime settings via one cached ``settings.all()`` lookup."""
+    try:
+        values = await require_app("karu_analytics").settings.all()
+    except Exception:
+        return _DEFAULT_RUNTIME
+    if not values:
+        return _DEFAULT_RUNTIME
+    raw_ignored = values.get(ANALYTICS_IGNORED_PATHS.key)
+    ignored = (
+        parse_ignored_paths(str(raw_ignored))
+        if raw_ignored is not None
+        else _DEFAULT_RUNTIME.ignored_paths
+    )
+    return RuntimeSettings(
+        recording=bool(values.get(ANALYTICS_RECORDING.key, True)),
+        track_pages=bool(values.get(ANALYTICS_TRACK_PAGES.key, True)),
+        track_operations=bool(values.get(ANALYTICS_TRACK_OPERATIONS.key, True)),
+        ignore_bots=bool(values.get(ANALYTICS_IGNORE_BOTS.key, True)),
+        track_users=bool(values.get(ANALYTICS_TRACK_USERS.key, True)),
+        ignored_paths=ignored,
     )
 
 
