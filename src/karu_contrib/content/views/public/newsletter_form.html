@@ -1,0 +1,10 @@
+<section class="kc-newsletter-box">
+  <h2>{{ _("Subscribe to the newsletter") }}</h2>
+  <p class="kc-meta">{{ _("Get new updates delivered straight to your inbox.") }}</p>
+  <form method="post" action="{{ newsletter_action }}" class="kc-newsletter-form">
+    <label>{{ _("Email address") }} <input type="email" name="email" required autocomplete="email" placeholder="{{ _('you@example.com') }}"></label>
+    <label>{{ _("Name (optional)") }} <input type="text" name="name" autocomplete="name"></label>
+    <div class="kc-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <button type="submit" class="kc-btn kc-btn-primary">{{ _("Subscribe") }}</button>
+  </form>
+</section>
