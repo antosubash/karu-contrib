@@ -102,7 +102,7 @@ def _labels() -> dict[str, str]:
         "publish_changes": _("Publish changes"),
         "unpublished_changes": _("Unpublished changes"),
         "unpublish": _("Unpublish"),
-        "empty_canvas": _("Drag a component from the left or click one to start building."),
+        "empty_canvas": _("This page is empty. Add a component to start building."),
         "select_block": _("Select a block on the canvas to edit its properties."),
         "add_item": _("Add item"),
         "choose_one": _("Choose…"),

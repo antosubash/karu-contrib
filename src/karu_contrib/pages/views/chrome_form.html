@@ -12,6 +12,6 @@
 </select>
 {% endblock %}
 {% block last %}
-<label class="check"><input type="checkbox" name="is_default" value="1"{% if values.is_default %} checked{% endif %}> {{ _("Set as default for this locale") }}</label>
+<label class="check"><input type="checkbox" name="is_default" value="1"{% if values.is_default %} checked{% endif %}> {{ _("Set as default for this language") }}</label>
 <label class="check"><input type="checkbox" name="starter" value="1"{% if values.starter %} checked{% endif %}> {{ _("Start with a built-in navbar or footer block") }}</label>
 {% endblock %}

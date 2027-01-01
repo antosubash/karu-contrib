@@ -38,6 +38,8 @@ async def test_a_header_made_in_the_builder_shows_on_published_pages(tmp_path: A
         await page.goto(f"{server.url}/builder/new")
         await page.fill("#title", "About")
         await page.click("main form button[type=submit]")
+        # The script fills the list of components, and the buttons work from then on.
+        await page.wait_for_selector("[data-palette-type=text]", state="attached")
         await page.click("#kp-publish-btn")
         await expect(page.locator("#kp-publish-btn")).to_have_text("Unpublish")
 

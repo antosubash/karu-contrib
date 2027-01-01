@@ -73,8 +73,8 @@ msgstr "Escritorio"
 msgid "Draft"
 msgstr "Borrador"
 
-msgid "Drag a component from the left or click one to start building."
-msgstr "Arrastra un componente desde la izquierda o haz clic en uno para empezar."
+msgid "This page is empty. Add a component to start building."
+msgstr "Esta página está vacía. Añade un componente para empezar."
 
 msgid "Drag to reorder"
 msgstr "Arrastra para reordenar"
@@ -1090,8 +1090,8 @@ msgstr "Descartarlos"
 msgid "Name it, then build it in the visual editor."
 msgstr "Ponle nombre y constrúyela en el editor visual."
 
-msgid "Pages find this section by its slug. A new slug removes it from pages that use the old one."
-msgstr "Las páginas encuentran esta sección por su slug. Un slug nuevo la quita de las páginas que usan el anterior."
+msgid "Pages find this section by its address name. A new one removes it from pages that use the old one."
+msgstr "Las páginas encuentran esta sección por su nombre en la dirección. Uno nuevo la quita de las páginas que usan el anterior."
 
 msgid "Restore my changes"
 msgstr "Recuperar mis cambios"
@@ -1234,11 +1234,11 @@ msgstr "Añade columnas de menú del pie en el panel de ajustes."
 msgid "Add link"
 msgstr "Añadir enlace"
 
-msgid "Another header or footer already uses this slug in this locale."
-msgstr "Otro encabezado o pie ya usa este slug en este idioma."
+msgid "Another header or footer already uses this address name in this language."
+msgstr "Otro encabezado o pie ya usa este nombre en la dirección en este idioma."
 
-msgid "Another menu already uses this slug in this locale."
-msgstr "Otro menú ya usa este slug en este idioma."
+msgid "Another menu already uses this address name in this language."
+msgstr "Otro menú ya usa este nombre en la dirección en este idioma."
 
 msgid "App brand"
 msgstr "Marca de la aplicación"
@@ -1486,7 +1486,7 @@ msgstr "Al guardar se actualizan todas las páginas que usan este encabezado."
 msgid "Secondary button URL"
 msgstr "URL del botón secundario"
 
-msgid "Set as default for this locale"
+msgid "Set as default for this language"
 msgstr "Establecer como predeterminado para este idioma"
 
 msgid "Site default"
@@ -2018,3 +2018,12 @@ msgstr "Los botones de arriba crean uno, que luego diseñas en el editor."
 
 msgid "Title or address"
 msgstr "Título o dirección"
+
+msgid "Order"
+msgstr "Orden"
+
+msgid "Selected block"
+msgstr "Bloque seleccionado"
+
+msgid "Tools"
+msgstr "Herramientas"
