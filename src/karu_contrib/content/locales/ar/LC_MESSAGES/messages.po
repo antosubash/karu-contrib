@@ -27,9 +27,6 @@ msgstr "كل المحتويات"
 msgid "All issues"
 msgstr "كل الأعداد"
 
-msgid "All statuses"
-msgstr "كل الحالات"
-
 msgid "Atom"
 msgstr "Atom"
 
@@ -264,9 +261,6 @@ msgstr "إزالة"
 msgid "Save"
 msgstr "حفظ"
 
-msgid "Save & Publish"
-msgstr "حفظ ونشر"
-
 msgid "Save draft"
 msgstr "حفظ المسودة"
 
@@ -303,9 +297,6 @@ msgstr "أُرسل {sent} من {total} (فشل {failed})."
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
-msgid "Sign in to Content Studio"
-msgstr "تسجيل الدخول إلى استوديو المحتوى"
-
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
@@ -317,9 +308,6 @@ msgstr "الحالة"
 
 msgid "Stay signed in"
 msgstr "أبقني مسجلًا"
-
-msgid "Studio navigation"
-msgstr "التنقل في الاستوديو"
 
 msgid "Subject"
 msgstr "عنوان الرسالة"
@@ -479,9 +467,6 @@ msgstr "قبل الاستعادة"
 
 msgid "Snapshots"
 msgstr "اللقطات"
-
-msgid "Snapshots & Rollback"
-msgstr "اللقطات والاستعادة"
 
 msgid "Automatic point-in-time backups taken before edits, publishes, deletes, syncs, and restores. Restoring always takes a safety snapshot first."
 msgstr "نسخ احتياطية تلقائية تؤخذ قبل التعديل والنشر والحذف والمزامنة والاستعادة. وتؤخذ دائمًا لقطة أمان قبل أي استعادة."
@@ -842,3 +827,45 @@ msgstr "لم يُنشر بعد"
 
 msgid "If the button doesn't work, open this address:"
 msgstr "إذا لم يعمل الزر، فافتح هذا العنوان:"
+
+msgid "Write"
+msgstr "الكتابة"
+
+msgid "Issues"
+msgstr "الأعداد"
+
+msgid "Site"
+msgstr "الموقع"
+
+msgid "Address and time"
+msgstr "العنوان والوقت"
+
+msgid "Picture and summary"
+msgstr "الصورة والملخص"
+
+msgid "Tags and language"
+msgstr "الوسوم واللغة"
+
+msgid "More actions"
+msgstr "إجراءات أخرى"
+
+msgid "Mail programs show it after the subject."
+msgstr "تعرضه برامج البريد بعد الموضوع."
+
+msgid "No entries yet. The button above makes the first one."
+msgstr "لا محتوى بعد. الزر في الأعلى ينشئ أول محتوى."
+
+msgid "No newsletter issues yet. The button above makes the first one."
+msgstr "لا أعداد للنشرة بعد. الزر في الأعلى ينشئ العدد الأول."
+
+msgid "No snapshots yet. The first one is taken when an entry changes."
+msgstr "لا لقطات بعد. تُؤخذ الأولى عند تغيير محتوى."
+
+msgid "No snapshots match."
+msgstr "لا توجد لقطات مطابقة."
+
+msgid "No subscribers yet. Add the first one above, or put the sign-up form on a page."
+msgstr "لا مشتركين بعد. أضف الأول في الأعلى، أو ضع نموذج الاشتراك في صفحة."
+
+msgid "No tags yet. Add the first one above, or type it in an entry."
+msgstr "لا وسوم بعد. أضف الأول في الأعلى، أو اكتبه في محتوى."

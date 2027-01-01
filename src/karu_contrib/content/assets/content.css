@@ -1,4 +1,4 @@
-/* karu-content, without scripts. Colors, corners and fonts come from the app's brand
+/* The public pages, without scripts. The studio has studio.css. Colors, corners and fonts come from the app's brand
    (/_karu/theme.css); the values behind the commas are for a layout of your own without it. */
 :root {
   color-scheme: var(--karu-color-scheme, light dark);
@@ -43,8 +43,6 @@ input, select, textarea { font: inherit; }
 }
 .kc-container { max-width: 960px; }
 .kc-narrow { max-width: 740px; }
-/* The studio's header has the nav and up to four buttons: room for one row on a laptop. */
-.kc-header .kc-wide { max-width: 1360px; }
 
 .kc-header {
   border-bottom: 1px solid var(--kc-border);
@@ -67,18 +65,6 @@ input, select, textarea { font: inherit; }
 .kc-skip:focus { clip-path: none; width: auto; height: auto; z-index: 60; padding: 0.5rem 1rem; background: var(--kc-surface); }
 .kc-alert { padding: 0.65rem 0.9rem; margin-bottom: 1rem; border: 1px solid var(--kc-border); border-radius: var(--kc-radius); background: var(--kc-surface); }
 .kc-alert-ok { border-color: var(--kc-success); }
-.kc-alert-error { border-color: var(--kc-danger); }
-.kc-alert[data-kc-found] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 0.75rem;
-}
-.kc-alert[hidden] { display: none; }
-
-/* Reached by the Enter key alone. */
-.kc-default-submit { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 
 .kc-main { padding: 2rem 0 max(3.5rem, env(safe-area-inset-bottom, 0px)); }
 .kc-toolbar {
@@ -117,20 +103,6 @@ input, select, textarea { font: inherit; }
 .kc-languages { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; font-size: 0.85rem; margin-bottom: 1rem; }
 .kc-languages a[aria-current] { font-weight: 600; text-decoration: none; color: inherit; }
 .kc-meta { font-size: 0.85rem; color: var(--kc-muted); margin-bottom: 0.5rem; }
-.kc-muted { color: var(--kc-muted); font-size: 0.85rem; }
-.kc-section { margin-bottom: 1.5rem; }
-.kc-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: 0.75rem; }
-.kc-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  border: 1px solid var(--kc-border);
-  color: var(--kc-muted);
-}
-.kc-badge-published { border-color: var(--kc-success); color: var(--kc-success); }
-.kc-badge-draft { border-color: var(--kc-border); color: var(--kc-muted); }
 
 .kc-prose pre {
   padding: 1rem;
@@ -161,17 +133,7 @@ input, select, textarea { font: inherit; }
 .kc-field-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--kc-muted); }
 .kc-field-value { font-weight: 600; margin-top: 0.15rem; }
 
-.kc-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-.kc-table th, .kc-table td {
-  text-align: start;
-  padding: 0.65rem 0.6rem;
-  border-bottom: 1px solid var(--kc-border);
-}
-.kc-table th { color: var(--kc-muted); font-weight: 600; }
-
-.kc-form-group { margin-bottom: 1rem; }
-.kc-form-group label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
-.kc-input, .kc-textarea, .kc-select {
+.kc-input {
   width: 100%;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--kc-field-border);
@@ -180,15 +142,6 @@ input, select, textarea { font: inherit; }
   color: var(--kc-text);
   font: inherit;
 }
-.kc-textarea { min-height: 160px; font-family: var(--karu-font-mono, ui-monospace, monospace); }
-.kc-form-group.kc-check { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
-.kc-check label { margin: 0; order: 1; }
-.kc-check input { width: 1.25rem; height: 1.25rem; }
-.kc-form-group > [data-kc-media-open] { margin-bottom: 0.5rem; }
-.kc-error { color: var(--kc-danger); font-size: 0.85rem; margin-top: 0.25rem; }
-.kc-form-group:has(.kc-error) input,
-.kc-form-group:has(.kc-error) textarea,
-.kc-form-group:has(.kc-error) select { border-color: var(--kc-danger); }
 
 .kc-btn {
   display: inline-flex;
@@ -205,9 +158,6 @@ input, select, textarea { font: inherit; }
   cursor: pointer;
 }
 .kc-btn-primary { background: var(--kc-accent); color: var(--kc-accent-contrast); border-color: var(--kc-accent); }
-.kc-btn-danger { color: var(--kc-danger); border-color: var(--kc-danger); background: transparent; }
-.kc-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-.kc-inline-form { display: inline; }
 
 .kc-newsletter-box {
   margin-top: 2.5rem;
@@ -230,39 +180,12 @@ input, select, textarea { font: inherit; }
 /* The spam trap, out of sight without moving off the page: far to the left, a right-to-left page
    could be scrolled to it. */
 .kc-hp { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-.kc-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.kc-filters > .kc-input, .kc-filters > .kc-select { width: auto; flex: 1 1 12rem; max-width: 100%; }
+
 /* The box and its button stay on one line where there is room, and wrap on narrow screens. */
 .kc-search { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1 1 18rem; max-width: 30rem; }
 .kc-search .kc-input { flex: 1 1 13rem; min-width: min(13rem, 100%); }
 .kc-pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
 
-@media (min-width: 60.01rem) {
-  .kc-table .kc-actions { flex-wrap: nowrap; }
-}
-
-/* A wide table scrolls by itself, and the page doesn't. */
-@media (max-width: 60rem) {
-  .kc-table { display: block; overflow-x: auto; }
-}
-/* A long title breaks, where other cells keep their words whole. */
-.kc-table td:first-child { overflow-wrap: anywhere; }
-
-/* On a narrow screen each row of a stacked list is a card, so that no button is cut off. */
-@media (max-width: 60rem) {
-  .kc-stack, .kc-stack tbody, .kc-stack tr, .kc-stack td { display: block; width: 100%; }
-  .kc-stack thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .kc-stack tr {
-    border: 1px solid var(--kc-border);
-    border-radius: var(--kc-radius);
-    background: var(--kc-surface);
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.75rem;
-  }
-  .kc-stack td { border: 0; padding: 0.2rem 0; }
-  .kc-stack td:empty { display: none; }
-  .kc-stack td[data-label]::before { content: attr(data-label) ": "; color: var(--kc-muted); font-weight: 600; }
-}
 @media (max-width: 30rem) {
   .kc-header .kc-nav { gap: 0.5rem; font-size: 0.875rem; }
 }
@@ -279,14 +202,10 @@ input, select, textarea { font: inherit; }
   input:not([type="checkbox"], [type="radio"], [type="hidden"]), select { min-height: 2.75rem; }
 }
 
-/* Pictures and tables of Markdown, and the studio's picture picker. */
+/* Pictures and tables of Markdown. */
 .kc-prose img { max-width: 100%; height: auto; }
 .kc-prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .kc-prose th, .kc-prose td { text-align: start; border: 1px solid var(--kc-border); padding: 0.35rem 0.6rem; }
-.kc-media { width: min(40rem, calc(100vw - 2rem)); background: var(--kc-surface); color: var(--kc-text); border: 1px solid var(--kc-border); border-radius: var(--kc-radius); }
-.kc-media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; }
-.kc-media-grid button { padding: 0; border: 1px solid var(--kc-border); background: none; cursor: pointer; }
-.kc-media-grid img { display: block; width: 100%; height: 6rem; object-fit: cover; }
 
 .kc-back-arrow::before { content: "←"; }
 .kc-back-arrow:dir(rtl)::before { content: "→"; }

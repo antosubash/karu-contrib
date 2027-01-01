@@ -24,11 +24,13 @@ type Icon = Literal[
     "jobs",
     "link",
     "log",
+    "mail",
     "page",
     "pen",
     "person",
     "pulse",
     "swap",
+    "tag",
     "users",
 ]
 """The icons of ``views/parts.html`` that stand for a page."""

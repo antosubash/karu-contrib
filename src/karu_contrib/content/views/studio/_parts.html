@@ -1,0 +1,58 @@
+{# What several pages of the studio show in the same way. #}
+{% from "content_frame::parts" import icon %}
+
+{% macro back_link(url, label) %}<p class="crumb"><a href="{{ url }}">{{ icon("back") }}{{ label }}</a></p>{% endmacro %}
+
+{# Nothing to list. "all" is where the list without its filters is. #}
+{% macro nothing(text, all="") %}
+<div class="nothing">
+  <p>{{ text }}</p>
+  {% if all %}<p><a class="button quiet" href="{{ all }}">{{ _("Show all") }}</a></p>{% endif %}
+</div>
+{% endmacro %}
+
+{# The state of an entry in the editor's words. #}
+{% macro entry_status(entry) %}
+{% if not entry.is_published and entry.publish_at %}<span class="pill warn">{{ _("Scheduled for {when}").format(when=entry.publish_at|strftime("%Y-%m-%d %H:%M %Z")) }}</span>
+{% elif entry.is_published %}<span class="pill good">{{ _("Published") }}</span>
+{% else %}<span class="pill">{{ _("Draft") }}</span>{% endif %}
+{% endmacro %}
+
+{# The state of an issue in the editor's words. #}
+{% macro issue_status(issue) %}
+{% if issue.status == "draft" %}<span class="pill">{{ _("Draft") }}</span>
+{% elif issue.status == "sending" %}<span class="pill warn">{{ _("Sending") }}</span>
+{% elif issue.failed_count and not issue.sent_count %}<span class="pill bad">{{ _("Failed") }}</span>
+{% else %}<span class="pill good">{{ _("Sent") }}</span>{% endif %}
+{% endmacro %}
+
+{# What ties a field to its hint and its problem. #}
+{% macro described(id, problem="", hint="") %}{% if problem or hint %} aria-describedby="{% if problem %}{{ id }}-problem{% endif %}{% if hint %} {{ id }}-hint{% endif %}"{% endif %}{% if problem %} aria-invalid="true"{% endif %}{% endmacro %}
+
+{% macro under(id, problem="", hint="") %}
+{% if problem %}<p class="wrong" id="{{ id }}-problem">{{ problem }}</p>{% endif %}
+{% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+{% endmacro %}
+
+{# A field of one line, with its label above and its problem below. Other attributes go in as named. #}
+{% macro field(name, label, value, problem="", hint="", type="text", required=False, placeholder="", maxlength=none, list="") %}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if required %} required{% endif %}{{ described(name, problem, hint) }}>
+{{ under(name, problem, hint) }}
+{% endmacro %}
+
+{# A search with its button, which keeps the other filters. #}
+{% macro search(action, value, label, kept={}) %}
+<form class="search" role="search" method="get" action="{{ action }}">
+  {% for name, text in kept.items() if text %}<input type="hidden" name="{{ name }}" value="{{ text }}">{% endfor %}
+  <input type="search" name="q" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}">
+  <button class="quiet" type="submit">{{ icon("search") }}{{ _("Search") }}</button>
+</form>
+{% endmacro %}
+
+{# Lists to choose from: the address, the name and whether it is the open one. #}
+{% macro kinds(label, links) %}
+<nav class="kinds" aria-label="{{ label }}">
+  {% for url, text, open in links %}<a href="{{ url }}"{% if open %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}
+</nav>
+{% endmacro %}

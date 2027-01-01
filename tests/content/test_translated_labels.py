@@ -89,7 +89,7 @@ async def test_the_studio_shows_translated_names(tmp_path: Path) -> None:
         german = {"accept-language": "de"}
 
         index = (await client.get("/content-studio", headers=german)).assert_ok()
-        index.assert_see("Städteführer").assert_see("Städteführung")
+        index.assert_see("Städteführung")
         form = await client.get("/content-studio/entries/new?collection=guides", headers=german)
         form.assert_ok()
         for text in ("Städteführer", "Gegend", "Europa", "Ort *", 'placeholder="Nenne einen Ort"'):

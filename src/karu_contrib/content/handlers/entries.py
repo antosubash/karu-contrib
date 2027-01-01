@@ -31,6 +31,7 @@ from karu_contrib.content.events import EntryDeleted, EntryPublished, EntryUpdat
 from karu_contrib.content.languages import read_locale, translations_of, used_locales
 from karu_contrib.content.markdown import estimate_reading_minutes
 from karu_contrib.content.media import media_context
+from karu_contrib.content.menu import menu_groups, menu_shortcuts
 from karu_contrib.content.models import ContentEntry, ContentEntryTag, ContentTag
 from karu_contrib.content.newsletter import create_issue_from_entry
 from karu_contrib.content.publishing import publish_entry, unpublish_entry
@@ -52,6 +53,8 @@ _PER_PAGE = 50
 def _studio_nav(request: Request, active: str) -> dict[str, Any]:
     app = request.app
     settings = services_of(Settings)
+    admin_url = admin_path(request)
+    groups = menu_groups(app, newsletter=settings.enable_newsletter, admin_url=admin_url)
     return {
         "active_nav": active,
         "editor_id": _actor_info()[0],
@@ -60,9 +63,8 @@ def _studio_nav(request: Request, active: str) -> dict[str, Any]:
         "timezone": str(app.config.app.timezone),
         "collections": settings.collections,
         "enable_newsletter": settings.enable_newsletter,
-        "admin_url": admin_path(request),
-        "has_pages": app.urls.has("pages.index"),
-        "pages_url": app.urls.route_path("pages.index") if app.urls.has("pages.index") else None,
+        "menu_groups": groups,
+        "menu_shortcuts": menu_shortcuts(groups),
         "brand": settings.brand_of(app),
     }
 

@@ -1,0 +1,23 @@
+{# The fields that the collection of the entry adds. #}
+{% from "content::studio/_parts" import described, field, under with context %}
+{% for f in collection.fields %}
+{% set id, value, problem = "field_" ~ f.name, field_values.get(f.name, f.default), errors.get("field_" ~ f.name) %}
+{% set label = _(f.label) ~ (" *" if f.required else "") %}
+{% if f.kind == "textarea" %}
+<label for="{{ id }}">{{ label }}</label>
+<textarea id="{{ id }}" name="{{ id }}"{{ described(id, problem) }}>{{ value }}</textarea>
+{{ under(id, problem) }}
+{% elif f.kind == "select" %}
+<label for="{{ id }}">{{ label }}</label>
+<select id="{{ id }}" name="{{ id }}"{{ described(id, problem) }}>
+  <option value="">{{ _("Select...") }}</option>
+  {% for option, text in f.options %}<option value="{{ option }}"{% if value == option %} selected{% endif %}>{{ _(text) if text else option }}</option>{% endfor %}
+</select>
+{{ under(id, problem) }}
+{% elif f.kind == "checkbox" %}
+<label class="check"><input id="{{ id }}" type="checkbox" name="{{ id }}" value="1"{% if value %} checked{% endif %}{{ described(id, problem) }}> {{ label }}</label>
+{{ under(id, problem) }}
+{% else %}
+{{ field(id, label, value, problem, type=f.kind if f.kind in ("number", "url") else "text", placeholder=_(f.placeholder) if f.placeholder else "") }}
+{% endif %}
+{% endfor %}
