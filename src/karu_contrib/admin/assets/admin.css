@@ -592,7 +592,7 @@ tbody td.confirm { display: block; text-align: start; }
 .rows tbody .open a:focus-visible::after { outline: 3px solid var(--karu-focus); outline-offset: -3px; }
 .rows tbody td.extra { display: none; }
 /* Another record that the row names stays a link of its own, above the one of the row. */
-.rows tbody td:not(.open) a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 2rem; padding-inline: .25rem; }
+.rows tbody td:not(.open) a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 2rem; }
 
 .pages { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-start: 1rem; }
 .pages a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; }
