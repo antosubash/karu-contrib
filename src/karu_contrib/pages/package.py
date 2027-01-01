@@ -14,6 +14,7 @@ from karu.rate import Throttle
 from karu.schedule import Schedule
 from karu.session import StartSession
 
+from karu_contrib._frame import add_frame
 from karu_contrib.pages.blocks import is_valid_locale, normalize_locale
 from karu_contrib.pages.builder import PageBuilder, extend
 from karu_contrib.pages.builtins import builtin_components
@@ -207,6 +208,7 @@ class PagesPackage:
             ScheduleRunPagesCommand(),
         )
         r.schedule(_register_schedule)
+        add_frame(r, "pages")
         r.views("pages", _HERE / "views")
         r.vendor_assets("pages", _HERE / "assets")
         r.translations(_HERE / "locales")

@@ -1,16 +1,17 @@
-{% extends "pages::page" %}
+{% extends "pages::layout" %}
 {% block title %}{{ _("No access") }}{% endblock %}
 {% block body %}
-<main id="content" class="kp-auth-card">
+<main id="content" class="card">
   <h1>{{ _("No access") }}</h1>
   {% if auth_user() %}
   <p>{{ _("Your account can't use the page builder. Ask an administrator, or sign in with another account.") }}</p>
   <form method="post" data-pwa-logout action="{{ route_path('pages.logout') }}">
     {{ csrf_field() }}
-    <button type="submit" class="kp-ui-btn kp-ui-btn-primary kp-full">{{ _("Sign out") }}</button>
+    <button type="submit">{{ _("Sign out") }}</button>
   </form>
   {% else %}
-  <p><a href="{{ route_path('pages.login') }}">{{ _("Sign in") }}</a></p>
+  <p><a class="button" href="{{ route_path('pages.login') }}">{{ _("Sign in") }}</a></p>
   {% endif %}
+  <p class="card-foot"><a href="/">{{ _("Back to site") }}</a></p>
 </main>
 {% endblock %}

@@ -1,25 +1,21 @@
-{% extends "pages::page" %}
+{% extends "pages::layout" %}
 {% block title %}{{ _("Sign in") }}{% endblock %}
 {% block body %}
-<main id="content" class="kp-auth-card">
-  <h1>{{ _("Page Builder") }}</h1>
-  <p class="kp-muted">{{ _("Sign in with your account to build and publish pages.") }}</p>
-  {% if error("email") %}<p class="kp-alert kp-alert-error" role="alert" id="email-error">{{ error("email") }}</p>{% endif %}
+<main id="content" class="card">
+  <p class="card-brand"><span class="brand-name">{{ brand.name or _("Page Builder") }}</span>{% if brand.name %}<span class="brand-badge">{{ _("Page Builder") }}</span>{% endif %}</p>
+  <h1>{{ _("Sign in") }}</h1>
   <form method="post" action="{{ route_path('pages.login.store') }}">
     {{ csrf_field() }}
+    {% set problem = error("email") or error("password") %}
+    {% if problem %}<p class="problem" id="problem" role="alert">{{ problem }}</p>{% endif %}
     <label for="email">{{ _("Email") }}</label>
-    <input id="email"{% if error("email") %} aria-invalid="true" aria-describedby="email-error"{% endif %} name="email" type="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
+    <input id="email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus value="{{ old('email') }}"{% if problem %} aria-invalid="true" aria-describedby="problem"{% endif %}>
     <label for="password">{{ _("Password") }}</label>
-    <input id="password" name="password" type="password" required autocomplete="current-password">
-    {% if can_stay %}
-    <label class="kp-check">
-      <input type="checkbox" name="remember" value="1">
-      <span>{{ _("Stay signed in") }}</span>
-    </label>
-    {% endif %}
-    <button type="submit" class="kp-ui-btn kp-ui-btn-primary kp-full">{{ _("Sign in") }}</button>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    {% if can_stay %}<label class="check"><input name="remember" type="checkbox" value="1"> {{ _("Stay signed in") }}</label>{% endif %}
+    <button type="submit">{{ _("Sign in") }}</button>
   </form>
   {# An installed app has no back button. #}
-  <p><a class="kp-brand" href="/">{{ _("Back to site") }}</a></p>
+  <p class="card-foot"><a href="/">{{ _("Back to site") }}</a></p>
 </main>
 {% endblock %}

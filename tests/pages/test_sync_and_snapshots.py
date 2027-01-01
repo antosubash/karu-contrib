@@ -426,7 +426,7 @@ async def test_web_ui_export_import_dry_run_and_snapshots_pages() -> None:
 
         # Dry-run preview via Web UI
         import_page = await client.get("/builder/import")
-        import_page.assert_ok().assert_see("Import and export pages")
+        import_page.assert_ok().assert_see("Preview changes")
         csrf = _csrf(import_page.text)
 
         preview_resp = await client.post(

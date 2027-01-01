@@ -1,6 +1,6 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import back_link, described, entry_status, field, under with context %}
+{% from "content_frame::parts" import back_link, described, field, icon, under %}
+{% from "content::studio/_parts" import entry_status with context %}
 {% block title %}{{ entry.title if entry else _("New {name}").format(name=collection.singular_label) }}{% endblock %}
 {% block shortcuts %}{% endblock %}
 {% block heading %}

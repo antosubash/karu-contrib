@@ -55,9 +55,6 @@ msgstr "Crear y abrir el editor"
 msgid "Create your first page"
 msgstr "Crea tu primera página"
 
-msgid "Create, arrange, and publish pages with drag-and-drop components."
-msgstr "Crea, organiza y publica páginas con componentes de arrastrar y soltar."
-
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -105,12 +102,6 @@ msgstr "Filtrar por estado"
 
 msgid "Filter components"
 msgstr "Filtrar componentes"
-
-msgid "Filter components…"
-msgstr "Filtrar componentes…"
-
-msgid "Give your page a title and choose a starting layout."
-msgstr "Dale un título a tu página y elige una plantilla inicial."
 
 msgid "Heading, story paragraphs, and key stats."
 msgstr "Encabezado, párrafos de historia y estadísticas clave."
@@ -162,9 +153,6 @@ msgstr "Constructor de páginas"
 
 msgid "Page builder sign-in requires Options(users=...) on the app."
 msgstr "El inicio de sesión del constructor requiere Options(users=...) en la app."
-
-msgid "Page canvas"
-msgstr "Lienzo de página"
 
 msgid "Page created. Drag components to build it."
 msgstr "Página creada. Arrastra componentes para construirla."
@@ -220,12 +208,6 @@ msgstr "Guardando…"
 msgid "Search"
 msgstr "Buscar"
 
-msgid "Search pages"
-msgstr "Buscar páginas"
-
-msgid "Search title or slug…"
-msgstr "Buscar título o slug…"
-
 msgid "Select a block on the canvas to edit its properties."
 msgstr "Selecciona un bloque en el lienzo para editar sus propiedades."
 
@@ -234,9 +216,6 @@ msgstr "Breve resumen mostrado en los resultados de búsqueda"
 
 msgid "Sign in"
 msgstr "Iniciar sesión"
-
-msgid "Sign in with your account to build and publish pages."
-msgstr "Inicia sesión con tu cuenta para crear y publicar páginas."
 
 msgid "Sign out"
 msgstr "Cerrar sesión"
@@ -294,9 +273,6 @@ msgstr "Usa letras, números y guiones para el slug."
 
 msgid "View live"
 msgstr "Ver publicada"
-
-msgid "Viewport size"
-msgstr "Tamaño de pantalla"
 
 msgid "Your account can't use the page builder. Ask an administrator, or sign in with another account."
 msgstr "Tu cuenta no puede usar el constructor de páginas. Pide acceso a un administrador o inicia sesión con otra cuenta."
@@ -694,12 +670,6 @@ msgstr "Exportar página en JSON"
 msgid "Filter"
 msgstr "Filtrar"
 
-msgid "Filter by slug"
-msgstr "Filtrar por slug"
-
-msgid "Filter by slug…"
-msgstr "Filtrar por slug…"
-
 msgid "History"
 msgstr "Historial"
 
@@ -717,9 +687,6 @@ msgstr "Todavía no hay instantáneas"
 
 msgid "No snapshots yet. Every save, publish, and import creates one."
 msgstr "Todavía no hay instantáneas. Cada guardado, publicación e importación crea una."
-
-msgid "Optional note…"
-msgstr "Nota opcional…"
 
 msgid "Page deleted. A backup snapshot was saved in Snapshots."
 msgstr "Página eliminada. Se guardó una instantánea de respaldo en Instantáneas."
@@ -745,9 +712,6 @@ msgstr "Restaurada desde la instantánea"
 msgid "Restoring…"
 msgstr "Restaurando…"
 
-msgid "Save snapshot"
-msgstr "Guardar instantánea"
-
 msgid "Skipped:"
 msgstr "Omitidas:"
 
@@ -757,9 +721,6 @@ msgstr "Slug"
 msgid "Snapshot all pages"
 msgstr "Crear instantánea de todas las páginas"
 
-msgid "Snapshot note"
-msgstr "Nota de instantánea"
-
 msgid "Snapshot saved"
 msgstr "Instantánea guardada"
 
@@ -768,9 +729,6 @@ msgstr "Instantánea guardada."
 
 msgid "Snapshots"
 msgstr "Instantáneas"
-
-msgid "Snapshots are captured automatically before edits, publishes, deletes, and imports."
-msgstr "Las instantáneas se capturan automáticamente antes de editar, publicar, eliminar e importar."
 
 msgid "There are no pages to snapshot yet."
 msgstr "Todavía no hay páginas para crear instantáneas."
@@ -834,9 +792,6 @@ msgstr "Copiar enlace de vista previa (48 h)"
 
 msgid "Create a shared announcement bar, footer, or CTA to reuse across pages."
 msgstr "Crea una barra de anuncios, pie o llamada a la acción compartida para reutilizar."
-
-msgid "Create synced section"
-msgstr "Crear sección sincronizada"
 
 msgid "Delete this image permanently?"
 msgstr "¿Eliminar esta imagen permanentemente?"
@@ -916,9 +871,6 @@ msgstr "Texto largo"
 msgid "Media Library"
 msgstr "Biblioteca de medios"
 
-msgid "Messages and leads submitted through Contact form blocks."
-msgstr "Mensajes y contactos enviados desde bloques de formulario."
-
 msgid "Name"
 msgstr "Nombre"
 
@@ -952,9 +904,6 @@ msgstr "Sustitución opcional"
 msgid "Outline"
 msgstr "Contorno"
 
-msgid "Pagination"
-msgstr "Paginación"
-
 msgid "Paste a YouTube, Vimeo, Loom, or MP4/WebM video URL in the settings panel"
 msgstr "Pega una URL de YouTube, Vimeo, Loom o MP4/WebM en el panel de ajustes"
 
@@ -963,9 +912,6 @@ msgstr "Elige una sección sincronizada en el panel de ajustes para mostrar sus 
 
 msgid "Preview link copied to clipboard"
 msgstr "Enlace de vista previa copiado"
-
-msgid "Previous"
-msgstr "Anterior"
 
 msgid "Primary"
 msgstr "Primario"
@@ -990,9 +936,6 @@ msgstr "Rehacer (Ctrl+Shift+Z)"
 
 msgid "Required"
 msgstr "Obligatorio"
-
-msgid "Reusable block groups embedded by slug; editing one updates every page."
-msgstr "Grupos de bloques reutilizables por slug; editar uno actualiza todas las páginas."
 
 msgid "Rich text"
 msgstr "Texto enriquecido"
@@ -1089,12 +1032,6 @@ msgstr "Cambios sin publicar"
 
 msgid "Upload"
 msgstr "Subir"
-
-msgid "Upload PNG, JPEG, GIF, or WebP images to reuse across any page."
-msgstr "Sube imágenes PNG, JPEG, GIF o WebP para reutilizarlas en cualquier página."
-
-msgid "Upload an image above or from any Image block inside the Studio."
-msgstr "Sube una imagen arriba o desde cualquier bloque de Imagen en el editor."
 
 msgid "Upload image"
 msgstr "Subir imagen"
@@ -1282,15 +1219,6 @@ msgstr "Crear cabecera del sitio"
 msgid "Create site footer"
 msgstr "Crear pie del sitio"
 
-msgid "CSRF-protected contact or lead capture form with stored submissions."
-msgstr "Formulario de contacto o captación protegido con CSRF y envíos guardados."
-
-msgid "Schedule publish (UTC)"
-msgstr "Programar publicación (UTC)"
-
-msgid "Schedule unpublish (UTC)"
-msgstr "Programar despublicación (UTC)"
-
 msgid "+ Sublink"
 msgstr "+ Subenlace"
 
@@ -1327,9 +1255,6 @@ msgstr "Enlace de la marca"
 msgid "Brand name override"
 msgstr "Nombre de marca alternativo"
 
-msgid "Build reusable site headers and footers visually. Each page can inherit the default, pick a variant, or hide them."
-msgstr "Diseña encabezados y pies reutilizables de forma visual. Cada página puede heredar el predeterminado, elegir una variante u ocultarlos."
-
 msgid "Centered"
 msgstr "Centrado"
 
@@ -1348,20 +1273,8 @@ msgstr "Derechos de autor"
 msgid "Create & add links"
 msgstr "Crear y añadir enlaces"
 
-msgid "Create a default header or footer and design it in the visual Studio."
-msgstr "Crea un encabezado o pie predeterminado y diséñalo en el editor visual."
-
 msgid "Create a main navbar menu or footer link columns to attach to your headers and footers."
 msgstr "Crea un menú principal o columnas de enlaces para tus encabezados y pies."
-
-msgid "Create footer"
-msgstr "Crear pie de página"
-
-msgid "Create header"
-msgstr "Crear encabezado"
-
-msgid "Create menu"
-msgstr "Crear menú"
 
 msgid "Custom"
 msgstr "Personalizado"
@@ -1552,9 +1465,6 @@ msgstr "Región"
 msgid "Responsive header bar with brand logo, menu links, dropdowns, and action buttons."
 msgstr "Barra de encabezado adaptable con logotipo, enlaces, desplegables y botones de acción."
 
-msgid "Reusable link trees for headers, footer navbars, and server-rendered routes."
-msgstr "Árboles de enlaces reutilizables para encabezados, pies y rutas renderizadas en servidor."
-
 msgid "Save footer"
 msgstr "Guardar pie"
 
@@ -1659,23 +1569,11 @@ msgstr "Mensaje"
 msgid "No submissions match"
 msgstr "Ningún envío coincide"
 
-msgid "No page with that address has received a message."
-msgstr "Ninguna página con esa dirección ha recibido un mensaje."
-
-msgid "Show all submissions"
-msgstr "Ver todos los envíos"
-
 msgid "No pages yet"
 msgstr "Aún no hay páginas"
 
 msgid "No pages match"
 msgstr "Ninguna página coincide"
-
-msgid "Try another title or address, or show every page."
-msgstr "Prueba con otro título o dirección, o muestra todas las páginas."
-
-msgid "Show all pages"
-msgstr "Ver todas las páginas"
 
 msgid "Old address"
 msgstr "Dirección antigua"
@@ -1697,9 +1595,6 @@ msgstr "Permanente (301)"
 
 msgid "Temporary (302)"
 msgstr "Temporal (302)"
-
-msgid "Renaming a published page adds one here."
-msgstr "Al cambiar la dirección de una página publicada se añade una aquí."
 
 msgid "Image file"
 msgstr "Archivo de imagen"
@@ -1725,12 +1620,6 @@ msgstr "Copias guardadas de tus páginas, creadas antes de modificar, publicar, 
 msgid "Note (optional)"
 msgstr "Nota (opcional)"
 
-msgid "Find by page address"
-msgstr "Buscar por dirección de página"
-
-msgid "Page address…"
-msgstr "Dirección de página…"
-
 msgid "Saved together"
 msgstr "Guardadas juntas"
 
@@ -1742,9 +1631,6 @@ msgstr "Restaurar todas"
 
 msgid "Import & export"
 msgstr "Importar y exportar"
-
-msgid "Import and export pages"
-msgstr "Importar y exportar páginas"
 
 msgid "Copy pages from one copy of this site to another. A snapshot is saved before a page is replaced, so you can undo it."
 msgstr "Copia páginas de una copia de este sitio a otra. Antes de reemplazar una página se guarda una instantánea, para poder deshacerlo."
@@ -2100,3 +1986,35 @@ msgstr "Quienes leen ven aquí enlaces a los otros idiomas publicados de esta p�
 msgid "Back to editor"
 msgstr "Volver al editor"
 
+msgid "Blocks that several pages share. Changing one changes every page that shows it."
+msgstr "Bloques que comparten varias páginas. Al cambiar uno, cambia en todas las páginas que lo muestran."
+
+msgid "Build"
+msgstr "Crear"
+
+msgid "Each page shows the default ones of its language, others that it picks, or none."
+msgstr "Cada página muestra los predeterminados de su idioma, otros que elija o ninguno."
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Lists of links that headers, footers and menu blocks show."
+msgstr "Listas de enlaces que muestran las cabeceras, los pies y los bloques de menú."
+
+msgid "No images uploaded yet. Upload one above, or from an Image block in the editor."
+msgstr "Aún no hay imágenes. Sube una arriba o desde un bloque Imagen en el editor."
+
+msgid "Options for {name}"
+msgstr "Opciones de {name}"
+
+msgid "Records"
+msgstr "Registros"
+
+msgid "Site"
+msgstr "Sitio"
+
+msgid "The buttons above make one, which you then design in the editor."
+msgstr "Los botones de arriba crean uno, que luego diseñas en el editor."
+
+msgid "Title or address"
+msgstr "Título o dirección"

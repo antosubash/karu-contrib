@@ -28,7 +28,7 @@ from karu_contrib.pages.events import SyncedBlockSaved, emit
 from karu_contrib.pages.models import SyncedBlock
 from karu_contrib.pages.settings import Settings
 from karu_contrib.pages.studio import editor_view
-from karu_contrib.pages.urls import address, admin_path
+from karu_contrib.pages.urls import address
 
 
 async def index(request: Request) -> Response:
@@ -61,7 +61,7 @@ async def index(request: Request) -> Response:
     missing = [region for region in REGIONS if region not in present]
     return view(
         "pages::synced_blocks",
-        {"paginator": paged, "missing_regions": missing, "admin_path": admin_path(request)},
+        {"paginator": paged, "missing_regions": missing},
     )
 
 
@@ -72,7 +72,6 @@ async def create(request: Request) -> Response:
         {
             "error": "",
             "values": {"name": "", "slug": "", "description": ""},
-            "admin_path": admin_path(request),
         },
     )
 
@@ -104,7 +103,7 @@ async def store(request: Request) -> Response:
         values = {"name": name, "slug": raw_slug, "description": description}
         return view(
             "pages::synced_block_form",
-            {"error": error, "values": values, "admin_path": admin_path(request)},
+            {"error": error, "values": values},
             status=422,
         )
 

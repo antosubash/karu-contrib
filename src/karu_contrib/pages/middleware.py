@@ -8,8 +8,9 @@ from karu.middleware import Next
 from karu.view import share
 from karu.web import Request, Response
 
+from karu_contrib.pages.menu import menu_groups, menu_shortcuts
 from karu_contrib.pages.settings import Settings
-from karu_contrib.pages.urls import studio_path
+from karu_contrib.pages.urls import admin_path, studio_path
 
 
 async def signed_in_user(request: Request) -> Authenticatable | None:
@@ -28,5 +29,9 @@ class RequireEditorAccess:
 
     async def handle(self, request: Request, next: Next) -> Response:
         await authorize(services_of(Settings).can_edit)
-        share("studio_path", studio_path(request))
+        groups = menu_groups(
+            request.app, studio_url=studio_path(request), admin_url=admin_path(request)
+        )
+        share("menu_groups", groups)
+        share("menu_shortcuts", menu_shortcuts(groups))
         return await next(request)

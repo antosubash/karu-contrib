@@ -21,9 +21,11 @@
   "image": "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9v.1",
   "jobs": "M13 3 5 13.5h6L10.5 21 19 10h-6.2z",
   "link": "M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  "list": "M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5v.1M4.5 12v.1M4.5 17.5v.1",
   "log": "M5 5h14M5 10h14M5 15h9M5 20h6",
   "mail": "M3.5 5.5h17v13h-17zM4 6.5l8 6.5 8-6.5",
   "more": "M4 7h16M4 12h16M4 17h16",
+  "options": "M5 12v.1M12 12v.1M19 12v.1",
   "page": "M4 4.5h16v15H4zM4 9h16M9 9v10.5",
   "pause": "M8 5v14M16 5v14",
   "pen": "M4 20h4L19.5 8.5l-4-4L4 16z",
@@ -84,4 +86,59 @@
     <li><button type="button" popovertarget="{{ id }}"{% if here not in links | map(attribute="key") %} aria-current="true"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
   </ul>
 </nav>
+{% endmacro %}
+
+{# Lists and forms. #}
+{% macro back_link(url, label) %}<p class="crumb"><a href="{{ url }}">{{ icon("back") }}{{ label }}</a></p>{% endmacro %}
+
+{# Nothing to list. "all" is where the list without its filters is, and what calls it can add how to
+   make the first one. #}
+{% macro nothing(text, all="") %}
+<div class="nothing">
+  <p>{{ text }}</p>
+  {% if all %}<p><a class="button quiet" href="{{ all }}">{{ _("Show all") }}</a></p>{% endif %}
+  {% if caller %}{{ caller() }}{% endif %}
+</div>
+{% endmacro %}
+
+{# What ties a field to its hint and its problem. #}
+{% macro described(id, problem="", hint="") %}{% if problem or hint %} aria-describedby="{% if problem %}{{ id }}-problem{% endif %}{% if hint %} {{ id }}-hint{% endif %}"{% endif %}{% if problem %} aria-invalid="true"{% endif %}{% endmacro %}
+
+{% macro under(id, problem="", hint="") %}
+{% if problem %}<p class="wrong" id="{{ id }}-problem">{{ problem }}</p>{% endif %}
+{% if hint %}<p class="hint" id="{{ id }}-hint">{{ hint }}</p>{% endif %}
+{% endmacro %}
+
+{# A field of one line, with its label above and its problem below. Other attributes go in as named. #}
+{% macro field(name, label, value, problem="", hint="", type="text", required=False, placeholder="", maxlength=none, list="") %}
+<label for="{{ name }}">{{ label }}</label>
+<input id="{{ name }}" type="{{ type }}" name="{{ name }}" value="{{ value }}"{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}{% if list %} list="{{ list }}"{% endif %}{% if required %} required{% endif %}{{ described(name, problem, hint) }}>
+{{ under(name, problem, hint) }}
+{% endmacro %}
+
+{# A search with its button, which keeps the other filters. #}
+{% macro search(action, value, label, kept={}) %}
+<form class="search" role="search" method="get" action="{{ action }}">
+  {% for name, text in kept.items() if text %}<input type="hidden" name="{{ name }}" value="{{ text }}">{% endfor %}
+  <input type="search" name="q" value="{{ value }}" placeholder="{{ label }}" aria-label="{{ label }}">
+  <button class="quiet" type="submit">{{ icon("search") }}{{ _("Search") }}</button>
+</form>
+{% endmacro %}
+
+{# Lists to choose from: the address, the name and whether it is the open one. #}
+{% macro kinds(label, links) %}
+<nav class="kinds" aria-label="{{ label }}">
+  {% for url, text, open in links %}<a href="{{ url }}"{% if open %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}
+</nav>
+{% endmacro %}
+
+{# The links to the other pages of a list, which keep its filters. #}
+{% macro pager(paginator, url, kept={}) %}
+{% if paginator.last_page > 1 %}
+<nav class="pages" aria-label="{{ _('Pagination') }}">
+  {% if paginator.has_previous_page %}<a href="{{ url }}?{{ dict(kept, page=paginator.previous_page)|urlencode }}">{{ _("Previous") }}</a>{% endif %}
+  <span class="count">{{ _("Page {page} of {total}").format(page=paginator.current_page, total=paginator.last_page) }}</span>
+  {% if paginator.has_more_pages %}<a href="{{ url }}?{{ dict(kept, page=paginator.next_page)|urlencode }}">{{ _("Next") }}</a>{% endif %}
+</nav>
+{% endif %}
 {% endmacro %}

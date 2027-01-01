@@ -1,0 +1,120 @@
+/* What only the page builder's pages around its editor have, on top of frame.css and parts.css. The
+   editor has editor.css, and the published pages have pages.css. */
+.spaced { padding-block-end: 1.25rem; }
+.panel.spaced { margin-block-end: 1rem; }
+.spaced > p { margin-block: 0 .75rem; }
+.states { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.filter .long { flex: 3 1 12rem; }
+.filter .first { flex-basis: 100%; }
+.stack { display: grid; gap: .5rem; }
+.problem ul { margin: .5rem 0 0; padding-inline-start: 1.25rem; }
+button.quiet.danger { color: var(--bad); background: var(--card); border-color: currentColor; }
+button.quiet.danger:hover { background: var(--bad-back); }
+.wrong:empty { display: none; }
+
+/* What can be done with a record: a sheet at the bottom of a phone, and a box by its button */
+.round { width: 2.75rem; padding: 0; }
+.round .icon { stroke-width: 3.5; }
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+  margin: 0;
+  padding: 1rem max(1rem, var(--safe-end)) max(1rem, env(safe-area-inset-bottom, 0px)) max(1rem, var(--safe-start));
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.sheet:popover-open { display: grid; gap: .5rem; }
+.sheet::backdrop { background: color-mix(in oklab, var(--karu-ink) 35%, transparent); }
+.sheet-name { margin: 0 0 .25rem; font-weight: 600; text-align: start; overflow-wrap: anywhere; }
+.sheet form { display: grid; margin: 0; }
+.rows.with-options tbody tr { padding-inline-end: 4rem; }
+.rows.with-options tbody .open { margin-block-end: .25rem; }
+.rows.with-options tbody tr::after { content: none; }
+.rows.with-options tbody td.options { position: absolute; z-index: 2; inset-block-start: calc(50% - 1.375rem); inset-inline-end: .625rem; }
+.rows.with-options tbody td.options a { position: static; min-height: 2.75rem; }
+
+.lines tbody .whole { flex: 1 0 100%; }
+.lines tbody td[data-label]::before { margin-inline-end: .375rem; font-weight: 400; }
+
+/* The start of an address that is always the same, before the rest */
+.prefixed { display: flex; align-items: center; gap: .375rem; }
+.prefixed code { color: var(--soft); font-family: var(--karu-font-mono); font-size: .875rem; }
+.prefixed input { flex: 1; min-width: 0; }
+
+/* The templates that a page starts from */
+.choices { display: grid; gap: .5rem; min-width: 0; margin: 1.25rem 0 0; padding: 0; border: 0; }
+.choices legend { margin-block-end: .35rem; padding: 0; font-weight: 500; }
+.choice { display: flex; gap: .75rem; margin: 0; padding: .875rem 1rem; font-weight: 400; background: var(--card); border: 1px solid var(--field-line); border-radius: var(--radius); cursor: pointer; }
+.choice:has(:checked) { background: var(--main-back); border-color: var(--main); box-shadow: 0 0 0 1px var(--main); }
+.choice input[type="radio"] { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: .125rem 0 0; accent-color: var(--main); }
+.choice .count { display: block; font-size: .875rem; }
+
+.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.pictures li { display: flex; flex-direction: column; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.pictures img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--subtle); }
+.pictures div { display: flex; flex: 1; flex-direction: column; gap: .25rem; padding: .75rem; }
+.pictures p { margin: 0; font-size: .875rem; overflow-wrap: anywhere; }
+.pictures .picture-name { font-size: 1rem; font-weight: 600; }
+.pictures form { display: grid; margin-block-start: auto; padding-block-start: .5rem; }
+
+.messages { display: grid; gap: 1rem; max-width: 52rem; margin: 0; padding: 0; list-style: none; }
+.messages li { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.message-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; }
+.message-head p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.message-head .count { display: block; font-size: .875rem; }
+.messages .record { border-width: 1px 0 0; border-radius: 0; background: none; }
+.messages dt::first-letter { text-transform: uppercase; }
+
+/* The links of a menu, and those below them */
+.two-sides h2:first-child { margin-block-start: 0; }
+.links { display: grid; gap: .75rem; margin-block-end: .75rem; }
+.link-card { padding: .25rem 1rem .75rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.link-fields { display: grid; gap: 0 1rem; }
+.link-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.link-bar button { min-width: 2.75rem; padding-inline: .875rem; }
+.link-bar button:disabled { opacity: .5; cursor: default; }
+.sub-links { display: grid; gap: .75rem; margin-block-start: .75rem; padding-inline-start: .75rem; border-inline-start: 3px solid var(--line); }
+.sub-links .link-card { padding: 0; background: none; border: 0; border-radius: 0; }
+.sub-links .link-card + .link-card { border-block-start: 1px solid var(--line); }
+.save-state { align-self: center; color: var(--soft); font-size: .875rem; }
+.save-state.is-error { color: var(--bad); font-weight: 600; }
+.preview { margin-block-end: 2rem; }
+.preview > .record, .preview > .scroll { margin-block: 1rem; }
+.paste { min-height: 10rem; max-height: 50dvh; }
+
+@media (min-width: 40rem) {
+  .filter .first { flex-basis: 12rem; }
+  .sheet {
+    inset: auto;
+    width: 15rem;
+    margin: auto;
+    padding: .75rem;
+    border-radius: var(--radius-lg);
+  }
+  /* Beside its button, where the browser can. Elsewhere it opens in the middle of the screen. */
+  @supports (position-area: block-end) {
+    .sheet { position-area: block-end span-inline-start; position-try-fallbacks: flip-block; margin: .25rem 0; }
+  }
+  .sheet::backdrop { background: none; }
+  .rows.with-options tbody td.options { position: static; width: 4rem; }
+  td.states { min-width: 10rem; }
+  .lines tbody td.whole { min-width: 9rem; }
+  .lines tbody .name { min-width: 11rem; }
+  .add.many { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pictures { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+  .link-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .link-fields > :last-child { grid-column: 1 / -1; }
+  .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .add.many { grid-template-columns: 2fr 2fr 1fr 1.25fr auto; }
+  .link-fields { grid-template-columns: 2fr 1fr 2fr; }
+  .link-fields > :last-child { grid-column: auto; }
+  .panels:has(#import) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}

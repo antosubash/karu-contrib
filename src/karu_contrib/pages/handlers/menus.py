@@ -24,7 +24,7 @@ from karu_contrib.pages.models import Page, PageMenu
 from karu_contrib.pages.mounts import safe_json
 from karu_contrib.pages.navigation import MenuValidationError, validate_menu_items
 from karu_contrib.pages.settings import Settings
-from karu_contrib.pages.urls import address, admin_path, parse_positive_int64
+from karu_contrib.pages.urls import address, parse_positive_int64
 
 
 async def index(request: Request) -> Response:
@@ -62,7 +62,6 @@ async def index(request: Request) -> Response:
         {
             "paginator": paged,
             "locale_filter": locale_filter,
-            "admin_path": admin_path(request),
         },
     )
 
@@ -76,7 +75,6 @@ async def create(request: Request) -> Response:
             "error": "",
             "values": {"locale": settings.default_locale},
             "default_locale": settings.default_locale,
-            "admin_path": admin_path(request),
         },
     )
 
@@ -124,7 +122,6 @@ async def store(request: Request) -> Response:
                 "error": error,
                 "values": values,
                 "default_locale": settings.default_locale,
-                "admin_path": admin_path(request),
             },
             status=422,
         )

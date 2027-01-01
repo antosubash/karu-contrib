@@ -20,7 +20,7 @@ from karu_contrib.pages.caching import bump_page_cache_generation
 from karu_contrib.pages.models import Page, PageRedirect
 from karu_contrib.pages.redirects import record_manual_redirect, redirect_from, redirect_target
 from karu_contrib.pages.settings import Settings
-from karu_contrib.pages.urls import address, admin_path, parse_positive_int64
+from karu_contrib.pages.urls import address, parse_positive_int64
 
 
 async def index(request: Request) -> Response:
@@ -36,7 +36,6 @@ async def index(request: Request) -> Response:
             "paginator": paged,
             "default_locale": settings.default_locale,
             "prefix": _prefix(),
-            "admin_path": admin_path(request),
         },
     )
 

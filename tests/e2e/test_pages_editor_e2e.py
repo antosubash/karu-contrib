@@ -193,12 +193,13 @@ async def test_the_brand_reaches_the_editor(tmp_path: Any, mode: Any, accent: st
         await page.fill("#title", "Home")
         await page.fill("#slug", "!!!")
         await page.click("main form button[type=submit]")
-        await page.wait_for_selector("#slug-error")
-        assert await page.locator("#slug").get_attribute("aria-describedby") == "slug-error"
+        await page.wait_for_selector("#slug-problem")
+        assert "slug-problem" in await page.locator("#slug").get_attribute("aria-describedby")
         await page.fill("#slug", "home")
         await page.click("main form button[type=submit]")
 
         await page.wait_for_selector("#kp-publish-btn")
+        await page.wait_for_load_state()
         assert await style("#kp-publish-btn", "backgroundColor") == accent
         for part in ("#kp-publish-btn", "#kp-status-pill", ".kp-tab-btn.is-active"):
             text, back = await page.locator(part).evaluate(COLORS_BEHIND_TEXT)

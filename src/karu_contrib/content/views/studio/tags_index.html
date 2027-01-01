@@ -1,6 +1,5 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import nothing with context %}
+{% from "content_frame::parts" import icon, nothing %}
 {% block title %}{{ _("Tags") }}{% endblock %}
 {% block content %}
 <form method="post" action="{{ route('content.tags.store') }}" class="add">

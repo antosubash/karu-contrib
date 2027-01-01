@@ -79,17 +79,17 @@
     if (!errorEl) return;
     if (!msg) {
       errorEl.textContent = "";
-      errorEl.classList.add("kp-hidden");
+      errorEl.hidden = true;
     } else {
       errorEl.textContent = msg;
-      errorEl.classList.remove("kp-hidden");
+      errorEl.hidden = false;
     }
   }
 
   // A labelled field of a link, with room below it for what is wrong.
   function addField(wrap, label, control, field, item) {
     const error = document.createElement("p");
-    error.className = "kp-field-error";
+    error.className = "wrong";
     error.id = `kp-${field}-error-${item.id}`;
     control.id = `kp-${field}-${item.id}`;
     label.htmlFor = control.id;
@@ -105,13 +105,12 @@
 
   function renderItemRow(item, list, idx, depth) {
     const card = document.createElement("div");
-    card.className = depth === 0 ? "kp-menu-item-card" : "kp-menu-child-card";
+    card.className = "link-card";
 
     const row = document.createElement("div");
-    row.className = "kp-menu-item-row";
+    row.className = "link-fields";
 
     const labelWrap = document.createElement("div");
-    labelWrap.className = "kp-menu-field";
     const lbl = document.createElement("label");
     lbl.textContent = labels.label || "Label";
     const labelInput = document.createElement("input");
@@ -126,7 +125,6 @@
     addField(labelWrap, lbl, labelInput, "label", item);
 
     const kindWrap = document.createElement("div");
-    kindWrap.className = "kp-menu-field";
     const kindLbl = document.createElement("label");
     kindLbl.textContent = labels.link_type || "Link target";
     const kindSelect = document.createElement("select");
@@ -150,7 +148,6 @@
     addField(kindWrap, kindLbl, kindSelect, "kind", item);
 
     const destWrap = document.createElement("div");
-    destWrap.className = "kp-menu-field kp-menu-field-wide";
     const destLbl = document.createElement("label");
     if (item.kind === "page") {
       destLbl.textContent = labels.page || "Page";
@@ -203,10 +200,10 @@
     row.append(labelWrap, kindWrap, destWrap);
 
     const bar = document.createElement("div");
-    bar.className = "kp-menu-item-bar";
+    bar.className = "link-bar";
 
     const tabLabel = document.createElement("label");
-    tabLabel.className = "kp-check kp-menu-check";
+    tabLabel.className = "check";
     const tabInput = document.createElement("input");
     tabInput.type = "checkbox";
     tabInput.checked = item.target === "_blank";
@@ -219,12 +216,12 @@
     tabLabel.append(tabInput, tabText);
 
     const actions = document.createElement("div");
-    actions.className = "kp-menu-item-actions";
+    actions.className = "head-actions";
 
     if (depth === 0) {
       const addChildBtn = document.createElement("button");
       addChildBtn.type = "button";
-      addChildBtn.className = "kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm";
+      addChildBtn.className = "quiet";
       addChildBtn.textContent = labels.add_sublink || "+ Sublink";
       addChildBtn.addEventListener("click", () => {
         if (!Array.isArray(item.children)) item.children = [];
@@ -237,9 +234,10 @@
 
     const upBtn = document.createElement("button");
     upBtn.type = "button";
-    upBtn.className = "kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm";
+    upBtn.className = "quiet";
     upBtn.textContent = "↑";
     upBtn.title = labels.move_up || "Move up";
+    upBtn.setAttribute("aria-label", upBtn.title);
     upBtn.disabled = idx === 0;
     upBtn.addEventListener("click", () => {
       if (idx <= 0) return;
@@ -251,9 +249,10 @@
 
     const downBtn = document.createElement("button");
     downBtn.type = "button";
-    downBtn.className = "kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm";
+    downBtn.className = "quiet";
     downBtn.textContent = "↓";
     downBtn.title = labels.move_down || "Move down";
+    downBtn.setAttribute("aria-label", downBtn.title);
     downBtn.disabled = idx >= list.length - 1;
     downBtn.addEventListener("click", () => {
       if (idx >= list.length - 1) return;
@@ -265,7 +264,7 @@
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "kp-ui-btn kp-ui-btn-danger kp-ui-btn-sm";
+    delBtn.className = "quiet danger";
     delBtn.textContent = labels.remove || "Remove";
     delBtn.addEventListener("click", () => {
       list.splice(idx, 1);
@@ -279,7 +278,7 @@
 
     if (depth === 0 && Array.isArray(item.children) && item.children.length > 0) {
       const childWrap = document.createElement("div");
-      childWrap.className = "kp-menu-children";
+      childWrap.className = "sub-links";
       item.children.forEach((child, cIdx) => {
         childWrap.appendChild(renderItemRow(child, item.children, cIdx, 1));
       });
@@ -294,7 +293,7 @@
     listEl.textContent = "";
     if (!state.items.length) {
       const empty = document.createElement("p");
-      empty.className = "kp-muted";
+      empty.className = "nothing";
       empty.textContent =
         labels.empty || "No links yet. Add a top-level link to start building this menu.";
       listEl.appendChild(empty);
@@ -345,7 +344,7 @@
       return;
     }
     for (const input of listEl.querySelectorAll("[aria-invalid]")) input.removeAttribute("aria-invalid");
-    for (const note of listEl.querySelectorAll(".kp-field-error")) note.textContent = "";
+    for (const note of listEl.querySelectorAll(".wrong")) note.textContent = "";
     state.saving = true;
     setDirty(state.dirty);
     showError("");

@@ -1,6 +1,5 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import back_link, described, field, under with context %}
+{% from "content_frame::parts" import back_link, described, field, icon, under %}
 {% block title %}{{ issue.subject if issue else _("New Issue") }}{% endblock %}
 {% block shortcuts %}{% endblock %}
 {% block heading %}
