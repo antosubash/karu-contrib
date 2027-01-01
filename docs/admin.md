@@ -323,6 +323,8 @@ A mistake in these stops the app at startup.
 | Table | `<div class="scroll"><table>` with `<thead>`, and `data-label="..."` on each `<td>` for small screens. `class="text"` on a cell with long text |
 | Form | `<form class="edit">` with `<label>` and fields, `<label class="check">` for a checkbox, `<p class="hint">` for help, `<p class="wrong">` for an error, `aria-invalid="true"` on a wrong field |
 | Buttons | `<div class="buttons">` around them. A `<button>`, or `class="button"` on a link. `class="quiet"` and `class="danger"` on a `<button>`. `<td class="row-buttons">` for those in a table |
+| Page head | `<div class="page-head">` in the block `heading`, around the `<h1>` and a button for the main action |
+| State | `<span class="pill">`, or `class="pill bad"` for a problem. Write a word in it, because a color alone says nothing to some people |
 | Notice | `class="notice"` or `class="problem"` |
 | Other | `<dl class="record">` or `<dl class="facts">` for values, with a `<div>` around each `<dt>` and `<dd>`. `<p class="empty">` when there is nothing, `<nav class="pages">` for paging |
 

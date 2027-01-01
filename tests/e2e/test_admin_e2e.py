@@ -25,7 +25,8 @@ pytestmark = pytest.mark.e2e
 @pytest.fixture
 async def panel(tmp_path: Path) -> AsyncGenerator[tuple[str, Any]]:
     """The address of a panel with twenty users, and a page of someone who is signed in to it."""
-    package = AdminPackage((Resource(User),), can_enter=anyone, can_operate=anyone)
+    people = Resource(User, title=User.name, can_edit=anyone)
+    package = AdminPackage((people,), can_enter=anyone, can_operate=anyone)
     options = app_options(
         package,
         APP_NAME="Northstar Veterinary Practice",
@@ -147,3 +148,72 @@ async def test_the_menu_stays_clear_of_a_notch(panel: tuple[str, Any]) -> None:
     assert (await page.locator(".top .brand").bounding_box())["y"] >= 47
     bar = await page.locator(".bar a").first.bounding_box()
     assert bar["y"] + bar["height"] <= 844 - 34
+
+
+@pytest.mark.parametrize(("width", "height"), [(390, 844), (320, 640)])
+async def test_a_list_on_a_phone_has_a_row_to_tap_for_each_record(
+    panel: tuple[str, Any], width: int, height: int
+) -> None:
+    url, page = panel
+    await page.goto(f"{url}/data/users?sort=id")
+    await assert_mobile_first(
+        page, width=width, height=height, touch_selectors=(".search button", "thead a")
+    )
+    row = page.locator("tbody tr").first
+    assert await row.locator("td:visible").count() == 3  # the name and two details
+    assert "Ada" in await row.inner_text()
+    box = await row.bounding_box()
+    assert box["height"] >= 44
+    # A record that the row names keeps its own link, which the one of the row doesn't cover.
+    await (
+        row.locator("td:visible")
+        .nth(1)
+        .evaluate("td => { td.innerHTML = '<a href=#owner>Ada</a>'; }")
+    )
+    await row.get_by_role("link", name="Ada").last.click()
+    assert page.url.endswith("#owner")
+    await page.mouse.click(box["x"] + box["width"] - 12, box["y"] + box["height"] - 6)
+    await page.wait_for_url(f"{url}/data/users/show/1")
+
+
+async def test_larger_screens_list_records_in_a_table(panel: tuple[str, Any]) -> None:
+    url, page = panel
+    await page.goto(f"{url}/data/users?sort=id")
+    for width, height in ((820, 1180), (1280, 800)):
+        await _fits(page, width, height)
+        cells = page.locator("tbody tr").first.locator("td:visible")
+        assert await cells.count() == await page.locator("th").count() > 3
+        tops = {(await cell.bounding_box())["y"] for cell in await cells.all()}
+        assert len(tops) == 1
+    # The tables of other packages have no "rows", and their first cell lines up too.
+    await page.locator(".rows").evaluate("box => box.classList.remove('rows')")
+    left = "cell => getComputedStyle(cell).paddingInlineStart"
+    assert await page.locator("td.open").first.evaluate(left) == "12px"
+
+
+@pytest.mark.parametrize(("width", "height"), [(390, 844), (320, 400)])
+async def test_save_stays_at_the_bottom_of_a_phone_and_covers_nothing(
+    panel: tuple[str, Any], width: int, height: int
+) -> None:
+    url, page = panel
+    await page.goto(f"{url}/data/users/edit/1")
+    await assert_mobile_first(page, width=width, height=height, touch_selectors=(".save-bar *",))
+    bar = page.locator(".save-bar")
+    box = await bar.bounding_box()
+    assert box["x"] == 0
+    assert box["width"] == width
+    assert box["y"] + box["height"] == pytest.approx(height, abs=1)
+    fields = page.locator("main input:visible")
+    for field in await fields.all():
+        await page.evaluate("scrollTo(0, 0)")
+        await field.focus()
+        shown = await field.bounding_box()
+        assert shown["y"] + shown["height"] <= (await bar.bounding_box())["y"]
+    await page.fill("#field-name", "Ada Lovelace")
+    await bar.get_by_role("button", name="Save").click()
+    await page.get_by_role("heading", name="Ada Lovelace").wait_for()
+
+    await page.goto(f"{url}/data/users/edit/1")
+    await _fits(page, 1280, 800)
+    last, box = await fields.last.bounding_box(), await bar.bounding_box()
+    assert last["y"] + last["height"] < box["y"] < last["y"] + last["height"] + 60

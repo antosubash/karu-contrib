@@ -43,10 +43,6 @@ msgstr "Otro registro ya tiene uno de estos valores."
 msgid "Another record has one of its values now."
 msgstr "Otro registro tiene ahora uno de sus valores."
 
-#: views/dashboard.html
-msgid "App"
-msgstr "Aplicación"
-
 #: views/jobs/show.html views/workflows/show.html
 msgid "Arguments"
 msgstr "Argumentos"
@@ -206,10 +202,6 @@ msgstr "Correo electrónico"
 msgid "Ended at"
 msgstr "Terminado el"
 
-#: views/dashboard.html
-msgid "Environment"
-msgstr "Entorno"
-
 #: views/jobs/index.html views/jobs/show.html views/workflows/show.html
 msgid "Error"
 msgstr "Error"
@@ -355,11 +347,6 @@ msgstr "Uno de estos valores se refiere a un registro que no existe."
 #: views/records/index.html
 msgid "Open"
 msgstr "Abrir"
-
-#: views/records/index.html
-#, python-brace-format
-msgid "Open {key}"
-msgstr "Abrir {key}"
 
 #: handlers/deletions.py
 msgid "Other records still need this one."
@@ -523,10 +510,6 @@ msgstr "Tarea"
 #, python-brace-format
 msgid "The admin panel: {url}"
 msgstr "El panel de administración: {url}"
-
-#: views/dashboard.html
-msgid "The app"
-msgstr "La aplicación"
 
 #: handlers/features.py
 msgid "The app decides for each user"
@@ -1018,9 +1001,6 @@ msgstr "{field} es obligatorio."
 msgid "Back to site"
 msgstr "Volver al sitio"
 
-msgid "Resources"
-msgstr "Recursos"
-
 msgid "More"
 msgstr "Más"
 
@@ -1349,3 +1329,11 @@ msgstr "Actualizado"
 msgid "User ID"
 msgstr "ID de usuario"
 
+#: views/dashboard.html
+msgid "Running next"
+msgstr "Próximas tareas"
+
+#: views/dashboard.html
+#, python-brace-format
+msgid "Karu {karu} on Python {python}"
+msgstr "Karu {karu} con Python {python}"

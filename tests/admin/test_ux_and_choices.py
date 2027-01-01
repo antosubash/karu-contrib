@@ -190,9 +190,8 @@ async def test_navigation_back_to_site_aria_and_new_copy() -> None:
         overview = (await client.get("/admin")).assert_ok()
         overview.assert_see('<a href="/">Back to site</a>')
         assert open_links(overview.text) == {"Overview": "/admin"}
-        # Overview main column shows Resources quick-links.
-        overview.assert_see("<h2>Resources</h2>")
-        overview.assert_see('class="resource-links"')
+        # Overview main column shows quick links to the records.
+        overview.assert_see("<h2>Records</h2>")
         overview.assert_see('href="/admin/data/articles">Articles</a>')
 
         listing = (await client.get("/admin/data/articles?sort=title")).assert_ok()
@@ -217,6 +216,13 @@ async def test_overview_hides_inaccessible_resources_from_quick_links() -> None:
         overview = (await client.get("/admin")).assert_ok()
         overview.assert_see('href="/admin/data/articles">Articles</a>')
         overview.assert_dont_see("/admin/data/writers")
+
+
+async def test_a_title_with_choices_leads_with_its_label() -> None:
+    async with _panel(_articles_resource(title=Article.kind)) as client:
+        async with db.session() as session:
+            session.add(Article(title="Alpha"))
+        (await client.get("/admin/data/articles")).assert_ok().assert_see(">News post</a>")
 
 
 async def test_resource_choices_render_validate_and_display_labels() -> None:
