@@ -14,6 +14,7 @@ from karu.dates import now
 from karu.testing import live_server
 
 from karu_contrib.content.models import ContentEntry, ContentTag
+from karu_contrib.pages.presets import starter_preset
 
 pytestmark = pytest.mark.e2e
 
@@ -35,6 +36,18 @@ async def test_the_list_and_an_article_fit_every_screen(tmp_path: Path) -> None:
             async with db.session() as session:
                 session.add_all(
                     [
+                        ContentEntry(
+                            collection_slug="articles",
+                            title="Built in the page builder",
+                            slug="built",
+                            locale="en",
+                            summary="",
+                            body_markdown="",
+                            body_format="blocks",
+                            blocks=starter_preset("landing"),
+                            status="published",
+                            published_at=now(),
+                        ),
                         ContentTag(name="Checklists", slug="checklists", description=""),
                         *(
                             ContentEntry(
@@ -53,11 +66,22 @@ async def test_the_list_and_an_article_fit_every_screen(tmp_path: Path) -> None:
                 )
         browser = await launch_chromium(pw)
         page = await browser.new_page()
-        for path in ("articles", "articles/first"):
+        for path in ("articles", "articles/first", "articles/built"):
             response = await page.goto(f"{server.url}/{path}")
             assert response.status == 200
             await playwright.expect(page.get_by_label("Email address")).to_be_visible()
             for width, height in SIZES:
                 await assert_mobile_first(page, width=width, height=height)
                 assert await page.evaluate(TOO_SMALL) == [], (path, width)
+        # The rules for plain elements stay below those of the blocks, which know their background.
+        await page.locator(".kp-cta a").focus()
+        await page.keyboard.press("Shift+Tab")
+        await page.keyboard.press("Tab")
+        title, ring, text = await page.evaluate(
+            """() => [getComputedStyle(document.querySelector(".kp-cta-title")).fontSize,
+                getComputedStyle(document.activeElement).outlineColor,
+                getComputedStyle(document.querySelector(".kp-cta")).color]"""
+        )
+        assert title == "32px"
+        assert ring == text, "the ring is visible on the accent"
         await browser.close()

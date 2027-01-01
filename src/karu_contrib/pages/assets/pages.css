@@ -65,7 +65,8 @@
   color: var(--kp-strong);
 }
 
-.kp-page :focus-visible {
+/* A block is also used on pages without the frame, such as an article of the content module. */
+:is(.kp-page, .kp-block, .kp-form-block) :focus-visible {
   outline: 3px solid var(--kp-ring);
   outline-offset: 2px;
 }
