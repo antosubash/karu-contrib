@@ -20,7 +20,7 @@
     {% for problem in problems %}
     <li>
       <span class="sign {{ 'warn' if problem.is_wait else 'bad' }}">{{ icon("clock" if problem.is_wait else "alert") }}</span>
-      <span class="grow" id="problem-{{ loop.index }}">{{ problem.text }}</span>
+      <span class="grow" id="problem-{{ loop.index }}">{{ problem.text }}{% if problem.since_text %}<span class="count">{{ problem.since_text }}</span>{% endif %}</span>
       {% if problem.url %}<a class="button quiet" href="{{ problem.url }}" aria-describedby="problem-{{ loop.index }}">{{ _("Open") }}</a>{% endif %}
     </li>
     {% else %}

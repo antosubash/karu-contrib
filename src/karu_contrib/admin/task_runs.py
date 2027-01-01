@@ -25,6 +25,7 @@ from karu_contrib.admin.privacy import without_secrets
 __all__ = [
     "is_late",
     "last_runs",
+    "late_since",
     "on_failed",
     "on_finished",
     "on_skipped",
@@ -77,15 +78,20 @@ async def last_runs() -> dict[str, AdminTaskRun]:
         return {run.task: run for run in await session.scalars(select(AdminTaskRun))}
 
 
+def late_since(task: ScheduledTask, run: AdminTaskRun) -> datetime | None:
+    """Return when the task was due if the scheduler missed it since, or ``None``."""
+    if task.filter_labels or run.seen_at is None:
+        return None
+    due = task.next_due(run.seen_at)
+    return due if due is not None and due + _GRACE < now() else None
+
+
 def is_late(task: ScheduledTask, run: AdminTaskRun) -> bool:
     """Tell whether the scheduler missed the task since, so that it may be down.
 
     Only the task itself knows when a filter such as ``weekdays()`` lets it run.
     """
-    if task.filter_labels or run.seen_at is None:
-        return False
-    due = task.next_due(run.seen_at)
-    return due is not None and due + _GRACE < now()
+    return late_since(task, run) is not None
 
 
 async def _end(event: ScheduledTaskFinished | ScheduledTaskFailed, **values: object) -> None:

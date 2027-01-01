@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from karu import jsonlib
+from karu.dates import now
 from karu.i18n import format_date, format_datetime, format_time, ngettext
 from karu.i18n import gettext as _
 
@@ -53,3 +54,26 @@ def shortened(text: str) -> str:
     """Return the start of a text on one line, for a list."""
     line = " ".join(text[: _SHORT * 4].split())
     return line if len(line) <= _SHORT else f"{line[: _SHORT - 1]}…"
+
+
+def how_long(since: datetime, current: datetime | None = None) -> str:
+    """Return a short localized duration between ``since`` and ``current`` (or ``now()``)."""
+    now_at = now() if current is None else current
+    seconds = max(0, int((now_at - since).total_seconds()))
+    if seconds < 60:
+        return _("less than a minute")
+    minutes = seconds // 60
+    if minutes < 60:
+        return ngettext("{n} minute", "{n} minutes", minutes)
+    hours = minutes // 60
+    if hours < 24:
+        return ngettext("{n} hour", "{n} hours", hours)
+    days = hours // 24
+    return ngettext("{n} day", "{n} days", days)
+
+
+def since_text(since: datetime | None, current: datetime | None = None) -> str:
+    """Return a localized ``For ..., since ...`` line for a problem, or ``""``."""
+    if since is None:
+        return ""
+    return _("For {duration}, since {when}", duration=how_long(since, current), when=text_of(since))

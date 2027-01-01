@@ -1326,3 +1326,56 @@ msgstr "Karu {karu} con Python {python}"
 #: views/dashboard.html
 msgid "More"
 msgstr "Más"
+
+#: views/records/form.html
+msgid "Details"
+msgstr "Detalles"
+
+#: views/records/index.html
+#, python-brace-format
+msgid "New {records} will show up here once you add them."
+msgstr "Los nuevos {records} aparecerán aquí cuando los añadas."
+
+#: views/records/index.html
+#, python-brace-format
+msgid "Add the first {name}"
+msgstr "Añadir el primer {name}"
+
+#: views/records/index.html
+#, python-brace-format
+msgid "{records} will show up here as the app adds them."
+msgstr "{records} aparecerán aquí a medida que la aplicación los añada."
+
+#: display.py
+msgid "less than a minute"
+msgstr "menos de un minuto"
+
+#: display.py
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] "{n} minuto"
+msgstr[1] "{n} de minutos"
+msgstr[2] "{n} minutos"
+
+#: display.py
+#, python-brace-format
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] "{n} hora"
+msgstr[1] "{n} de horas"
+msgstr[2] "{n} horas"
+
+#: display.py
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] "{n} día"
+msgstr[1] "{n} de días"
+msgstr[2] "{n} días"
+
+#: display.py
+#, python-brace-format
+msgid "For {duration}, since {when}"
+msgstr "Durante {duration}, desde {when}"
+

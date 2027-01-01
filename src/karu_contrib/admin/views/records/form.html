@@ -10,10 +10,11 @@
 {% if note %}<p class="notice">{{ note }}</p>{% endif %}
 {% for problem in problems %}<p class="problem" role="alert">{{ problem }}</p>{% endfor %}
 {% if asks_tenant %}<p>{{ _("First say whose record it is. The choices in the rest of the form depend on it.") }}</p>{% endif %}
-{% if owner %}<dl class="record owner-summary"><div><dt>{{ _(owner.label) }}</dt><dd>{{ owner.text }}</dd></div></dl>{% endif %}
-<form class="edit" method="{{ 'get' if asks_tenant else 'post' }}" action="{{ send_to }}"{% if inputs | selectattr("kind", "equalto", "file") | list %} enctype="multipart/form-data"{% endif %}>
+{% if owner and not details %}<dl class="record owner-summary"><div><dt>{{ _(owner.label) }}</dt><dd>{{ owner.text }}</dd></div></dl>{% endif %}
+<form class="edit{{ ' two-sides' if details else '' }}" method="{{ 'get' if asks_tenant else 'post' }}" action="{{ send_to }}"{% if inputs | selectattr("kind", "equalto", "file") | list %} enctype="multipart/form-data"{% endif %}>
   {% if not asks_tenant %}{{ csrf_field() }}{% endif %}
   {% if marks.value %}<input type="hidden" name="{{ marks.name }}" value="{{ marks.value }}">{% endif %}
+  <div class="write">
   {% for item in inputs %}
   {% set id = "field-" ~ item.name %}
   {% set common %}id="{{ id }}" name="{{ item.name }}"{% if item.insists %} required{% endif %}{% if item.problems %} aria-invalid="true" aria-describedby="{{ id }}-problem" autofocus{% elif item.hint %} aria-describedby="{{ id }}-hint"{% endif %}{% endset %}
@@ -45,6 +46,19 @@
   {% if item.hint %}<p class="hint" id="{{ id }}-hint">{{ item.hint }}</p>{% endif %}
   {% if item.problems %}<p class="wrong" id="{{ id }}-problem">{{ item.problems | join(" ") }}</p>{% endif %}
   {% endfor %}
+  </div>
+  {% if details %}
+  <aside class="side" aria-label="{{ _('Details') }}">
+    <section class="panel details-card">
+      <div class="panel-head"><h2>{{ _("Details") }}</h2></div>
+      <dl class="record">
+        {% for item in details %}
+        <div><dt>{{ _(item.label) }}</dt><dd>{% if item.text == "" %}<span class="empty">—</span>{% else %}{{ item.text }}{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+  </aside>
+  {% endif %}
   <p class="buttons save-bar"><button type="submit">{{ _("Continue") if asks_tenant else _("Save") }}</button> <a href="{{ back }}">{{ _("Cancel") }}</a></p>
 </form>
 {% endblock %}
