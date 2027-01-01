@@ -114,7 +114,7 @@
   const saveBtn = document.getElementById("kp-save-btn");
   const publishBtn = document.getElementById("kp-publish-btn");
   const unpublishBtn = document.getElementById("kp-unpublish-btn");
-  const liveLinkEl = document.getElementById("kp-live-link");
+  const liveLinks = document.querySelectorAll("[data-live-link]");
   const pageTitleInput = document.getElementById("kp-page-title");
   const pageSlugInput = document.getElementById("kp-page-slug");
   const pageLocaleInput = document.getElementById("kp-page-locale");
@@ -138,6 +138,8 @@
   // What a block can show by name: filled once loaded, null until then.
   const choices = { synced: null, menus: null };
   const editorEl = document.getElementById("kp-editor");
+  const blockToolsEl = document.getElementById("kp-block-tools");
+  const blockToolsNameEl = document.getElementById("kp-block-tools-name");
   const sessionBannerEl = document.getElementById("kp-session-banner");
   const sessionMessageEl = document.getElementById("kp-session-message");
   const sessionRetryBtn = document.getElementById("kp-session-retry");
@@ -457,18 +459,54 @@
   // ===================== DRAWERS (SMALL SCREENS) =====================
 
   function isNarrow() {
-    return Boolean(window.matchMedia && window.matchMedia("(max-width: 64rem)").matches);
+    return Boolean(window.matchMedia && !window.matchMedia("(min-width: 64rem)").matches);
+  }
+
+  // Which of the buttons that open a panel stands for the one that is open.
+  function syncDrawerButtons() {
+    const open = editorEl ? editorEl.dataset.drawer : "";
+    for (const btn of document.querySelectorAll("button[data-drawer]")) {
+      const tab = btn.dataset.drawerTab;
+      // "Settings" has the tabs of the block and of the page, "Order" only its own.
+      const shown =
+        btn.dataset.drawer === open &&
+        (!tab || (tab === "layers") === (state.activeTab === "layers"));
+      btn.setAttribute("aria-expanded", shown ? "true" : "false");
+    }
   }
 
   function openDrawer(name) {
     if (!editorEl) return;
     editorEl.dataset.drawer = name;
     if (name === "palette" && paletteListEl) paletteListEl.scrollTop = 0;
-    for (const btn of document.querySelectorAll("[data-drawer]")) {
-      if (btn !== editorEl) {
-        btn.setAttribute("aria-expanded", btn.dataset.drawer === name ? "true" : "false");
-      }
+    syncDrawerButtons();
+  }
+
+  // Open a panel from a button, which gets the focus back when the panel closes.
+  function openDrawerFrom(btn, name, tab) {
+    if (tab) setActiveTab(tab);
+    openDrawer(name);
+    state.drawerOpener = btn;
+    const panel = document.getElementById(name === "palette" ? "kp-palette" : "kp-inspector");
+    if (panel) panel.focus();
+  }
+
+  function toggleDrawer(btn) {
+    if (btn.getAttribute("aria-expanded") === "true") {
+      openDrawer("");
+      return;
     }
+    const settings = state.selectedId ? "block" : "page";
+    const tab = btn.dataset.drawerTab;
+    openDrawerFrom(btn, btn.dataset.drawer, tab && (tab === "layers" ? tab : settings));
+  }
+
+  function closeDrawer() {
+    openDrawer("");
+    const block = state.selectedId ? canvasBlock(state.selectedId) : null;
+    if (state.drawerOpener && state.drawerOpener.offsetParent) state.drawerOpener.focus();
+    else if (block) block.focus();
+    state.drawerOpener = null;
   }
 
   function cancelPendingBlockRender() {
@@ -819,13 +857,9 @@
     if (unpublishBtn) {
       unpublishBtn.classList.toggle("kp-hidden", !state.page.is_published);
     }
-    if (liveLinkEl) {
-      if (state.page.public_url) {
-        liveLinkEl.setAttribute("href", state.page.public_url);
-        liveLinkEl.classList.remove("kp-hidden");
-      } else {
-        liveLinkEl.classList.add("kp-hidden");
-      }
+    for (const link of liveLinks) {
+      if (state.page.public_url) link.setAttribute("href", state.page.public_url);
+      link.classList.toggle("kp-hidden", !state.page.public_url);
     }
     if (allSnapshotsLinkEl && urls.snapshots_page) {
       allSnapshotsLinkEl.setAttribute(
@@ -1115,10 +1149,8 @@
       if (blockEl) {
         ev.stopPropagation();
         selectBlock(blockEl.dataset.blockId);
-        if (isNarrow()) {
-          openDrawer("inspector");
-          revealBlock(blockEl.dataset.blockId);
-        }
+        // An open panel follows the selection, and the block stays above it.
+        if (isNarrow()) revealBlock(blockEl.dataset.blockId);
       } else {
         selectBlock(null);
       }
@@ -1276,11 +1308,27 @@
     for (const el of canvasRootEl.querySelectorAll(".kp-canvas-block.is-selected")) {
       el.classList.remove("is-selected");
     }
+    syncBlockTools();
     if (!state.selectedId) return;
     const target = canvasRootEl.querySelector(
       `[data-block-id="${CSS.escape(state.selectedId)}"]`
     );
     if (target) target.classList.add("is-selected");
+  }
+
+  // The tools of the selected block, which screens smaller than a desktop have below the canvas.
+  function syncBlockTools() {
+    if (!blockToolsEl) return;
+    const loc = state.selectedId ? findLocation(state.blocks, state.selectedId) : null;
+    blockToolsEl.classList.toggle("kp-hidden", !loc);
+    if (!loc) return;
+    blockToolsNameEl.textContent = blockLabel(loc.block);
+    for (const btn of blockToolsEl.querySelectorAll("[data-block-tool]")) {
+      const action = btn.dataset.blockTool;
+      btn.disabled =
+        (action === "move-up" && loc.index === 0) ||
+        (action === "move-down" && loc.index === loc.list.length - 1);
+    }
   }
 
   function ensureEmptyCanvasPlaceholder() {
@@ -1289,7 +1337,7 @@
     const empty = document.createElement("div");
     empty.className = "kp-canvas-empty";
     empty.textContent =
-      labels.empty_canvas || "Drag a component from the left or click one to start building.";
+      labels.empty_canvas || "This page is empty. Add a component to start building.";
     canvasRootEl.appendChild(empty);
   }
 
@@ -1307,6 +1355,7 @@
     if (tabHistoryEl) tabHistoryEl.classList.toggle("kp-hidden", tabName !== "history");
     if (tabPageEl) tabPageEl.classList.toggle("kp-hidden", tabName !== "page");
     if (tabName === "history") loadSnapshots();
+    syncDrawerButtons();
   }
 
   function renderInspector() {
@@ -1815,6 +1864,14 @@
 
   function renderLayers() {
     if (!tabLayersEl) return;
+    // Drawn again after every change, so the button that was used keeps the focus.
+    const used = tabLayersEl.contains(document.activeElement) ? document.activeElement.id : "";
+    drawLayers();
+    const again = used ? document.getElementById(used) : null;
+    if (again) (again.disabled ? again.parentElement.firstElementChild : again).focus();
+  }
+
+  function drawLayers() {
     tabLayersEl.textContent = "";
     if (state.blocks.length === 0) {
       const p = document.createElement("p");
@@ -1826,6 +1883,27 @@
     tabLayersEl.appendChild(buildLayerList(state.blocks));
   }
 
+  function blockLabel(blk) {
+    const schema = componentsByType.get(blk.type);
+    return schema ? schema.label : blk.type;
+  }
+
+  function layerMoveButton(blk, action, sign, label, disabled) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "kp-tool";
+    btn.id = `kp-${action}-${blk.id}`;
+    btn.textContent = sign;
+    btn.title = label;
+    btn.setAttribute("aria-label", `${label}: ${blockLabel(blk)}`);
+    btn.disabled = disabled;
+    btn.addEventListener("click", () => {
+      handleBlockAction(blk.id, action);
+      renderLayers();
+    });
+    return btn;
+  }
+
   function buildLayerList(blocks) {
     const ul = document.createElement("ul");
     ul.className = "kp-layers-list";
@@ -1835,9 +1913,23 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "kp-layer-btn" + (blk.id === state.selectedId ? " is-selected" : "");
-      btn.textContent = schema ? schema.label : blk.type;
+      btn.textContent = blockLabel(blk);
       btn.addEventListener("click", () => selectBlock(blk.id));
-      li.appendChild(btn);
+      btn.id = `kp-layer-${blk.id}`;
+      const row = document.createElement("div");
+      row.className = "kp-layer-row";
+      row.append(
+        btn,
+        layerMoveButton(blk, "move-up", "↑", labels.move_up || "Move up", blk === blocks[0]),
+        layerMoveButton(
+          blk,
+          "move-down",
+          "↓",
+          labels.move_down || "Move down",
+          blk === blocks[blocks.length - 1]
+        )
+      );
+      li.appendChild(row);
 
       if (schema && schema.slots && schema.slots.length > 0 && blk.slots) {
         for (const slot of schema.slots) {
@@ -1978,6 +2070,7 @@
         if (canvasStageEl) canvasStageEl.dataset.viewport = vp;
         for (const other of document.querySelectorAll("[data-viewport]")) {
           other.classList.toggle("is-active", other === btn);
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
         }
       });
     }
@@ -2147,11 +2240,21 @@
     if (sessionRetryBtn) sessionRetryBtn.addEventListener("click", () => retryAfterSignIn());
     for (const btn of document.querySelectorAll("button[data-drawer]")) {
       btn.addEventListener("click", () => {
-        openDrawer(editorEl.dataset.drawer === btn.dataset.drawer ? "" : btn.dataset.drawer);
+        toggleDrawer(btn);
       });
     }
     for (const btn of document.querySelectorAll("[data-drawer-close]")) {
-      btn.addEventListener("click", () => openDrawer(""));
+      btn.addEventListener("click", () => closeDrawer());
+    }
+    for (const btn of document.querySelectorAll("[data-block-tool]")) {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.blockTool === "settings") {
+          openDrawerFrom(btn, "inspector", "block");
+          revealBlock(state.selectedId);
+        } else {
+          handleBlockAction(state.selectedId, btn.dataset.blockTool);
+        }
+      });
     }
     window.addEventListener("pagehide", () => draft.flush());
 
@@ -2194,8 +2297,9 @@
       if (focused && focused !== state.selectedId && !moving) selectBlock(focused);
 
       if (ev.key === "Escape") {
-        openDrawer("");
-        selectBlock(null);
+        // First the panel that lies over the canvas, and then the selection.
+        if (isNarrow() && editorEl && editorEl.dataset.drawer) closeDrawer();
+        else selectBlock(null);
         return;
       }
 

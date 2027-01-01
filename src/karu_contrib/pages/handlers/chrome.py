@@ -152,7 +152,7 @@ async def store(request: Request) -> Response:
                 session.add(item)
                 await session.flush()
         except UniqueViolationError:
-            error = _("Another header or footer already uses this slug in this locale.")
+            error = _("Another header or footer already uses this address name in this language.")
 
     if error:
         values = {
@@ -258,7 +258,9 @@ async def update(request: Request) -> Response:
     except UniqueViolationError:
         return json_response(
             {
-                "error": _("Another header or footer already uses this slug in this locale."),
+                "error": _(
+                    "Another header or footer already uses this address name in this language."
+                ),
                 "field": "slug",
             },
             status=422,

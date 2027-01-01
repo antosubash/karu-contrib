@@ -1,7 +1,15 @@
-{% extends "pages::page" %}
-{% block title %}{{ item.name if kind in ("synced", "header", "footer") else page.title }}{% endblock %}
-{% block body_class %}kp-editor-body{% endblock %}
-{% block head_extra %}
+{% from "pages_frame::parts" import icon %}
+{% macro back(url, label) %}<a class="kp-tool kp-back" href="{{ url }}" title="{{ label }}" aria-label="{{ label }}">{{ icon("back") }}</a>{% endmacro %}
+<!doctype html>
+<html lang="{{ locale() }}" dir="{{ text_direction() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>{{ item.name if kind in ("synced", "header", "footer") else page.title }} · {{ brand.name or _("Page Builder") }}</title>
+  {{ pwa_head(brand=brand) }}
+  <link rel="stylesheet" href="{{ theme_stylesheet() }}">
+  <link rel="stylesheet" href="{{ vendor_asset('pages', 'editor.css') }}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link rel="stylesheet" href="{{ vendor_asset('pages', 'pages.css') }}">
   {% for sheet in extra_stylesheets %}
@@ -13,46 +21,54 @@
   {% endfor %}
   <script src="{{ vendor_asset('pages', 'editor_safety.js') }}" defer></script>
   <script src="{{ vendor_asset('pages', 'editor.js') }}" defer></script>
-{% endblock %}
-{% block body %}
+</head>
+<body class="kp-editor-body">
+<a class="kp-skip" href="#content">{{ _("Skip to the content") }}</a>
 <div id="kp-editor" class="kp-editor">
   <header class="kp-toolbar">
-    <div class="kp-toolbar-group">
-      {% if kind == "synced" %}
-      <a class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" href="{{ route_path('pages.synced_blocks.index') }}">← {{ _("Synced sections") }}</a>
-      <div class="kp-page-meta">
-        <span id="kp-toolbar-title" class="kp-toolbar-title">{{ item.name }}</span>
-        <span class="kp-toolbar-slug">{{ _("Saving changes every page that uses this section.") }}</span>
-      </div>
-      {% elif kind in ("header", "footer") %}
-      <a class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" href="{{ route_path('pages.chrome.index') }}">← {{ _("Headers & Footers") }}</a>
-      <div class="kp-page-meta">
-        <span id="kp-toolbar-title" class="kp-toolbar-title">{{ item.name }}</span>
-        <span class="kp-toolbar-slug">{{ _("Saving updates every page that uses this header.") if kind == "header" else _("Saving updates every page that uses this footer.") }}</span>
-      </div>
-      {% elif kind == "entry" %}
-      <a class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" href="{{ back_url }}">← {{ back_label }}</a>
-      <div class="kp-page-meta">
-        <span id="kp-toolbar-title" class="kp-toolbar-title">{{ page.title }}</span>
-        <span id="kp-toolbar-slug" class="kp-toolbar-slug">/{{ page.slug }}</span>
-      </div>
-      <span id="kp-status-pill" class="kp-pill kp-pill-{{ page.status }}">{{ _(page.status) }}</span>
+    {% if kind == "synced" %}{{ back(route_path("pages.synced_blocks.index"), _("Synced sections")) }}
+    {% elif kind in ("header", "footer") %}{{ back(route_path("pages.chrome.index"), _("Headers & Footers")) }}
+    {% elif kind == "entry" %}{{ back(back_url, back_label) }}
+    {% else %}{{ back(route_path("pages.index"), _("Pages")) }}{% endif %}
+    <div class="kp-page-meta">
+      {% if kind in ("synced", "header", "footer") %}
+      <h1 id="kp-toolbar-title" class="kp-toolbar-title">{{ item.name }}</h1>
       {% else %}
-      <a class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" href="{{ route_path('pages.index') }}">← {{ _("Pages") }}</a>
-      <div class="kp-page-meta">
-        <span id="kp-toolbar-title" class="kp-toolbar-title">{{ page.title }}</span>
-        <span id="kp-toolbar-slug" class="kp-toolbar-slug">/{{ page.slug }}</span>
-      </div>
-      <span id="kp-status-pill" class="kp-pill kp-pill-{{ page.status }}">{{ _(page.status) }}</span>
-      <span id="kp-staged-pill" class="kp-pill kp-pill-staged{% if not page.has_unpublished_changes %} kp-hidden{% endif %}">{{ _("Unpublished changes") }}</span>
-      <span id="kp-schedule-pill" class="kp-pill kp-pill-staged kp-hidden" role="status"></span>
+      <h1 id="kp-toolbar-title" class="kp-toolbar-title">{{ page.title }}</h1>
+      {% endif %}
+      <p class="kp-page-state">
+        <span id="kp-save-state" class="kp-save-state" role="status" aria-live="polite">{{ _("Saved") }}</span>
+        {% if kind == "synced" %}
+        <span class="kp-toolbar-slug">{{ _("Saving changes every page that uses this section.") }}</span>
+        {% elif kind in ("header", "footer") %}
+        <span class="kp-toolbar-slug">{{ _("Saving updates every page that uses this header.") if kind == "header" else _("Saving updates every page that uses this footer.") }}</span>
+        {% else %}
+        <span id="kp-status-pill" class="kp-pill kp-pill-{{ page.status }}">{{ _(page.status) }}</span>
+        {% if kind != "entry" %}
+        <span id="kp-staged-pill" class="kp-pill kp-pill-staged{% if not page.has_unpublished_changes %} kp-hidden{% endif %}">{{ _("Unpublished changes") }}</span>
+        <span id="kp-schedule-pill" class="kp-pill kp-pill-staged kp-hidden" role="status"></span>
+        {% endif %}
+        <bdi id="kp-toolbar-slug" class="kp-toolbar-slug">/{{ page.slug }}</bdi>
+        {% endif %}
+      </p>
+    </div>
+
+    {# At the bottom of a phone, and in the line of the title on larger screens. #}
+    <div class="kp-bar" role="group" aria-label="{{ _('Tools') }}">
+      <button type="button" class="kp-tool kp-phone-only" data-drawer="palette" aria-controls="kp-palette" aria-expanded="false">{{ icon("plus") }}<span>{{ _("Add") }}</span></button>
+      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="layers" aria-controls="kp-inspector" aria-expanded="false">{{ icon("layers") }}<span>{{ _("Order") }}</span></button>
+      <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="page" aria-controls="kp-inspector" aria-expanded="false">{{ icon("cog") }}<span>{{ _("Settings") }}</span></button>
+      <button type="button" id="kp-undo-btn" class="kp-tool" disabled title="{{ _('Undo (Ctrl+Z)') }}">{{ icon("undo") }}<span>{{ _("Undo") }}</span></button>
+      <button type="button" id="kp-redo-btn" class="kp-tool" disabled title="{{ _('Redo (Ctrl+Shift+Z)') }}">{{ icon("redo") }}<span>{{ _("Redo") }}</span></button>
+      {% if kind not in ("synced", "header", "footer", "entry") %}
+      <a id="kp-preview-link" class="kp-tool" href="{{ route_path('pages.previews.show', page.id) }}" target="_blank" rel="noopener">{{ icon("eye") }}<span>{{ _("Preview") }}</span></a>
       {% endif %}
     </div>
 
-    <div class="kp-toolbar-group kp-viewport-group" role="group" aria-label="{{ _('Viewport preview') }}">
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm is-active" data-viewport="desktop">{{ _("Desktop") }}</button>
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" data-viewport="tablet">{{ _("Tablet") }}</button>
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" data-viewport="mobile">{{ _("Mobile") }}</button>
+    <div class="kp-switch kp-viewport-group" role="group" aria-label="{{ _('Viewport preview') }}">
+      {% for viewport, icon_name, label in (("desktop", "desktop", _("Desktop")), ("tablet", "tablet", _("Tablet")), ("mobile", "phone", _("Mobile"))) %}
+      <button type="button" class="kp-tool{{ ' is-active' if loop.first }}" data-viewport="{{ viewport }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" title="{{ label }}" aria-label="{{ label }}">{{ icon(icon_name) }}</button>
+      {% endfor %}
     </div>
 
     <div class="kp-toolbar-group kp-panel-toggles" role="group" aria-label="{{ _('Panels') }}">
@@ -60,24 +76,11 @@
       <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm is-active" data-panel-toggle="inspector" aria-controls="kp-inspector" aria-pressed="true" title="{{ _('Toggle settings panel') }}">{{ _("Settings") }}</button>
     </div>
 
-    <div class="kp-toolbar-group kp-drawer-toggles">
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" data-drawer="palette" aria-controls="kp-palette" aria-expanded="false">+ {{ _("Add block") }}</button>
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" data-drawer="inspector" aria-controls="kp-inspector" aria-expanded="false">{{ _("Settings") }}</button>
-    </div>
-
     <div class="kp-toolbar-group kp-toolbar-actions">
-      <span id="kp-save-state" class="kp-save-state" role="status" aria-live="polite">{{ _("Saved") }}</span>
-      <button type="button" id="kp-undo-btn" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" disabled title="{{ _('Undo (Ctrl+Z)') }}" aria-label="{{ _('Undo (Ctrl+Z)') }}">↶</button>
-      <button type="button" id="kp-redo-btn" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" disabled title="{{ _('Redo (Ctrl+Shift+Z)') }}" aria-label="{{ _('Redo (Ctrl+Shift+Z)') }}">↷</button>
-      {% if kind == "synced" %}
-      <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">{{ _("Save synced section") }}</button>
-      {% elif kind in ("header", "footer") %}
-      <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">{{ _("Save header") if kind == "header" else _("Save footer") }}</button>
+      {% if kind in ("synced", "header", "footer") %}
+      <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">{% if kind == "synced" %}{{ _("Save synced section") }}{% elif kind == "header" %}{{ _("Save header") }}{% else %}{{ _("Save footer") }}{% endif %}</button>
       {% else %}
-      {% if kind != "entry" %}
-      <a id="kp-preview-link" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm" href="{{ route_path('pages.previews.show', page.id) }}" target="_blank" rel="noopener">{{ _("Preview") }}</a>
-      {% endif %}
-      <a id="kp-live-link" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm{% if not public_url %} kp-hidden{% endif %}" href="{{ public_url or '#' }}" target="_blank" rel="noopener">{{ _("View live") }}</a>
+      <a data-live-link class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm kp-not-phone{% if not public_url %} kp-hidden{% endif %}" href="{{ public_url or '#' }}" target="_blank" rel="noopener">{{ _("View live") }}</a>
       <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm">{{ _("Save") }}</button>
       <button type="button" id="kp-publish-btn" class="kp-ui-btn kp-ui-btn-{{ 'ghost' if page.is_published and not page.has_unpublished_changes else 'primary' }} kp-ui-btn-sm">
         {% if page.has_unpublished_changes %}{{ _("Publish changes") }}{% elif page.is_published %}{{ _("Unpublish") }}{% else %}{{ _("Publish") }}{% endif %}
@@ -95,11 +98,11 @@
   </div>
 
   <div class="kp-workspace">
-    <aside id="kp-palette" class="kp-palette" aria-label="{{ _('Components') }}">
+    <aside id="kp-palette" class="kp-palette" tabindex="-1" aria-label="{{ _('Components') }}">
       <div class="kp-panel-head">
         <div class="kp-panel-head-row">
           <h2>{{ _("Components") }}</h2>
-          <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm kp-drawer-close" data-drawer-close>{{ _("Close") }}</button>
+          <button type="button" class="kp-tool kp-drawer-close" data-drawer-close title="{{ _('Close') }}" aria-label="{{ _('Close') }}">{{ icon("close") }}</button>
         </div>
         <label class="kp-sr-only" for="kp-palette-search">{{ _("Filter components") }}</label>
         <input id="kp-palette-search" type="search" placeholder="{{ _('Search components…') }}">
@@ -115,8 +118,16 @@
       </div>
     </main>
 
-    <aside id="kp-inspector" class="kp-inspector" aria-label="{{ _('Settings') }}">
-      <button type="button" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm kp-drawer-close" data-drawer-close>{{ _("Close") }}</button>
+    {# What can be done with the selected block. On a desktop its own toolbar does this. #}
+    <div id="kp-block-tools" class="kp-block-tools kp-hidden" role="toolbar" aria-label="{{ _('Selected block') }}">
+      <span id="kp-block-tools-name" class="kp-block-tools-name"></span>
+      {% for action, icon_name, label in (("move-up", "up", _("Move up")), ("move-down", "down", _("Move down")), ("settings", "cog", _("Settings")), ("duplicate", "copy", _("Duplicate")), ("delete", "trash", _("Delete"))) %}
+      <button type="button" class="kp-tool" data-block-tool="{{ action }}" title="{{ label }}" aria-label="{{ label }}">{{ icon(icon_name) }}</button>
+      {% endfor %}
+    </div>
+
+    <aside id="kp-inspector" class="kp-inspector" tabindex="-1" aria-label="{{ _('Settings') }}">
+      <div class="kp-inspector-head">
       <div class="kp-inspector-tabs" role="tablist">
         <button type="button" class="kp-tab-btn is-active" data-tab="block" role="tab" aria-selected="true">{{ _("Block") }}</button>
         <button type="button" class="kp-tab-btn" data-tab="layers" role="tab" aria-selected="false">{{ _("Layers") }}</button>
@@ -131,6 +142,8 @@
         <button type="button" class="kp-tab-btn" data-tab="page" role="tab" aria-selected="false">{{ _("Page") }}</button>
         {% endif %}
       </div>
+      <button type="button" class="kp-tool kp-drawer-close" data-drawer-close title="{{ _('Close') }}" aria-label="{{ _('Close') }}">{{ icon("close") }}</button>
+      </div>
       <div id="kp-tab-block" class="kp-inspector-body" role="tabpanel"></div>
       <div id="kp-tab-layers" class="kp-inspector-body kp-hidden" role="tabpanel"></div>
       {% if kind == "synced" %}
@@ -140,9 +153,9 @@
           <input id="kp-page-title" type="text" value="{{ item.name }}" maxlength="160">
         </div>
         <div class="kp-prop-group">
-          <label for="kp-page-slug">{{ _("Slug") }}</label>
+          <label for="kp-page-slug">{{ _("Address name") }}</label>
           <input id="kp-page-slug" type="text" value="{{ item.slug }}" maxlength="160">
-          <p class="kp-muted">{{ _("Pages find this section by its slug. A new slug removes it from pages that use the old one.") }}</p>
+          <p class="kp-muted">{{ _("Pages find this section by its address name. A new one removes it from pages that use the old one.") }}</p>
         </div>
         <div class="kp-prop-group">
           <label for="kp-page-description">{{ _("Description") }}</label>
@@ -156,11 +169,11 @@
           <input id="kp-page-title" type="text" value="{{ item.name }}" maxlength="160">
         </div>
         <div class="kp-prop-group">
-          <label for="kp-page-slug">{{ _("Slug") }}</label>
+          <label for="kp-page-slug">{{ _("Address name") }}</label>
           <input id="kp-page-slug" type="text" value="{{ item.slug }}" maxlength="160">
         </div>
         <div class="kp-prop-group">
-          <label for="kp-page-locale">{{ _("Locale") }}</label>
+          <label for="kp-page-locale">{{ _("Language") }}</label>
           <input id="kp-page-locale" type="text" value="{{ item.locale }}" maxlength="16">
         </div>
         <div class="kp-prop-group">
@@ -170,7 +183,7 @@
         <div class="kp-prop-group">
           <label class="kp-check">
             <input id="kp-chrome-default" type="checkbox"{% if item.is_default %} checked{% endif %}>
-            <span>{{ _("Set as default for this locale") }}</span>
+            <span>{{ _("Set as default for this language") }}</span>
           </label>
         </div>
       </div>
@@ -190,11 +203,11 @@
           <input id="kp-page-title" type="text" value="{{ page.title }}" maxlength="255">
         </div>
         <div class="kp-prop-group">
-          <label for="kp-page-slug">{{ _("URL slug") }}</label>
+          <label for="kp-page-slug">{{ _("Page address") }}</label>
           <input id="kp-page-slug" type="text" value="{{ page.slug }}" maxlength="160">
         </div>
         <div class="kp-prop-group">
-          <label for="kp-page-locale">{{ _("Locale") }}</label>
+          <label for="kp-page-locale">{{ _("Language") }}</label>
           <input id="kp-page-locale" type="text" value="{{ page.locale }}" maxlength="16">
         </div>
         <div class="kp-prop-group">
@@ -258,6 +271,7 @@
           <input id="kp-page-unpublish-at" type="datetime-local">
           <p id="kp-time-zone" class="kp-muted"></p>
         </div>
+        <a data-live-link class="kp-ui-btn kp-ui-btn-ghost kp-full kp-page-action-link kp-phone-only{% if not public_url %} kp-hidden{% endif %}" href="{{ public_url or '#' }}" target="_blank" rel="noopener">{{ _("View live") }}</a>
         {% if kind != "entry" %}
         <hr class="kp-inspector-rule">
         <button type="button" id="kp-share-preview-btn" class="kp-ui-btn kp-ui-btn-ghost kp-full kp-page-action-link">{{ _("Copy 48h share preview link") }}</button>
@@ -280,15 +294,15 @@
 <div id="kp-media-modal" class="kp-modal kp-hidden" role="dialog" aria-modal="true" aria-label="{{ _('Choose image') }}">
   <div class="kp-modal-card">
     <div class="kp-modal-head">
-      <h3>{{ _("Media Library") }}</h3>
-      <button type="button" id="kp-media-modal-close" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm">&times;</button>
+      <h2>{{ _("Media Library") }}</h2>
+      <button type="button" id="kp-media-modal-close" class="kp-tool" title="{{ _('Close') }}" aria-label="{{ _('Close') }}">{{ icon("close") }}</button>
     </div>
     <div id="kp-media-modal-body" class="kp-modal-grid"></div>
   </div>
 </div>
 <div id="kp-draft-modal" class="kp-modal kp-hidden" role="alertdialog" aria-modal="true" aria-labelledby="kp-draft-title">
   <div class="kp-modal-card kp-draft-card">
-    <h3 id="kp-draft-title">{{ _("Unsaved changes found") }}</h3>
+    <h2 id="kp-draft-title">{{ _("Unsaved changes found") }}</h2>
     <p id="kp-draft-message"></p>
     <p id="kp-draft-stale" class="kp-alert kp-alert-error kp-hidden"></p>
     <div class="kp-form-actions">
@@ -298,4 +312,5 @@
   </div>
 </div>
 <script type="application/json" id="kp-bootstrap">{{ bootstrap_json }}</script>
-{% endblock %}
+</body>
+</html>
