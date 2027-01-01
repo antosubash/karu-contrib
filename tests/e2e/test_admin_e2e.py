@@ -105,6 +105,35 @@ async def test_larger_screens_have_a_rail_and_a_sidebar(panel: tuple[str, Any]) 
         assert (await sign_out.bounding_box())["y"] < height
 
 
+async def test_a_phone_that_is_turned_while_the_menu_is_open(panel: tuple[str, Any]) -> None:
+    _url, page = panel
+    await _fits(page, 390, 844)
+    await page.get_by_role("button", name="More").click()
+    for width, height in ((844, 390), (1280, 800)):
+        await _fits(page, width, height)
+        menu = await page.locator("#admin-nav").bounding_box()
+        main = await page.locator("main").bounding_box()
+        assert main["x"] >= menu["x"] + menu["width"] > 90
+        assert main["width"] > width / 2
+
+
+async def test_a_long_name_and_right_to_left_keep_the_bar_low(panel: tuple[str, Any]) -> None:
+    _url, page = panel
+    await _fits(page, 320, 640)
+    before = (await page.locator(".bar").bounding_box())["height"]
+    await (
+        page.locator(".bar li span")
+        .nth(1)
+        .evaluate("label => { label.textContent = 'Appointment reminder templates'; }")
+    )
+    assert (await page.locator(".bar").bounding_box())["height"] == before
+    await page.evaluate("document.documentElement.dir = 'rtl'")
+    await _fits(page, 320, 640)
+    await _fits(page, 1280, 800)
+    menu = await page.locator("#admin-nav").bounding_box()
+    assert menu["x"] + menu["width"] == 1280
+
+
 async def test_the_menu_stays_clear_of_a_notch(panel: tuple[str, Any]) -> None:
     _url, page = panel
     await _fits(page, 844, 390)

@@ -41,7 +41,7 @@
 <nav class="bar" aria-label="{{ _('Shortcuts') }}">
   <ul>
     {% for link in menu_shortcuts %}{{ menu_link(link) }}{% endfor %}
-    <li><button type="button" popovertarget="admin-nav"{% if open_page not in menu_shortcuts | map(attribute="key") %} class="holds-open"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
+    <li><button type="button" popovertarget="admin-nav"{% if open_page not in menu_shortcuts | map(attribute="key") %} aria-current="true"{% endif %}>{{ icon("more") }}<span>{{ _("More") }}</span></button></li>
   </ul>
 </nav>
 {% endblock %}

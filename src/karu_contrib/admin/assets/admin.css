@@ -114,9 +114,11 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
   border: 0;
   border-radius: var(--radius);
 }
-.bar span, .menu li span { max-width: 100%; overflow-wrap: anywhere; }
+.menu li span { max-width: 100%; overflow-wrap: anywhere; }
+/* One line, so that the bar is as high as --bar says. */
+.bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar :is(a, button):hover, .menu a:hover { background: var(--subtle); }
-.bar :is([aria-current], .holds-open), .menu a[aria-current] {
+.bar [aria-current], .menu a[aria-current] {
   color: var(--main);
   background: var(--main-back);
 }
@@ -188,6 +190,7 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
   .top, .bar, .menu-close { display: none; }
   .frame { display: grid; grid-template-columns: calc(5.75rem + var(--safe-start)) minmax(0, 1fr); }
   .content {
+    grid-column: 2;
     width: 100%;
     padding-block: max(1.75rem, env(safe-area-inset-top, 0px)) 2rem;
     padding-inline: 1.75rem max(1.75rem, var(--safe-end));
@@ -205,6 +208,8 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
     border-inline-end: 1px solid var(--line);
   }
   .menu[popover]::backdrop { display: none; }
+  /* Opened on a phone that was then turned: it has left the grid. */
+  .menu[popover]:popover-open { position: fixed; inset-inline: 0 auto; width: calc(5.75rem + var(--safe-start)); }
   .menu-head { justify-content: center; }
   .menu .brand { flex-direction: column; gap: 0; font-size: .75rem; text-align: center; }
   .menu .brand-badge { font-size: .75rem; }
@@ -239,6 +244,7 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
   .frame { grid-template-columns: calc(15.5rem + var(--safe-start)) minmax(0, 1fr); }
   .content { padding-block: 2.5rem; padding-inline: 2.5rem max(2.5rem, var(--safe-end)); }
   .menu[popover] { padding-inline: calc(.875rem + var(--safe-start)) .875rem; }
+  .menu[popover]:popover-open { width: calc(15.5rem + var(--safe-start)); }
   .menu-head { justify-content: start; padding-inline: .75rem; margin-block-end: .5rem; }
   .menu .brand { flex-flow: row wrap; gap: 0 .5rem; font-size: 1rem; text-align: start; }
   .menu .brand-badge { font-size: .875rem; }
