@@ -1,6 +1,20 @@
 {# What is at the top of every page of a team: its name, and the links to its other pages. #}
+{% from "teams_frame::parts" import icon %}
+
+{# A tile with the first letters of a team or a person, next to the name itself. #}
+{% macro tile(name, kind="") %}<span class="teams-tile{% if kind %} teams-{{ kind }}{% endif %}" aria-hidden="true">{{ initials_of(name) }}</span>{% endmacro %}
+
+{% macro back_link(address, name) %}<p class="teams-back"><a href="{{ address }}">{{ icon("back") }}{{ name }}</a></p>{% endmacro %}
+
 {% macro team_heading(team, home, here) %}
-<h1>{{ team.name }}</h1>
+{{ back_link(route_path("teams.index"), _("Your teams")) }}
+<div class="teams-team">
+  {{ tile(team.name, "big") }}
+  <div>
+    <h1>{{ team.name }}</h1>
+    <p class="teams-soft">{{ _("Your role here: {role}.", role=rights.label) }}</p>
+  </div>
+</div>
 <nav class="teams-tabs" aria-label="{{ _('Team') }}">
   {% if home %}<a href="{{ home }}">{{ home_label or _("Overview") }}</a>{% endif %}
   <a href="{{ route_path('teams.members.index', team.slug) }}"{% if here == "members" %} aria-current="page"{% endif %}>{{ _("Members") }}</a>
@@ -10,6 +24,6 @@
 
 {# The link back, and what the page asks. #}
 {% macro page_heading(title, back, name) %}
-<p class="teams-back"><a href="{{ back }}">{{ name }}</a></p>
+{{ back_link(back, name) }}
 <h1>{{ title }}</h1>
 {% endmacro %}

@@ -1,23 +1,32 @@
 {% extends "teams::layout" %}
-{% from "teams::_team" import team_heading with context %}
+{% from "teams::_team" import team_heading, tile with context %}
+{% from "teams_frame::parts" import icon %}
 {% block title %}{{ _("Members") }} · {{ team.name }}{% endblock %}
 {% block page %}
 {{ team_heading(team, home, "members") }}
 <div class="teams-heading">
   <h2 id="members">{{ _("Members") }}</h2>
-  {% if rights.can_manage %}<a class="teams-button" href="{{ route_path('teams.invitations.create', team.slug) }}">{{ _("Invite someone") }}</a>{% endif %}
+  {% if rights.can_manage %}<a class="teams-button" href="{{ route_path('teams.invitations.create', team.slug) }}">{{ icon("plus") }}{{ _("Invite someone") }}</a>{% endif %}
 </div>
 {% if not rights.can_manage %}<p class="teams-soft">{{ _("To invite someone or to change a role, ask an owner or another person who manages this team.") }}</p>{% endif %}
 <ul class="teams-list" role="list" aria-labelledby="members">
   {% for member in members %}
-  <li class="teams-row">
-    <div class="teams-who">
-      <span class="teams-name">{{ member.name or member.address }}{% if member.is_self %} <span class="teams-soft">{{ _("(you)") }}</span>{% endif %}</span>
-      {% if member.name %}<span class="teams-soft">{{ member.address }}</span>{% endif %}
-      <span class="teams-soft">{{ _("Since {date}", date=member.joined) }}</span>
-    </div>
-    <span class="teams-badge">{{ member.role }}</span>
-    {% if member.can_change %}<a class="teams-button teams-quiet" href="{{ route_path('teams.members.edit', team.slug, user=member.user_id) }}" aria-label="{{ _('Change {name}', name=member.address) }}">{{ _("Change") }}</a>{% endif %}
+  {% set who %}
+      {{ tile(member.name or member.address, "person") }}
+      <span class="teams-who">
+        <span class="teams-name">{{ member.name or member.address }}{% if member.is_self %} <span class="teams-soft">{{ _("(you)") }}</span>{% endif %}</span>
+        {% if member.name %}<span class="teams-soft">{{ member.address }}</span>{% endif %}
+        <span class="teams-soft">{{ _("Since {date}", date=member.joined) }}</span>
+      </span>
+      <span class="teams-badge">{{ member.role }}</span>
+  {% endset %}
+  <li>
+    {% if member.can_change %}
+    <a class="teams-row" href="{{ route_path('teams.members.edit', team.slug, user=member.user_id) }}">
+      {{ who }}
+      <span class="teams-unseen">{{ _("Change") }}</span>{{ icon("go") }}
+    </a>
+    {% else %}<div class="teams-row">{{ who }}</div>{% endif %}
   </li>
   {% endfor %}
 </ul>
@@ -33,6 +42,7 @@
 <ul class="teams-list" role="list" aria-labelledby="invitations">
   {% for one in invitations %}
   <li class="teams-row">
+    <span class="teams-tile teams-open" aria-hidden="true">{{ icon("mail") }}</span>
     <div class="teams-who">
       <span class="teams-name">{{ one.email }}</span>
       <span class="teams-soft">{{ _("Expired on {date}", date=one.expires) if one.is_expired else _("Works until {date}", date=one.expires) }}</span>

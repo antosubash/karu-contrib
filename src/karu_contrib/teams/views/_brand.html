@@ -1,0 +1,13 @@
+{# The app's logo, or its first letter and name, as a link to its first page. #}
+{% set mode = theme_mode() or (brand.tokens.color_scheme if brand.tokens.color_scheme != "light dark" else "") %}
+<a class="brand teams-brand" href="/">
+  {% if brand.logo %}
+  <picture>
+    {% if brand.logo_dark and mode != "light" %}
+    <source srcset="{{ brand.logo_dark | replace(' ', '%20') }}"{% if not mode %} media="(prefers-color-scheme: dark)"{% endif %}>
+    {% endif %}
+    <img src="{{ brand.logo }}" alt="{{ brand.name or _('Home') }}">
+  </picture>
+  {% elif brand.name %}<span class="teams-mark" aria-hidden="true">{{ brand.name[:1] | upper }}</span><span class="brand-name">{{ brand.name }}</span>
+  {% else %}{{ _("Home") }}{% endif %}
+</a>

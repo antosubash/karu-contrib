@@ -21,6 +21,8 @@ ALLOWED_CROSS_IMPORTS: dict[str, set[str]] = {
     "teams": {"admin"},
 }
 
+SHARED = "_frame"  # the style and the menu of every module's pages. It imports no module itself.
+
 
 def _iter_imports(path: Path) -> list[str]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
@@ -51,8 +53,8 @@ def test_root_package_does_not_eagerly_import_submodules() -> None:
 
 def test_module_import_boundaries() -> None:
     violations: list[str] = []
-    for mod in MODULES:
-        allowed = ALLOWED_CROSS_IMPORTS[mod]
+    for mod in (*MODULES, SHARED):
+        allowed = ALLOWED_CROSS_IMPORTS.get(mod, set())
         mod_dir = SRC_ROOT / mod
         for py_file in sorted(mod_dir.rglob("*.py")):
             rel = py_file.relative_to(SRC_ROOT)
@@ -61,7 +63,7 @@ def test_module_import_boundaries() -> None:
                     violations.append(f"{rel}: imports private karu module {imported!r}")
                 elif imported.startswith("karu_contrib."):
                     parts = imported.split(".")
-                    if len(parts) >= 2 and parts[1] != mod and parts[1] not in allowed:
+                    if len(parts) >= 2 and parts[1] not in {mod, SHARED, *allowed}:
                         violations.append(
                             f"{rel}: disallowed cross-module import {imported!r} "
                             f"(allowed for {mod}: {sorted(allowed)})"

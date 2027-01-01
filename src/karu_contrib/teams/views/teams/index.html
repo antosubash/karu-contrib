@@ -1,24 +1,31 @@
 {% extends "teams::layout" %}
+{% from "teams::_team" import tile with context %}
+{% from "teams_frame::parts" import icon %}
 {% block title %}{{ _("Your teams") }}{% endblock %}
 {% block page %}
-<h1>{{ _("Your teams") }}</h1>
+<div class="teams-heading">
+  <h1>{{ _("Your teams") }}</h1>
+  {% if can_create %}<a class="teams-button" href="{{ route_path('teams.create') }}">{{ icon("plus") }}{{ _("Make a team") }}</a>{% endif %}
+</div>
 {% if rows %}
 <ul class="teams-list" role="list">
   {% for row in rows %}
   <li>
     <a class="teams-row" href="{{ row.home }}">
-      <span class="teams-name">{{ row.team.name }}</span>
-      <span class="teams-badge">{{ row.role }}</span>
+      {{ tile(row.team.name) }}
+      <span class="teams-who">
+        <span class="teams-name">{{ row.team.name }}</span>
+        <span class="teams-soft">{{ _("Your role: {role}", role=row.role) }}</span>
+      </span>
+      {{ icon("go") }}
     </a>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="teams-soft">{{ _("You aren't in a team yet. To join one, open the link in the mail that invites you.") }}</p>
+<p class="teams-card teams-soft">{{ _("You aren't in a team yet. To join one, open the link in the mail that invites you.") }}</p>
 {% endif %}
-{% if can_create %}
-<p><a class="teams-button" href="{{ route_path('teams.create') }}">{{ _("Make a team") }}</a></p>
-{% elif is_unproven %}
+{% if is_unproven %}
 <p class="teams-soft">{{ _("To make a team, verify your email address first.") }}{% if verify_at %} <a href="{{ verify_at }}">{{ _("Verify it") }}</a>{% endif %}</p>
 {% endif %}
 {% endblock %}

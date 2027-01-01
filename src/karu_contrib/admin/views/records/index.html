@@ -1,6 +1,6 @@
 {% extends "admin::layout" %}
 {% block title %}{{ _(section.label) }}{% endblock %}
-{% from "admin::_icons" import icon %}
+{% from "admin_frame::parts" import icon %}
 {% from "admin::records/_cell" import cell %}
 {% macro heading(field) %}
 {% set active = sorted_by and sorted_by.name == field.name %}

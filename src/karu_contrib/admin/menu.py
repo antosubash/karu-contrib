@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal, get_args
 
 from karu import App
 from karu.auth import ModelUsers
 from karu.i18n import gettext_noop
 
+from karu_contrib._frame import ICONS, Icon, Link, LinkGroup
 from karu_contrib.admin.urls import address
 
 if TYPE_CHECKING:
@@ -21,28 +21,7 @@ __all__ = ["GROUPS", "ICONS", "Group", "Icon", "Link", "LinkGroup", "groups_of",
 type Group = Literal["records", "site", "running", "control"]
 """Where the menu lists a page."""
 
-type Icon = Literal[
-    "alert",
-    "box",
-    "clock",
-    "cog",
-    "file",
-    "flag",
-    "flow",
-    "grid",
-    "history",
-    "jobs",
-    "log",
-    "page",
-    "pen",
-    "person",
-    "pulse",
-    "users",
-]
-"""The icons of ``views/_icons.html``."""
-
 GROUPS: tuple[str, ...] = get_args(Group.__value__)
-ICONS: tuple[str, ...] = get_args(Icon.__value__)
 
 _TITLES: Mapping[Group, str] = {
     "records": gettext_noop("Records"),
@@ -51,26 +30,6 @@ _TITLES: Mapping[Group, str] = {
     "control": gettext_noop("Control"),
 }
 _SHORTCUTS = 3  # and "More" is the fourth on a phone
-
-
-@dataclass(frozen=True, slots=True)
-class Link:
-    """One line of the menu."""
-
-    key: str
-    """Which pages it stands for, as ``layout.html`` names the open one: ``data:users``."""
-
-    label: str
-    url: str
-    icon: Icon
-
-
-@dataclass(frozen=True, slots=True)
-class LinkGroup:
-    """Links under a title, which is empty for the first page."""
-
-    label: str
-    links: Sequence[Link]
 
 
 def groups_of(

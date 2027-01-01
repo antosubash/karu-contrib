@@ -1,27 +1,30 @@
 {% extends "teams::layout" %}
+{% from "teams::_team" import tile with context %}
+{% set is_door = true %}
 {% block title %}{{ _("Join {name}", name=team.name) }}{% endblock %}
 {% block page %}
 <h1>{{ _("Join {name}", name=team.name) }}</h1>
-<div class="teams-card">
-  {% if is_member %}
-  <p>{{ _("You are in this team already.") }}</p>
-  {% else %}
-  <p>{{ _("You are invited to this team. Your role there will be: {role}.", role=role) }}</p>
+{% if is_member %}
+<p>{{ _("You are in this team already.") }}</p>
+{% else %}
+<p>{{ _("You are invited to this team. Your role there will be: {role}.", role=role) }}</p>
+{% endif %}
+<div class="teams-card teams-self">
+  {{ tile(address, "person") }}
+  <p>{{ _("You are logged in as {email}. The other members can see this address.", email=address) }}</p>
+</div>
+<div class="teams-answers">
+  <form method="post" action="{{ route_path('teams.join.store') }}">
+    {{ csrf_field() }}
+    <input type="hidden" name="token" value="{{ token }}">
+    <button class="teams-button">{{ _("Open the team") if is_member else _("Join the team") }}</button>
+  </form>
+  {% if not is_member %}
+  <form method="post" action="{{ route_path('teams.join.destroy') }}">
+    {{ csrf_field() }}
+    <input type="hidden" name="token" value="{{ token }}">
+    <button class="teams-button teams-quiet">{{ _("No, thanks") }}</button>
+  </form>
   {% endif %}
-  <p class="teams-soft">{{ _("You are logged in as {email}. The other members can see this address.", email=address) }}</p>
-  <div class="teams-buttons">
-    <form method="post" action="{{ route_path('teams.join.store') }}">
-      {{ csrf_field() }}
-      <input type="hidden" name="token" value="{{ token }}">
-      <button class="teams-button">{{ _("Open the team") if is_member else _("Join the team") }}</button>
-    </form>
-    {% if not is_member %}
-    <form method="post" action="{{ route_path('teams.join.destroy') }}">
-      {{ csrf_field() }}
-      <input type="hidden" name="token" value="{{ token }}">
-      <button class="teams-button teams-quiet">{{ _("Decline") }}</button>
-    </form>
-    {% endif %}
-  </div>
 </div>
 {% endblock %}

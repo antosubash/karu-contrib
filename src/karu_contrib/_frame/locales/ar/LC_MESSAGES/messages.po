@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Language: ar\n"
+"Content-Type: text/plain; charset=utf-8\n"
+
+#: views/parts.html
+msgid "Menu"
+msgstr "القائمة"
+
+#: views/parts.html
+msgid "Close"
+msgstr "إغلاق"
+
+#: views/parts.html
+msgid "Shortcuts"
+msgstr "اختصارات"
+
+#: views/parts.html
+msgid "More"
+msgstr "المزيد"

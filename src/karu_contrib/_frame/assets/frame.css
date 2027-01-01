@@ -1,0 +1,274 @@
+/* What the pages of every module in karu_contrib start from: their colors as short names, and the
+   navigation, which is a bar on a phone, a rail on a tablet and a sidebar on a desktop. Each module
+   serves this file under its own name and adds its own style sheet after it. Colors, corners and fonts come from the brand (/_karu/theme.css). Logical sides (start/end) keep RTL working everywhere. */
+:root {
+  color-scheme: var(--karu-color-scheme);
+  --back: var(--karu-bg);
+  --card: var(--karu-surface);
+  --subtle: var(--karu-surface-subtle);
+  --text: var(--karu-ink);
+  --soft: var(--karu-ink-muted);
+  --line: var(--karu-border);
+  --field-line: var(--karu-field-border);
+  --main: var(--karu-accent);
+  --main-hover: var(--karu-accent-hover);
+  --main-back: var(--karu-accent-surface);
+  --on-main: var(--karu-on-accent);
+  --bad: var(--karu-danger);
+  --bad-back: var(--karu-danger-surface);
+  --on-bad: var(--karu-on-danger);
+  --good: var(--karu-success);
+  --good-back: var(--karu-success-surface);
+  --warn: var(--karu-warning);
+  --warn-back: var(--karu-warning-surface);
+  --radius: var(--karu-radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --safe-start: env(safe-area-inset-left, 0px);
+  --safe-end: env(safe-area-inset-right, 0px);
+  --notice: var(--karu-pwa-notice, 0px);
+  /* The bar of a phone, which hides the end of the page. */
+  --bar: calc(3.875rem + max(.5rem, env(safe-area-inset-bottom, 0px)) + var(--notice));
+  font: 1rem/1.5 var(--karu-font-sans);
+  background: var(--back);
+  color: var(--text);
+}
+
+[dir="rtl"] {
+  --safe-start: env(safe-area-inset-right, 0px);
+  --safe-end: env(safe-area-inset-left, 0px);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+h1 { font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 1rem; }
+/* A name or key without spaces breaks instead of making the page wider than the screen. */
+h1, h2, .crumb, .notice, .problem, td.code { overflow-wrap: anywhere; }
+h2 { font-size: 1.125rem; line-height: 1.3; margin: 1.75rem 0 .75rem; }
+a { color: var(--main); }
+:focus-visible { outline: 3px solid var(--karu-focus); outline-offset: 2px; }
+
+.skip { position: absolute; inset-inline-start: 1rem; inset-block-start: -4rem; z-index: 50; }
+.skip:focus { inset-block-start: 1rem; background: var(--card); padding: .6rem 1rem; border-radius: var(--radius); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The name of the app, above the page on a phone. On larger screens it is in the menu. */
+.top {
+  display: flex;
+  align-items: center;
+  padding-block: max(.5rem, env(safe-area-inset-top, 0px)) 0;
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+.brand-name { min-width: 0; overflow-wrap: anywhere; }
+.brand-badge { font-size: .875rem; font-weight: 500; color: var(--soft); white-space: nowrap; }
+.brand-logo { display: block; height: 1.5rem; width: auto; max-width: 9rem; object-fit: contain; }
+.brand-logo-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-logo-light { display: none; }
+  :root:not([data-theme="light"]) .brand-logo-dark { display: block; }
+}
+:root[data-theme="dark"] .brand-logo-light { display: none; }
+:root[data-theme="dark"] .brand-logo-dark { display: block; }
+
+.frame { flex: 1 0 auto; }
+.content {
+  max-width: 80rem;
+  padding-block: .5rem calc(1.75rem + var(--bar));
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
+}
+html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
+
+/* The links of the bar, of the rail and of the sidebar */
+.bar ul, .menu ul { margin: 0; padding: 0; list-style: none; }
+.bar a, .bar button, .menu a {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .125rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  color: var(--soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+.menu li span { max-width: 100%; overflow-wrap: anywhere; }
+/* One line, so that the bar is as high as --bar says. */
+.bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar :is(a, button):hover, .menu a:hover { background: var(--subtle); }
+.bar [aria-current], .menu a[aria-current] {
+  color: var(--main);
+  background: var(--main-back);
+}
+
+.bar {
+  position: fixed;
+  z-index: 20;
+  inset-inline: 0;
+  inset-block-end: var(--notice);
+  padding-block: .375rem max(.5rem, env(safe-area-inset-bottom, 0px));
+  padding-inline: max(.5rem, var(--safe-start)) max(.5rem, var(--safe-end));
+  background: var(--card);
+  border-block-start: 1px solid var(--line);
+}
+.bar ul { display: flex; gap: .25rem; }
+.bar li { flex: 1; min-width: 0; }
+
+/* The whole menu, which the bar opens over the page. It needs no script. */
+.menu[popover] {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding-block: max(.5rem, env(safe-area-inset-top, 0px)) calc(max(1.5rem, env(safe-area-inset-bottom, 0px)) + var(--notice));
+  padding-inline: max(1rem, var(--safe-start)) max(1rem, var(--safe-end));
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--back);
+  border: 0;
+}
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-block-end: .75rem; }
+.menu h2 { margin: 1.25rem 0 .5rem; font-size: .9375rem; font-weight: 600; color: var(--soft); }
+.menu ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .5rem; }
+.menu a {
+  display: flex;
+  align-items: center;
+  align-content: normal;
+  gap: .625rem;
+  min-height: 3.5rem;
+  padding: .625rem .875rem;
+  font-size: 1rem;
+  text-align: start;
+  color: inherit;
+}
+.menu li a { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.menu .brand, .menu-foot a { min-height: 2.75rem; padding: 0; }
+.menu .brand:hover, .menu-foot a:hover { background: none; }
+.menu li .icon { width: 1.25rem; height: 1.25rem; color: var(--main); }
+.menu-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin-block-start: 1.5rem;
+  padding-block-start: .75rem;
+  border-block-start: 1px solid var(--line);
+}
+.menu-foot p { margin: 0; }
+.menu-foot a { color: var(--soft); font-weight: 400; text-decoration: underline; }
+.menu-account { flex: 1 0 100%; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Tablet: a rail of icons with their names */
+@media (min-width: 40rem) {
+  html:has(.bar) { scroll-padding-block-end: 1rem; }
+  .top, .bar, .menu-close { display: none; }
+  .frame { display: grid; grid-template-columns: calc(5.75rem + var(--safe-start)) minmax(0, 1fr); }
+  .content {
+    grid-column: 2;
+    width: 100%;
+    padding-block: max(1.75rem, env(safe-area-inset-top, 0px)) 2rem;
+    padding-inline: 1.75rem max(1.75rem, var(--safe-end));
+  }
+  .menu[popover] {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    z-index: auto;
+    inset: 0 auto auto;
+    width: auto;
+    padding-block: max(1rem, env(safe-area-inset-top, 0px)) calc(1rem + var(--notice));
+    padding-inline: calc(.5rem + var(--safe-start)) .5rem;
+    background: var(--card);
+    border-inline-end: 1px solid var(--line);
+  }
+  .menu[popover]::backdrop { display: none; }
+  /* Opened on a phone that was then turned: it has left the grid. */
+  .menu[popover]:popover-open { position: fixed; inset-inline: 0 auto; width: calc(5.75rem + var(--safe-start)); }
+  .menu-head { justify-content: center; }
+  .menu .brand { flex-direction: column; gap: 0; font-size: .75rem; text-align: center; }
+  .menu .brand-badge { font-size: .75rem; }
+  .menu .brand-logo { max-width: 4.5rem; }
+  .menu h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .menu ul { display: block; }
+  .menu h2 + ul { margin-block-start: .5rem; padding-block-start: .5rem; border-block-start: 1px solid var(--line); }
+  .menu li a {
+    display: grid;
+    align-content: center;
+    gap: .125rem;
+    min-height: 3.25rem;
+    padding: .375rem .125rem;
+    font-size: .75rem;
+    text-align: center;
+    color: var(--soft);
+    background: none;
+    border: 0;
+    border-radius: var(--radius);
+  }
+  .menu li a:hover { background: var(--subtle); }
+  .menu li a[aria-current] { color: var(--main); background: var(--main-back); }
+  .menu li .icon { color: inherit; }
+  .menu-foot { flex-direction: column; margin-block-start: auto; padding-block-start: .75rem; border: 0; font-size: .75rem; text-align: center; }
+  .menu-foot button { min-height: 2.75rem; padding: .25rem; font-size: inherit; background: none; border: 0; }
+  .menu-foot a { justify-content: center; font-size: inherit; text-align: center; }
+  .menu-account { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Desktop: a sidebar with the groups */
+@media (min-width: 64rem) {
+  .frame { grid-template-columns: calc(15.5rem + var(--safe-start)) minmax(0, 1fr); }
+  .content { padding-block: 2.5rem; padding-inline: 2.5rem max(2.5rem, var(--safe-end)); }
+  .menu[popover] { padding-inline: calc(.875rem + var(--safe-start)) .875rem; }
+  .menu[popover]:popover-open { width: calc(15.5rem + var(--safe-start)); }
+  .menu-head { justify-content: start; padding-inline: .75rem; margin-block-end: .5rem; }
+  .menu .brand { flex-flow: row wrap; gap: 0 .5rem; font-size: 1rem; text-align: start; }
+  .menu .brand-badge { font-size: .875rem; }
+  .menu .brand-logo { max-width: 9rem; }
+  .menu h2 { position: static; width: auto; height: auto; margin: .875rem .75rem .25rem; clip-path: none; font-size: .875rem; }
+  .menu h2 + ul { margin: 0; padding: 0; border: 0; }
+  .menu li a {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.75rem;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: start;
+    color: inherit;
+  }
+  .menu li a[aria-current] { font-weight: 600; }
+  .menu-foot { flex-flow: row wrap; padding-inline: .75rem; gap: 0 1rem; font-size: .875rem; text-align: start; }
+  .menu-foot button { padding: 0; }
+  .menu-foot button:hover { background: none; text-decoration: underline; }
+  .menu-account { position: static; width: auto; height: auto; clip-path: none; }
+}

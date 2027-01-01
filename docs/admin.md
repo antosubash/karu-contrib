@@ -309,7 +309,7 @@ AdminPackage(pages=(greeting_pages,), can_operate=lambda user: user.is_owner)
 | `routes` | A function that registers the pages on a `Router`, with paths relative to `/admin/<name>`. It needs a page at `/`, which the menu links to. Route names start with `admin.<name>.` |
 | `can_view` | Who may use them: a function or an `Ability`. By default whom `can_operate` lets in |
 | `group` | Where the menu lists them: `"records"`, `"site"`, `"running"` or `"control"`, which is the default |
-| `icon` | The icon in the menu: `alert`, `box`, `clock`, `cog`, `file`, `flag`, `flow`, `grid`, `history`, `jobs`, `log`, `page`, `pen`, `person`, `pulse` or `users`. By default `file` |
+| `icon` | The icon in the menu: `alert`, `box`, `clock`, `cog`, `file`, `flag`, `flow`, `grid`, `history`, `home`, `jobs`, `link`, `log`, `page`, `pen`, `person`, `pulse` or `users`. By default `file` |
 
 A mistake in these stops the app at startup.
 
