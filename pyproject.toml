@@ -1,6 +1,6 @@
 [project]
 name = "karu-contrib"
-version = "0.0.1"
+version = "0.0.2"
 description = "Official contrib modules (admin, analytics, content, ml, monitor, pages, teams) for the Karu Python web framework"
 readme = "README.md"
 license = "MIT"
