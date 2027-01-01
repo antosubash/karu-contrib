@@ -6,7 +6,7 @@
 <div class="page-head">
   <div>
     <h1>{{ self.title() }}</h1>
-    <p class="count state{% if recording %} is-on{% endif %}">{{ _("Recording") if recording else _("Paused") }}</p>
+    <p class="count recording{% if recording %} is-on{% endif %}">{{ _("Recording") if recording else _("Paused") }}</p>
   </div>
   {% if can_manage %}
   <form method="post" action="{{ nav.toggle_recording }}">

@@ -34,7 +34,7 @@ def _visits() -> list[PageVisitEvent]:
             route=path,
             referrer=referrer,
             utm_source="newsletter" if referrer else "",
-            utm_campaign="launch" if referrer else "",
+            utm_campaign="schedule" if referrer else "",
             device="Mobile" if day % 2 else "Desktop",
             browser="Firefox" if day % 3 else "Safari",
             os_name="Android",
@@ -153,3 +153,11 @@ async def test_recording_is_paused_and_a_setting_is_saved(analytics: tuple[str, 
     await expect(days).to_have_value("30")
     await page.get_by_role("button", name="Reset: Retention (days)").click()
     await expect(days).to_have_value("90")
+
+
+async def test_what_a_visitor_sends_is_not_translated(analytics: tuple[str, Any]) -> None:
+    url, page = analytics
+    expect = import_playwright_async().expect
+    await page.goto(f"{url}/pages")
+    # "schedule" is also the name of a kind of operation, which reads "Scheduled tasks".
+    await expect(page.get_by_text("schedule", exact=True)).to_be_visible()

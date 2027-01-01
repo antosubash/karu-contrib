@@ -30,8 +30,9 @@
 </div>
 <h2>{{ _("What visitors use") }}</h2>
 <div class="panels">
-  {% for title, rows in ((_("Devices"), summary.devices), (_("Browsers"), summary.browsers), (_("Operating systems"), summary.operating_systems), (_("Languages"), summary.locales)) %}
-  {{ ranking(title, rows, _("Nothing in this time.")) }}
+  {% for title, rows in ((_("Devices"), summary.devices), (_("Browsers"), summary.browsers), (_("Operating systems"), summary.operating_systems)) %}
+  {{ ranking(title, rows, _("Nothing in this time."), translate=True) }}
   {% endfor %}
+  {{ ranking(_("Languages"), summary.locales, _("Nothing in this time.")) }}
 </div>
 {% endblock %}
