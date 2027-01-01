@@ -428,7 +428,7 @@ The pages flash their messages as `status` and `error`, which that layout shows 
 
 ## In the admin panel
 
-If your app has the [admin panel](admin.md), the package has pages for it. Installing `karu-teams` doesn't install the panel, so run `uv add "karu-contrib[admin]"` first. Then give it the pages:
+If your app has the [admin panel](admin.md), the package has pages for it. Installing `karu-contrib[teams]` doesn't install the panel, so run `uv add "karu-contrib[admin]"` first. Then give it the pages:
 
 ```python
 from karu_contrib.admin import AdminPackage
