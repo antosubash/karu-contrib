@@ -8,7 +8,7 @@ from functools import partial
 
 from karu import require_app
 from karu.i18n import gettext as _
-from karu.mail import Address, Email, branded_html
+from karu.mail import Address, Email, notice_html
 
 from karu_contrib.teams.names import readable
 from karu_contrib.teams.settings import current_settings
@@ -55,7 +55,7 @@ class InvitationMail:
             .text("\n\n".join(lines))
             .view(
                 "teams::mail/invitation",
-                {**values, "layout": partial(branded_html, brand=app.brand)},
+                {**values, "notice": partial(notice_html, brand=app.brand)},
             )
         )
 

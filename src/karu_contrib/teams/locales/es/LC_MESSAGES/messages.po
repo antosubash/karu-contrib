@@ -312,6 +312,10 @@ msgid "Search"
 msgstr "Buscar"
 
 #: views/mail/invitation.html
+msgid "Join the team “{team}”"
+msgstr "Únete al equipo «{team}»"
+
+#: views/mail/invitation.html
 msgid "See the invitation"
 msgstr "Ver la invitación"
 
