@@ -1,0 +1,297 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump type (patch by default)"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - custom
+      version:
+        description: "Custom version (only used when bump=custom)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Build and validate only (skip commit, PyPI publish, and GitHub Release)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      patch: ${{ steps.patch.outputs.patch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a tag whose commit is not on main
+        if: ${{ github.event_name == 'push' }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The commit of this tag is not on main"
+            exit 1
+          fi
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          version: "0.11.32"
+          enable-cache: false
+
+      - name: Resolve and bump version
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 -c '
+          import os, re, subprocess, tomllib
+          from pathlib import Path
+
+          event = os.environ["EVENT_NAME"]
+          pkg_toml = Path("pyproject.toml")
+          current = tomllib.loads(pkg_toml.read_text("utf-8"))["project"]["version"]
+
+          if event == "push":
+              expected = os.environ["REF_NAME"].removeprefix("v")
+          else:
+              bump = os.environ.get("INPUT_BUMP", "custom")
+              if bump == "custom":
+                  raw = os.environ.get("INPUT_VERSION", "").strip().removeprefix("v")
+                  expected = raw or current
+              else:
+                  m = re.match(r"^(\d+)\.(\d+)\.(\d+)", current)
+                  if not m:
+                      raise SystemExit(f"Cannot compute {bump} bump from current version {current!r}")
+                  major, minor, patch = (int(x) for x in m.groups())
+                  if bump == "patch":
+                      expected = f"{major}.{minor}.{patch + 1}"
+                  elif bump == "minor":
+                      expected = f"{major}.{minor + 1}.0"
+                  elif bump == "major":
+                      expected = f"{major + 1}.0.0"
+                  else:
+                      raise SystemExit(f"Unsupported bump type: {bump!r}")
+
+          if not re.fullmatch(r"\d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?", expected):
+              raise SystemExit(f"Invalid version {expected!r}")
+
+          tag = f"v{expected}"
+          if event == "workflow_dispatch" and os.environ.get("DRY_RUN") != "true":
+              res = subprocess.run(
+                  ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"],
+                  capture_output=True, text=True, check=True,
+              )
+              if res.stdout.strip():
+                  raise SystemExit(f"Tag {tag} already exists on origin")
+
+          bumped = False
+          if event == "workflow_dispatch" and expected != current:
+              updated, count = re.subn(
+                  r"(?m)^version = \"[^\"]+\"$",
+                  f"version = \"{expected}\"",
+                  pkg_toml.read_text("utf-8"),
+                  count=1,
+              )
+              assert count == 1, "Failed to update version in pyproject.toml"
+              pkg_toml.write_text(updated, encoding="utf-8")
+
+              init_py = Path("src/karu_contrib/__init__.py")
+              updated, count = re.subn(
+                  r"(?m)^__version__ = \"[^\"]+\"$",
+                  f"__version__ = \"{expected}\"",
+                  init_py.read_text("utf-8"),
+                  count=1,
+              )
+              assert count == 1, "Failed to update __version__"
+              init_py.write_text(updated, encoding="utf-8")
+              bumped = True
+
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+              fh.write(f"version={expected}\n")
+              fh.write(f"tag={tag}\n")
+              fh.write(f"bumped={str(bumped).lower()}\n")
+          print(f"Release version: {expected} (tag {tag}, bumped={bumped})")
+          '
+
+      - name: Name the release in CHANGELOG.md
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 -c '
+          import datetime, os, re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          path = Path("CHANGELOG.md")
+          text = path.read_text(encoding="utf-8")
+
+          def section(name):
+              found = re.search(rf"(?ms)^## \[{re.escape(name)}\][^\n]*\n(.*?)(?=^## \[|^\[[^\]\n]+\]:|\Z)", text)
+              return found and found.group(1).strip()
+
+          if section(version) is None:
+              if os.environ["EVENT_NAME"] != "workflow_dispatch":
+                  raise SystemExit(f"CHANGELOG.md has no section for {version}")
+              if not section("Unreleased"):
+                  if os.environ.get("DRY_RUN") == "true":
+                      print("::warning::CHANGELOG.md has nothing under [Unreleased] to release")
+                      raise SystemExit
+                  raise SystemExit("CHANGELOG.md has nothing under [Unreleased] to release")
+              today = datetime.datetime.now(datetime.UTC).date().isoformat()
+              text, named = re.subn(r"(?m)^## \[Unreleased\][^\n]*\n", f"## [Unreleased]\n\n## [{version}] - {today}\n", text, count=1)
+              if not named:
+                  raise SystemExit("CHANGELOG.md has no [Unreleased] heading")
+              path.write_text(text, encoding="utf-8")
+          elif not section(version):
+              raise SystemExit(f"The CHANGELOG.md section for {version} is empty")
+          '
+
+      - name: Pass the changes to the other jobs
+        id: patch
+        run: |
+          git diff -- CHANGELOG.md pyproject.toml src/karu_contrib/__init__.py > "$RUNNER_TEMP/release.patch"
+          echo "patch=$(base64 -w0 "$RUNNER_TEMP/release.patch")" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          version: "0.11.32"
+          enable-cache: false
+
+      - name: Apply the version bump
+        if: ${{ needs.prepare.outputs.patch != '' }}
+        env:
+          PATCH: ${{ needs.prepare.outputs.patch }}
+        run: base64 -d <<<"$PATCH" | git apply
+
+      - run: uv sync --dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run ty check src tests
+      - run: uv run pytest -n 4
+
+      - name: Build sdist and wheel
+        run: uv build --out-dir dist
+
+      - name: Validate distributions with twine
+        run: uv run --group release twine check --strict dist/*
+
+      - name: Smoke-test built wheel in isolated venv
+        run: |
+          uv venv /tmp/karu-contrib-smoke
+          uv pip install --python /tmp/karu-contrib-smoke/bin/python "dist/*.whl[all]"
+          /tmp/karu-contrib-smoke/bin/python -c '
+          import importlib.metadata, karu_contrib
+          import karu_contrib.admin, karu_contrib.content, karu_contrib.ml
+          import karu_contrib.monitor, karu_contrib.pages, karu_contrib.teams
+          assert importlib.metadata.version("karu-contrib") == karu_contrib.__version__
+          '
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: karu-contrib-dist
+          path: dist/
+          overwrite: true
+
+  commit:
+    needs: [prepare, build]
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      release_sha: ${{ steps.commit_bump.outputs.release_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+
+      - name: Commit and push version bump
+        id: commit_bump
+        env:
+          PATCH: ${{ needs.prepare.outputs.patch }}
+          TAG_NAME: ${{ needs.prepare.outputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$PATCH" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            base64 -d <<<"$PATCH" | git apply --index
+            git commit -m "chore(release): ${TAG_NAME}"
+            git push origin "HEAD:${REF_NAME}"
+          fi
+          echo "release_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  publish-pypi:
+    needs: commit
+    if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: karu-contrib-dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
+        with:
+          packages-dir: dist/
+
+  github-release:
+    needs: [prepare, commit, publish-pypi]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.release_sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: karu-contrib-dist
+          path: dist/
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.prepare.outputs.tag }}
+          RELEASE_SHA: ${{ needs.commit.outputs.release_sha }}
+        run: |
+          gh release create "$TAG_NAME" dist/* --target "$RELEASE_SHA" --title "$TAG_NAME" --generate-notes

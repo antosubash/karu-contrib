@@ -1,0 +1,108 @@
+[project]
+name = "karu-contrib"
+version = "0.0.1"
+description = "Official contrib modules (admin, content, ml, monitor, pages, teams) for the Karu Python web framework"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Anto Subash", email = "antosubash@live.com" }]
+keywords = [
+    "karu",
+    "web",
+    "framework",
+    "async",
+    "admin",
+    "cms",
+    "page-builder",
+    "monitoring",
+    "teams",
+    "ml",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: AsyncIO",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Internet :: WWW/HTTP",
+    "Typing :: Typed",
+]
+dependencies = [
+    "karu>=0.0.11",
+]
+
+[project.optional-dependencies]
+admin = ["karu[db,i18n]>=0.0.11"]
+pages = ["karu[db,i18n]>=0.0.11"]
+content = ["karu-contrib[pages]", "markdown-it-py>=4,<5"]
+ml = []
+monitor = ["karu[db,i18n]>=0.0.11"]
+teams = ["karu[db,i18n]>=0.0.11"]
+all = ["karu-contrib[admin,content,ml,monitor,pages,teams]"]
+
+[project.urls]
+Homepage = "https://github.com/antosubash/karu-contrib"
+Repository = "https://github.com/antosubash/karu-contrib"
+Documentation = "https://github.com/antosubash/karu-contrib#readme"
+Changelog = "https://github.com/antosubash/karu-contrib/blob/main/CHANGELOG.md"
+Issues = "https://github.com/antosubash/karu-contrib/issues"
+
+[dependency-groups]
+dev = [
+    "karu[postgres,sqlite,schedule,i18n,testing,bcrypt]>=0.0.11",
+    "markdown-it-py>=4,<5",
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pytest-randomly>=3.16",
+    "pytest-timeout>=2.3",
+    "pytest-xdist>=3.6",
+    "ruff>=0.9",
+    "ty>=0.0.29",
+]
+release = ["hatchling", "twine"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/karu_contrib"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests/admin", "tests/content", "tests/pages", "tests/teams"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+filterwarnings = ["error"]
+addopts = "-q --dist worksteal"
+timeout = 120
+markers = [
+    "integration: tests using real sockets or external services",
+    "benchmark: hot-path performance benchmarks",
+    "docs: tests that read the README or docs; CI runs only these for a docs change",
+    "e2e: real-browser Playwright end-to-end tests",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "RUF", "ANN", "ASYNC", "N"]
+ignore = ["ANN401", "ASYNC109"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["karu_contrib"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["ANN", "S101", "S105", "S106", "S107"]
+"benchmarks/**/*.py" = ["ANN", "ASYNC230", "S101", "S105", "S106", "S107"]
+
+[tool.ty.environment]
+extra-paths = ["src", "tests/admin", "tests/content", "tests/pages", "tests/teams"]

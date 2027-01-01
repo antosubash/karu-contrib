@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly check against latest karu@main to catch upstream breaking changes early.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          version: "0.11.32"
+      - run: uv sync --dev
+      # Install latest karu@main until karu>=0.0.12 (with audit/settings/events) is on PyPI.
+      - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing,bcrypt] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync ty check src tests
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          version: "0.11.32"
+      - run: uv sync --dev
+      - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing,bcrypt] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
+      - run: uv run --no-sync pytest -n 4
+
+  test-karu-main:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          version: "0.11.32"
+      - run: uv sync --dev
+      - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
+      - run: uv run --no-sync pytest -n 4
