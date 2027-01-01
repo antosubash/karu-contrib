@@ -24,11 +24,9 @@ jobs:
           python-version: "3.13"
           version: "0.11.32"
       - run: uv sync --dev
-      # Install latest karu@main until karu>=0.0.12 (with audit/settings/events) is on PyPI.
-      - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing,bcrypt] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
-      - run: uv run --no-sync ruff check .
-      - run: uv run --no-sync ruff format --check .
-      - run: uv run --no-sync ty check src tests
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run ty check src tests
 
   test:
     runs-on: ubuntu-latest
@@ -45,8 +43,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           version: "0.11.32"
       - run: uv sync --dev
-      - run: uv pip install "karu[postgres,sqlite,schedule,i18n,testing,bcrypt] @ git+https://github.com/antosubash/karu.git@main#subdirectory=packages/karu"
-      - run: uv run --no-sync pytest -n 4 -m "not e2e"
+      - run: uv run pytest -n 4 -m "not e2e"
 
   test-karu-main:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
