@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Analytics{% endblock %} — {{ analytics_brand.name if analytics_brand else "Karu" }}</title>
+  {% if analytics_theme_stylesheet %}
+  <link rel="stylesheet" href="{{ analytics_theme_stylesheet }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ vendor_asset('analytics', 'analytics.css') }}">
+</head>
+<body>
+  <a href="#analytics-main" class="an-skip">Skip to content</a>
+  <div class="an-shell">
+    <aside class="an-sidebar" aria-label="Analytics navigation">
+      <div class="an-brand">Analytics</div>
+      <nav class="an-nav">
+        <a href="{{ nav.overview }}" class="{% if section == 'overview' %}active{% endif %}">Overview</a>
+        <a href="{{ nav.pages }}" class="{% if section == 'pages' %}active{% endif %}">Page Visits</a>
+        <a href="{{ nav.operations }}" class="{% if section == 'operations' %}active{% endif %}">Operations</a>
+        <a href="{{ nav.settings }}" class="{% if section == 'settings' %}active{% endif %}">Settings</a>
+      </nav>
+    </aside>
+
+    <main id="analytics-main" class="an-main">
+      <header class="an-topbar">
+        <h1>{% block heading %}Analytics{% endblock %}</h1>
+        <div class="an-status-bar">
+          {% if recording %}
+            <span class="an-badge an-badge-ok">Recording</span>
+          {% else %}
+            <span class="an-badge an-badge-warn">Paused</span>
+          {% endif %}
+          {% if can_manage %}
+            <form method="post" action="{{ nav.toggle_recording }}" class="an-inline-form">
+              <input type="hidden" name="_token" value="{{ csrf_token }}">
+              <button type="submit" class="an-btn">{{ "Pause recording" if recording else "Resume recording" }}</button>
+            </form>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if flash_status %}
+        <div class="an-flash" role="status">{{ flash_status }}</div>
+      {% endif %}
+      {% if flash_problem %}
+        <div class="an-flash an-flash-err" role="alert">{{ flash_problem }}</div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

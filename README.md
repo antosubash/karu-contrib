@@ -7,6 +7,7 @@ Official contrib modules for the [Karu](https://github.com/antosubash/karu) full
 | Module | Import | Extra | Guide |
 | --- | --- | --- | --- |
 | Admin panel | `karu_contrib.admin` | `karu-contrib[admin]` | [docs/admin.md](docs/admin.md) |
+| Page visits & operations analytics | `karu_contrib.analytics` | `karu-contrib[analytics]` | [docs/analytics.md](docs/analytics.md) |
 | Content & newsletter | `karu_contrib.content` | `karu-contrib[content]` | [docs/content.md](docs/content.md) |
 | Model serving (ML) | `karu_contrib.ml` | `karu-contrib[ml]` | [docs/ml.md](docs/ml.md) |
 | Activity & health monitor | `karu_contrib.monitor` | `karu-contrib[monitor]` | [docs/monitor.md](docs/monitor.md) |

@@ -898,6 +898,9 @@ all = [
     { name = "karu", extra = ["db", "i18n"] },
     { name = "markdown-it-py" },
 ]
+analytics = [
+    { name = "karu", extra = ["db", "i18n"] },
+]
 content = [
     { name = "karu", extra = ["db", "i18n"] },
     { name = "markdown-it-py" },
@@ -934,14 +937,15 @@ release = [
 requires-dist = [
     { name = "karu", specifier = ">=0.0.12" },
     { name = "karu", extras = ["db", "i18n"], marker = "extra == 'admin'", specifier = ">=0.0.12" },
+    { name = "karu", extras = ["db", "i18n"], marker = "extra == 'analytics'", specifier = ">=0.0.12" },
     { name = "karu", extras = ["db", "i18n"], marker = "extra == 'monitor'", specifier = ">=0.0.12" },
     { name = "karu", extras = ["db", "i18n"], marker = "extra == 'pages'", specifier = ">=0.0.12" },
     { name = "karu", extras = ["db", "i18n"], marker = "extra == 'teams'", specifier = ">=0.0.12" },
-    { name = "karu-contrib", extras = ["admin", "content", "ml", "monitor", "pages", "teams"], marker = "extra == 'all'" },
+    { name = "karu-contrib", extras = ["admin", "analytics", "content", "ml", "monitor", "pages", "teams"], marker = "extra == 'all'" },
     { name = "karu-contrib", extras = ["pages"], marker = "extra == 'content'" },
     { name = "markdown-it-py", marker = "extra == 'content'", specifier = ">=4,<5" },
 ]
-provides-extras = ["admin", "pages", "content", "ml", "monitor", "teams", "all"]
+provides-extras = ["admin", "analytics", "pages", "content", "ml", "monitor", "teams", "all"]
 
 [package.metadata.requires-dev]
 dev = [

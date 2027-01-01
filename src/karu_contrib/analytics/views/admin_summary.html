@@ -1,0 +1,30 @@
+{% extends "admin::layout" %}
+{% block title %}Analytics{% endblock %}
+
+{% block content %}
+<section class="card">
+  <h1>Analytics</h1>
+  {% if not enabled %}
+    <p>Analytics is disabled (<code>ANALYTICS_ENABLED=false</code>).</p>
+  {% else %}
+    <p>
+      Status: <strong>{{ "Recording" if recording else "Paused" }}</strong>
+      {% if analytics_path %}
+        — <a href="{{ analytics_path }}">Open full Analytics dashboard</a>
+      {% endif %}
+    </p>
+    {% if summary %}
+      <dl>
+        <dt>Page views (7d)</dt>
+        <dd>{{ summary.page_views }}</dd>
+        <dt>Unique visitors (7d)</dt>
+        <dd>{{ summary.unique_visitors }}</dd>
+        <dt>Active users (7d)</dt>
+        <dd>{{ summary.active_users }}</dd>
+        <dt>Operations (7d)</dt>
+        <dd>{{ summary.total_operations }} ({{ summary.operation_errors }} errors, {{ "%.1f"|format(summary.operation_error_rate_pct) }}%)</dd>
+      </dl>
+    {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

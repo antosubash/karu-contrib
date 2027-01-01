@@ -1,0 +1,67 @@
+{% extends "analytics::layout" %}
+{% block title %}Settings{% endblock %}
+{% block heading %}Analytics Settings{% endblock %}
+
+{% block content %}
+<section class="an-kpis" aria-label="Buffer status">
+  <div class="an-kpi">
+    <div class="an-kpi-label">Buffered events</div>
+    <div class="an-kpi-value">{{ pending_count }}</div>
+    <div class="an-kpi-sub">Waiting for next flush tick</div>
+  </div>
+  <div class="an-kpi">
+    <div class="an-kpi-label">Dropped events</div>
+    <div class="an-kpi-value">{{ dropped_count }}</div>
+    <div class="an-kpi-sub">Dropped when buffer was full</div>
+  </div>
+</section>
+
+<section class="an-card">
+  <h2>Live runtime settings</h2>
+  {% for item in items %}
+    <div class="an-setting-row">
+      <div>
+        <div class="an-setting-title">{{ item.label }}</div>
+        {% if item.description %}
+          <div class="an-setting-desc">{{ item.description }}</div>
+        {% endif %}
+      </div>
+      {% if can_manage %}
+        <div class="an-setting-form">
+          <form method="post" action="{{ item.update_url }}" class="an-setting-form">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            {% if item.kind == 'bool' %}
+              <label for="setting-{{ item.key }}" class="an-setting-desc">Value</label>
+              <select id="setting-{{ item.key }}" name="value" class="an-input">
+                <option value="true" {% if item.value %}selected{% endif %}>Enabled</option>
+                <option value="false" {% if not item.value %}selected{% endif %}>Disabled</option>
+              </select>
+            {% else %}
+              <label for="setting-{{ item.key }}" class="an-setting-desc">Value</label>
+              <input id="setting-{{ item.key }}" name="value" value="{{ item.value }}" class="an-input">
+            {% endif %}
+            <button type="submit" class="an-btn">Save</button>
+          </form>
+          <form method="post" action="{{ item.reset_url }}" class="an-inline-form">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <button type="submit" class="an-btn">Reset</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="an-setting-desc">Current value: <strong>{{ item.value }}</strong></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+{% if can_manage %}
+<section class="an-card an-card-spaced">
+  <h2>Clear stored analytics</h2>
+  <p class="an-setting-desc">Delete all stored page-visit rollups, operational rollups, and daily unique hashes.</p>
+  <form method="post" action="{{ clear_url }}" class="an-inline-form">
+    <input type="hidden" name="_token" value="{{ csrf_token }}">
+    <button type="submit" class="an-btn an-btn-danger">Clear all analytics data</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
