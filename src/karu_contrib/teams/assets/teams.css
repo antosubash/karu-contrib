@@ -84,8 +84,7 @@
     translate: -50% -50%;
   }
   [dir="rtl"] .teams-door .teams-top::before { translate: 50% -50%; }
-  .teams-door .teams-light { padding: .25rem .5rem; height: 2.25rem; background: var(--karu-on-accent-deep); border-radius: calc(var(--karu-radius) * .8); }
-.teams-door .teams-page {
+  .teams-door .teams-page {
     display: grid;
     align-content: center;
     min-height: 100dvh;
