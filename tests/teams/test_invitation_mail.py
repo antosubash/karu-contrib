@@ -59,7 +59,7 @@ async def test_the_mail_says_who_asks_and_links_to_the_app() -> None:
     assert 'href="https://shop.example/app/join?token=' in message.html
     assert "on Shop &amp; Co." in message.html
     assert "olga" not in message.text + message.html
-    assert "Shop &amp; Co</p>" in message.html  # the name above the card of branded mails
+    assert ">Shop &amp; Co<" in message.html  # the name on the card of branded mails
 
 
 async def test_the_mail_is_in_the_language_of_who_invites(tmp_path: Path) -> None:
@@ -67,7 +67,7 @@ async def test_the_mail_is_in_the_language_of_who_invites(tmp_path: Path) -> Non
     assert message.subject == "Shop & Co: invitación al equipo «Acme»"
     assert message.text is not None
     assert message.html is not None
-    for english in ("You are", "Open this", "The link works", "If you", "See the"):
+    for english in ("You are", "Open this", "The link works", "If you", "See the", "Join"):
         assert english not in message.text + message.html
     assert '<html lang="es"' in message.html
 
