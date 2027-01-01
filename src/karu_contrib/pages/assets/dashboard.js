@@ -1,14 +1,10 @@
-/* CSP-safe confirmation handler for destructive dashboard forms. */
+/* What the builder's pages around the editor need: questions before a deletion, and local times. */
 (() => {
   "use strict";
 
-  // On a phone the navigation is one row that scrolls: show where the reader is.
-  const nav = document.querySelector(".kp-topnav");
-  const current = nav && nav.querySelector('[aria-current="page"]');
-  if (current && nav.scrollWidth > nav.clientWidth) {
-    const box = current.getBoundingClientRect();
-    const frame = nav.getBoundingClientRect();
-    nav.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2);
+  // On a wide screen there is room for what a phone keeps closed.
+  if (window.matchMedia("(min-width: 64rem)").matches) {
+    for (const fold of document.querySelectorAll("[data-open-wide]")) fold.open = true;
   }
 
   // Dates are written in UTC by the server and shown in the reader's own time.

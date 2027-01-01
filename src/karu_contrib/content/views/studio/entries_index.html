@@ -1,6 +1,6 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import entry_status, kinds, nothing, search with context %}
+{% from "content_frame::parts" import icon, kinds, nothing, pager, search %}
+{% from "content::studio/_parts" import entry_status with context %}
 {% block title %}{{ _("Entries") }}{% endblock %}
 {% set home = route("content.index") %}
 {% macro list_url(collection, status) %}{{ home }}{% if collection or status %}?{% if collection %}collection={{ collection }}{% endif %}{% if collection and status %}&amp;{% endif %}{% if status %}status={{ status }}{% endif %}{% endif %}{% endmacro %}
@@ -64,7 +64,5 @@
 </div>
 {% elif q or status_filter or col_filter %}{{ nothing(_("No entries match."), home) }}
 {% else %}{{ nothing(_("No entries yet. The button above makes the first one.")) }}{% endif %}
-{% set pager_url = home %}
-{% set pager_query = {'collection': col_filter, 'status': status_filter, 'q': q} %}
-{% include "content::studio/pager" %}
+{{ pager(paginator, home, {"collection": col_filter, "status": status_filter, "q": q}) }}
 {% endblock %}

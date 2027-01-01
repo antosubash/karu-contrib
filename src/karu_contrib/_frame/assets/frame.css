@@ -239,7 +239,7 @@ html:has(.bar) { scroll-padding-block-end: calc(1rem + var(--bar)); }
     align-content: center;
     gap: .125rem;
     min-height: 3.25rem;
-    padding: .375rem .125rem;
+    padding: .375rem 0;
     font-size: .75rem;
     text-align: center;
     color: var(--soft);

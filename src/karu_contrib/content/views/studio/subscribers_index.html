@@ -1,6 +1,5 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import kinds, nothing, search with context %}
+{% from "content_frame::parts" import icon, kinds, nothing, pager, search %}
 {% block title %}{{ _("Subscribers") }}{% endblock %}
 {% set home = route("content.subscribers.index") %}
 {% block heading %}
@@ -54,7 +53,5 @@
 </div>
 {% elif q or status_filter %}{{ nothing(_("No subscribers match."), home) }}
 {% else %}{{ nothing(_("No subscribers yet. Add the first one above, or put the sign-up form on a page.")) }}{% endif %}
-{% set pager_url = home %}
-{% set pager_query = {'status': status_filter, 'q': q} %}
-{% include "content::studio/pager" %}
+{{ pager(paginator, home, {"status": status_filter, "q": q}) }}
 {% endblock %}

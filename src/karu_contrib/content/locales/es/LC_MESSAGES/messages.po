@@ -552,12 +552,6 @@ msgstr "Se revirtieron {count} entrada(s) del lote {batch}."
 msgid "Entry deleted. A backup snapshot was saved in Snapshots."
 msgstr "Entrada eliminada. Se guardó una copia de seguridad en Instantáneas."
 
-msgid "Previous"
-msgstr "Anterior"
-
-msgid "Next"
-msgstr "Siguiente"
-
 msgid "This form can only be sent from its own website."
 msgstr "Este formulario solo se puede enviar desde su propio sitio web."
 

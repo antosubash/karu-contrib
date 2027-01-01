@@ -1,5 +1,5 @@
 {# The fields that the collection of the entry adds. #}
-{% from "content::studio/_parts" import described, field, under with context %}
+{% from "content_frame::parts" import described, field, under %}
 {% for f in collection.fields %}
 {% set id, value, problem = "field_" ~ f.name, field_values.get(f.name, f.default), errors.get("field_" ~ f.name) %}
 {% set label = _(f.label) ~ (" *" if f.required else "") %}

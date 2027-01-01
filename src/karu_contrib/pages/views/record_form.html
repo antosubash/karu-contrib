@@ -1,0 +1,29 @@
+{# The form that names a new menu, header, footer or synced section. A page extends it, and says where
+   it is sent ("action") and where its list is ("list_url", "list_label"). "values" has what was
+   typed, and "error" what is wrong with it. #}
+{% extends "pages::layout" %}
+{% from "pages_frame::parts" import back_link, field %}
+{% block shortcuts %}{% endblock %}
+{% block heading %}
+{{ back_link(list_url, list_label) }}
+<h1>{{ self.title() }}</h1>
+<p class="intro count">{% block intro %}{% endblock %}</p>
+{% endblock %}
+{% block content %}
+{% if error %}<p class="problem" role="alert">{{ error }}</p>{% endif %}
+<form class="edit" method="post" action="{{ action }}">
+  {{ csrf_field() }}
+  <div>
+    {% block first %}{% endblock %}
+    {{ field("name", _("Name"), values.name or "", required=True, autofocus=True, maxlength=160, placeholder=example) }}
+    {{ field("slug", _("Address name") ~ " (" ~ _("optional") ~ ")", values.slug or "", maxlength=160, placeholder=slug_example) }}
+    {% if values.locale is defined %}{{ field("locale", _("Language"), values.locale or default_locale, maxlength=16) }}{% endif %}
+    {{ field("description", _("Description") ~ " (" ~ _("optional") ~ ")", values.description or "", maxlength=500) }}
+    {% block last %}{% endblock %}
+  </div>
+  <div class="buttons save-bar">
+    <button type="submit">{% block submit %}{{ _("Create & open editor") }}{% endblock %}</button>
+    <a href="{{ list_url }}">{{ _("Cancel") }}</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,51 +1,45 @@
-{% extends "pages::page" %}
-{% block title %}{{ item.name }} · {{ _("Menus") }}{% endblock %}
-{% block head_extra %}
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <script src="{{ vendor_asset('pages', 'menu_editor.js') }}" defer></script>
+{% extends "pages::layout" %}
+{% from "pages_frame::parts" import back_link, icon %}
+{% set active_nav = "menus" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block styles %}
+{{ super() }}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<script src="{{ vendor_asset('pages', 'menu_editor.js') }}" defer></script>
 {% endblock %}
-{% block body %}
-<header class="kp-topbar">
-  <div class="kp-topbar-left">
-    <a class="kp-brand" href="{{ route_path('pages.menus.index') }}">← {{ _("Menus") }}</a>
-  </div>
-  <div class="kp-topbar-right">
-    <span id="kp-menu-save-state" class="kp-save-state" role="status" aria-live="polite">{{ _("Saved") }}</span>
-    <button type="button" id="kp-menu-save-btn" class="kp-ui-btn kp-ui-btn-primary">{{ _("Save menu") }}</button>
-  </div>
-</header>
-
-<main id="content" class="kp-dashboard kp-menu-editor-wrap">
-  <div class="kp-dash-header">
-    <div>
-      <h1 id="kp-menu-heading">{{ item.name }}</h1>
-      <p class="kp-muted">{{ _("Saving updates every navbar and footer that references this menu.") }}</p>
-    </div>
-  </div>
-
-  <div id="kp-menu-error" class="kp-alert kp-alert-error kp-hidden" role="alert"></div>
-
-  <div class="kp-menu-editor-grid">
-    <section class="kp-form-card kp-menu-meta-card">
-      <h2>{{ _("Menu settings") }}</h2>
-      <label for="kp-menu-name">{{ _("Name") }}</label>
-      <input id="kp-menu-name" type="text" maxlength="160" value="{{ item.name }}">
-      <label for="kp-menu-slug">{{ _("Slug") }}</label>
-      <input id="kp-menu-slug" type="text" maxlength="160" value="{{ item.slug }}">
-      <label for="kp-menu-locale">{{ _("Locale") }}</label>
-      <input id="kp-menu-locale" type="text" maxlength="16" value="{{ item.locale }}">
-      <label for="kp-menu-description">{{ _("Description") }}</label>
-      <textarea id="kp-menu-description" rows="3" maxlength="500">{{ item.description }}</textarea>
-    </section>
-
-    <section class="kp-form-card kp-menu-items-card">
-      <div class="kp-menu-items-head">
-        <h2>{{ _("Menu links") }}</h2>
-        <button type="button" id="kp-menu-add-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">+ {{ _("Add link") }}</button>
+{% block shortcuts %}{% endblock %}
+{% block heading %}
+{{ back_link(route_path("pages.menus.index"), _("Navigation Menus")) }}
+<h1 id="kp-menu-heading">{{ item.name }}</h1>
+{% endblock %}
+{% block content %}
+<p id="kp-menu-error" class="problem" role="alert" hidden></p>
+<div class="edit two-sides">
+  <section aria-labelledby="links">
+    <h2 id="links">{{ _("Menu links") }}</h2>
+    <div id="kp-menu-items-list" class="links"></div>
+    <button type="button" id="kp-menu-add-btn" class="quiet">{{ icon("plus") }}{{ _("Add link") }}</button>
+  </section>
+  <section class="side">
+    <details class="fold" data-open-wide>
+      <summary>{{ _("Menu settings") }}{{ icon("down") }}</summary>
+      <div>
+        <label for="kp-menu-name">{{ _("Name") }}</label>
+        <input id="kp-menu-name" type="text" maxlength="160" value="{{ item.name }}">
+        <label for="kp-menu-slug">{{ _("Address name") }}</label>
+        <input id="kp-menu-slug" type="text" maxlength="160" value="{{ item.slug }}">
+        <label for="kp-menu-locale">{{ _("Language") }}</label>
+        <input id="kp-menu-locale" type="text" maxlength="16" value="{{ item.locale }}">
+        <label for="kp-menu-description">{{ _("Description") }}</label>
+        <textarea id="kp-menu-description" rows="3" maxlength="500">{{ item.description }}</textarea>
       </div>
-      <div id="kp-menu-items-list" class="kp-menu-items-list"></div>
-    </section>
+    </details>
+    <p class="hint">{{ _("Saving updates every navbar and footer that references this menu.") }}</p>
+  </section>
+  <div class="buttons save-bar">
+    <button type="button" id="kp-menu-save-btn">{{ _("Save menu") }}</button>
+    <span id="kp-menu-save-state" class="save-state" role="status" aria-live="polite">{{ _("Saved") }}</span>
   </div>
-</main>
+</div>
 <script type="application/json" id="kp-menu-bootstrap">{{ bootstrap_json }}</script>
 {% endblock %}

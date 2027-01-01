@@ -438,7 +438,8 @@ async def test_builder_management_views_share_consistent_navigation_and_studio_p
         for path in nav_paths:
             resp = await client.get(path)
             resp.assert_ok()
-            assert 'class="kp-topnav"' in resp.text
+            # The menu's own button to close it, and "More" of the bar, which opens it.
+            assert resp.text.count('popovertarget="pages-nav"') == 2
             for target in nav_paths:
                 assert f'href="{target}"' in resp.text
             assert 'action="/builder/logout"' in resp.text

@@ -626,9 +626,9 @@ async def test_scheduling_multilocale_nested_slugs_pagination_and_events() -> No
 
         # Pagination on /builder (4 pages, per_page=2 -> 2 pages)
         page1 = (await client.get("/builder?page=1")).assert_ok()
-        page1.assert_see("Page 1 / 2")
+        page1.assert_see("Page 1 of 2")
         page2 = (await client.get("/builder?page=2")).assert_ok()
-        page2.assert_see("Page 2 / 2")
+        page2.assert_see("Page 2 of 2")
 
         # Scheduled publish/unpublish runner & CLI command
         async with client.app.scope():
@@ -696,7 +696,7 @@ async def test_the_redirect_form_only_saves_redirects_that_work() -> None:
         # Typed with the path shown beside the box, and saved without it.
         listed = await add("/pages/old-lisbon", "/pages/lisbon")
         assert "Redirect saved." in listed
-        assert "<code>/pages/old-lisbon</code>" in listed
+        assert "<bdi>/pages/old-lisbon</bdi>" in listed
         moved = await client.get("/pages/old-lisbon")
         moved.assert_redirect("/pages/lisbon")
 

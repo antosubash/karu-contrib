@@ -1,6 +1,6 @@
 {% extends "content::studio/layout" %}
-{% from "content_frame::parts" import icon %}
-{% from "content::studio/_parts" import back_link, issue_status with context %}
+{% from "content_frame::parts" import back_link, icon %}
+{% from "content::studio/_parts" import issue_status with context %}
 {% block title %}{{ issue.subject }}{% endblock %}
 {% block heading %}
 {{ back_link(route("content.issues.index"), _("All issues")) }}

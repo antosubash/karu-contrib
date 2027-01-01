@@ -1,0 +1,19 @@
+{# The frame of every page of the builder but the editor. #}
+{% extends "pages_frame::page" %}
+{% set frame_module, frame_label, frame_here = "pages", _("Page Builder"), active_nav %}
+{% set frame_brand, frame_theme, frame_home = brand, theme_stylesheet(), route_path("pages.index") %}
+{% block styles %}
+<link rel="stylesheet" href="{{ vendor_asset('pages', 'builder.css') }}">
+<script src="{{ vendor_asset('pages', 'dashboard.js') }}" defer></script>
+{% endblock %}
+{% block menu_foot %}
+<form method="post" data-pwa-logout action="{{ route_path('pages.logout') }}">
+  {{ csrf_field() }}
+  <button class="quiet" type="submit">{{ _("Sign out") }}</button>
+</form>
+{{ super() }}
+{% endblock %}
+{% block messages %}
+{% if flash("pages_status") %}<p class="notice" role="status">{{ flash("pages_status") }}</p>{% endif %}
+{% if flash("pages_error") %}<p class="problem" role="alert">{{ flash("pages_error") }}</p>{% endif %}
+{% endblock %}

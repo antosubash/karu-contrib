@@ -17,7 +17,7 @@ from karu_contrib.pages.sync import (
     BundleError,
     import_bundle,
 )
-from karu_contrib.pages.urls import address, admin_path
+from karu_contrib.pages.urls import address
 
 
 async def create(request: Request) -> Response:
@@ -32,7 +32,6 @@ async def create(request: Request) -> Response:
             "bundle_text": "",
             "report": None,
             "errors": (),
-            "admin_path": admin_path(request),
             "export_problems": await export_problems() if check else None,
         },
     )
@@ -64,7 +63,6 @@ async def store(request: Request) -> Response:
                 "bundle_text": raw_text,
                 "report": None,
                 "errors": (read_error,),
-                "admin_path": admin_path(request),
             },
             status=422,
         )
@@ -90,7 +88,6 @@ async def store(request: Request) -> Response:
                 "bundle_text": raw_text,
                 "report": None,
                 "errors": exc.errors,
-                "admin_path": admin_path(request),
             },
             status=422,
         )
@@ -105,7 +102,6 @@ async def store(request: Request) -> Response:
                 "bundle_text": raw_text,
                 "report": report,
                 "errors": (),
-                "admin_path": admin_path(request),
             },
         )
 

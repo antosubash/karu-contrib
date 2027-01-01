@@ -26,3 +26,27 @@ msgstr "Saltar al contenido"
 #: views/page.html
 msgid "Back to site"
 msgstr "Volver al sitio"
+
+#: views/parts.html
+msgid "Show all"
+msgstr "Mostrar todo"
+
+#: views/parts.html
+msgid "Search"
+msgstr "Buscar"
+
+#: views/parts.html
+msgid "Pagination"
+msgstr "Paginación"
+
+#: views/parts.html
+msgid "Previous"
+msgstr "Anterior"
+
+#: views/parts.html
+msgid "Next"
+msgstr "Siguiente"
+
+#: views/parts.html
+msgid "Page {page} of {total}"
+msgstr "Página {page} de {total}"

@@ -540,12 +540,6 @@ msgstr "استُعيدت محتويات عددها {count} من الدفعة {ba
 msgid "Entry deleted. A backup snapshot was saved in Snapshots."
 msgstr "حُذف المحتوى. حُفظت نسخة احتياطية في اللقطات."
 
-msgid "Previous"
-msgstr "السابق"
-
-msgid "Next"
-msgstr "التالي"
-
 msgid "This form can only be sent from its own website."
 msgstr "لا يمكن إرسال هذا النموذج إلا من موقعه."
 

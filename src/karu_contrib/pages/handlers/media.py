@@ -21,7 +21,7 @@ from karu_contrib.pages.media import (
 from karu_contrib.pages.media_usage import media_usage
 from karu_contrib.pages.models import MediaAsset
 from karu_contrib.pages.settings import Settings
-from karu_contrib.pages.urls import address, admin_path
+from karu_contrib.pages.urls import address
 
 # A confirmation stays readable: the rest of a long list is counted.
 _NAMED_USES = 8
@@ -52,7 +52,6 @@ async def index(request: Request) -> Response:
             "items": serialized,
             "questions": {asset_id: _delete_question(names) for asset_id, names in usage.items()},
             "paginator": paged,
-            "admin_path": admin_path(request),
         },
     )
 

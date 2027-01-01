@@ -39,7 +39,7 @@ from karu_contrib.pages.scheduling import format_instant, is_overdue
 from karu_contrib.pages.settings import Settings
 from karu_contrib.pages.snapshots import detach_page_snapshots, record_snapshot
 from karu_contrib.pages.studio import editor_view
-from karu_contrib.pages.urls import address, admin_path, page_public_url, parse_positive_int64
+from karu_contrib.pages.urls import address, page_public_url, parse_positive_int64
 
 
 class CreatePageForm(BaseModel):
@@ -96,8 +96,6 @@ async def index(request: Request) -> Response:
             "query": query_text,
             "status_filter": status_filter,
             "locale_filter": locale_filter,
-            # The admin panel is another package: link to it only when the app has it.
-            "admin_path": admin_path(request),
         },
     )
 
@@ -134,7 +132,6 @@ async def create(request: Request) -> Response:
         {
             "presets": settings.presets,
             "default_locale": settings.default_locale,
-            "admin_path": admin_path(request),
         },
     )
 

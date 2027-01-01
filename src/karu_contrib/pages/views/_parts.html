@@ -1,0 +1,27 @@
+{# What several pages of the builder show in the same way. #}
+{% from "pages_frame::parts" import icon %}
+
+{% macro page_status(status) %}<span class="pill{{ ' good' if status == 'published' }}">{{ _("Published") if status == "published" else _("Draft") }}</span>{% endmacro %}
+
+{# A moment, which dashboard.js writes in the reader's own time. #}
+{% macro moment(at) %}<time datetime="{{ at.isoformat() }}" data-local>{{ at.strftime("%Y-%m-%d %H:%M") }} UTC</time>{% endmacro %}
+
+{# The button at the end of a row, and the sheet it opens with what can be done with the record. #}
+{% macro options(id, name) %}
+<button class="quiet round" type="button" popovertarget="{{ id }}" aria-label="{{ _('Options for {name}').format(name=name) }}">{{ icon("options") }}</button>
+<div class="sheet" id="{{ id }}" popover role="dialog" aria-label="{{ name }}">
+  <p class="sheet-name">{{ name }}</p>
+  {{ caller() }}
+</div>
+{% endmacro %}
+
+{# A button that asks before it deletes. #}
+{% macro delete_button(action, question, name="") %}
+<form method="post" action="{{ action }}" data-confirm="{{ question }}">
+  {{ csrf_field() }}
+  <button class="quiet danger" type="submit"{% if name %} aria-label="{{ _('Delete') }}: {{ name }}"{% endif %}>{{ _("Delete") }}</button>
+</form>
+{% endmacro %}
+
+{# The button with a plus that leads to the form for a new record. #}
+{% macro new_link(url, label, quiet=False) %}<a class="button{{ ' quiet' if quiet }}" href="{{ url }}">{{ icon("plus") }}{{ label }}</a>{% endmacro %}

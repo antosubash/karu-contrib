@@ -35,7 +35,7 @@
       {% block content %}{% endblock %}
     </main>
   </div>
-  {% block shortcuts %}{{ frame_parts.bar(menu_shortcuts, frame_here, _menu_id) }}{% endblock %}
+  {% block shortcuts %}{# A block doesn't see what the one around it sets. #}{{ frame_parts.bar(menu_shortcuts, frame_here, frame_module ~ "-nav") }}{% endblock %}
   {% endblock %}
   {% block scripts %}{% endblock %}
 </body>
