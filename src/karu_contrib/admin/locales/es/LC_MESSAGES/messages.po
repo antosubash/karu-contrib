@@ -1377,5 +1377,5 @@ msgstr[2] "{n} días"
 #: display.py
 #, python-brace-format
 msgid "For {duration}, since {when}"
-msgstr "Desde hace {duration}, desde {when}"
+msgstr "Durante {duration}, desde {when}"
 

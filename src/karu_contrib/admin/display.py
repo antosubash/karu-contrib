@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from karu import jsonlib
+from karu.dates import now
 from karu.i18n import format_date, format_datetime, format_time, ngettext
 from karu.i18n import gettext as _
 
@@ -57,8 +58,6 @@ def shortened(text: str) -> str:
 
 def how_long(since: datetime, current: datetime | None = None) -> str:
     """Return a short localized duration between ``since`` and ``current`` (or ``now()``)."""
-    from karu.dates import now
-
     now_at = now() if current is None else current
     seconds = max(0, int((now_at - since).total_seconds()))
     if seconds < 60:

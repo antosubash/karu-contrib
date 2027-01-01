@@ -431,7 +431,9 @@ async def _details(section: Section, form: Form, key: Any) -> list[dict[str, str
         name = ""
         if value is not None and (target := await named_target(col)):
             name = (await titles_of(target, [value])).get(value, "")
-        items.append({"label": col.label, "text": name or text_of(value)})
+        label = col.choice_label(value) if not name else None
+        text = name or (_(label) if label is not None else text_of(value))
+        items.append({"label": col.label, "text": text})
     return items
 
 
