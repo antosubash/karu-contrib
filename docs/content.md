@@ -2,7 +2,7 @@
 
 Multi-type content collections, visual Page Builder + Markdown authoring, RSS/Atom feeds, and a self-hosted newsletter for [Karu](https://github.com/antosubash/karu) apps.
 
-Built directly on [`karu-pages`](https://github.com/antosubash/karu/tree/main/packages/karu-pages), every entry can be authored either in **Markdown** (in the studio or synced from `.md` files with YAML/TOML frontmatter) or visually with **inline Page Builder blocks**. It needs no frontend build step, so it works in any Karu app out of the box.
+Built directly on [`karu-pages`](pages.md), every entry can be authored either in **Markdown** (in the studio or synced from `.md` files with YAML/TOML frontmatter) or visually with **inline Page Builder blocks**. It needs no frontend build step, so it works in any Karu app out of the box.
 
 ## Add it to an app
 
@@ -82,7 +82,7 @@ A draft with a **Schedule publish** date and time is published at that moment, r
 
 A collection with `path="/articles"` lists its published entries at `/articles`, shows one at `/articles/{slug}`, and, unless you set `feeds=False`, has feeds at `/articles/rss.xml` and `/articles/atom.xml`.
 
-Article, list and newsletter pages use the app's brand (`Options(brand=...)`) for colors, corners, fonts and the logo. Once the [Page Builder](https://github.com/antosubash/karu/tree/main/packages/karu-pages) has a site header or footer (the synced sections `site-header` and `site-footer`, or a default header or footer), these pages show it too, in place of their own header with the collections. Put the links to your collections in its menu.
+Article, list and newsletter pages use the app's brand (`Options(brand=...)`) for colors, corners, fonts and the logo. Once the [Page Builder](pages.md) has a site header or footer (the synced sections `site-header` and `site-footer`, or a default header or footer), these pages show it too, in place of their own header with the collections. Put the links to your collections in its menu.
 
 An entry page is in the language of the entry, and links its translations (the entries with the same slug). Lists, feeds and the Content Feed block show one language: the reader's, or the default one while the collection has nothing in theirs. `?locale=` asks a list or feed for another.
 
@@ -92,7 +92,7 @@ A page of an entry names the editor who wrote it. For a collection with a byline
 
 The video block plays from the hosts in `PagesPackage(allowed_embed_hosts=...)`: YouTube, Vimeo and Loom unless you set it. To change the list, register your own `PagesPackage` before `ContentPackage`.
 
-To link to an entry from a custom block or a page of your own, `entry_url("articles", "lisbon", locale=ctx.locale)` from `karu_content` gives its path in that language.
+To link to an entry from a custom block or a page of your own, `entry_url("articles", "lisbon", locale=ctx.locale)` from `karu_contrib.content` gives its path in that language.
 
 ## Authoring modes
 

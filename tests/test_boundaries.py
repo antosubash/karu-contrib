@@ -71,3 +71,15 @@ def test_module_import_boundaries() -> None:
                             f"(allowed for {mod}: {sorted(allowed)})"
                         )
     assert not violations, "Module boundary violations:\n" + "\n".join(violations)
+
+
+def test_modules_matches_src_subdirectories() -> None:
+    discovered = {
+        p.name
+        for p in SRC_ROOT.iterdir()
+        if p.is_dir() and not p.name.startswith("_") and not p.name.startswith(".")
+    }
+    assert set(MODULES) == discovered, (
+        f"MODULES {sorted(MODULES)} does not match non-private subdirectories under "
+        f"{SRC_ROOT}: {sorted(discovered)}"
+    )

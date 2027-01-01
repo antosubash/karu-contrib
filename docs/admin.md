@@ -12,7 +12,7 @@ A new app can have it from the start: `karu new my-app --admin`. To add it to an
 uv add "karu-contrib[admin]"
 ```
 
-It has the same version as Karu and requires exactly that version, so upgrade the two together. Then turn it on:
+`karu-contrib` declares its compatible `karu` version range in `pyproject.toml`. Then turn it on:
 
 ```python
 from karu_contrib.admin import AdminPackage
@@ -40,7 +40,7 @@ karu admin:grant ada@example.com
 
 Nobody can use the panel until an admin is added. If there is no account with that address, the command asks whether to create one, then for a name and a password. Both `admin:setup` and `admin:grant` can create accounts for models that build on `orm.Model` whose other required fields are text or yes-or-no, such as `is_staff`. In an app with other models or other required fields, create the account first and sign in with it during setup or grant it with `admin:grant`. Only a yes (`y`, `yes`, `true` or `1`) creates it on the command line, so without input `admin:grant` creates nothing. Open `/admin` and sign in.
 
-If the app also has the [page builder](https://github.com/antosubash/karu/tree/main/packages/karu-pages) or the [content studio](https://github.com/antosubash/karu/tree/main/packages/karu-content), the panel's menu links to them, and they link back. You sign in once for all. Each link is shown to everyone who is signed in there; the other side still checks who may use it.
+If the app also has the [page builder](pages.md) or the [content studio](content.md), the panel's menu links to them, and they link back. You sign in once for all. Each link is shown to everyone who is signed in there; the other side still checks who may use it.
 
 In an app with [`Options(pwa=PWA())`](https://github.com/antosubash/karu/blob/main/packages/karu/src/karu/docs/pwa.md), the panel is part of the installed app. Its pages are never stored on the device.
 
