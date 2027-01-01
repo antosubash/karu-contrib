@@ -164,6 +164,14 @@ async def test_a_list_on_a_phone_has_a_row_to_tap_for_each_record(
     assert "Ada" in await row.inner_text()
     box = await row.bounding_box()
     assert box["height"] >= 44
+    # A record that the row names keeps its own link, which the one of the row doesn't cover.
+    await (
+        row.locator("td:visible")
+        .nth(1)
+        .evaluate("td => { td.innerHTML = '<a href=#owner>Ada</a>'; }")
+    )
+    await row.get_by_role("link", name="Ada").last.click()
+    assert page.url.endswith("#owner")
     await page.mouse.click(box["x"] + box["width"] - 12, box["y"] + box["height"] - 6)
     await page.wait_for_url(f"{url}/data/users/show/1")
 
@@ -177,6 +185,10 @@ async def test_larger_screens_list_records_in_a_table(panel: tuple[str, Any]) ->
         assert await cells.count() == await page.locator("th").count() > 3
         tops = {(await cell.bounding_box())["y"] for cell in await cells.all()}
         assert len(tops) == 1
+    # The tables of other packages have no "rows", and their first cell lines up too.
+    await page.locator(".rows").evaluate("box => box.classList.remove('rows')")
+    left = "cell => getComputedStyle(cell).paddingInlineStart"
+    assert await page.locator("td.open").first.evaluate(left) == "12px"
 
 
 @pytest.mark.parametrize(("width", "height"), [(390, 844), (320, 400)])

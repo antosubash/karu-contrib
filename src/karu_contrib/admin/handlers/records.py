@@ -215,20 +215,21 @@ def _row(
     leading: Field | None,
 ) -> dict[str, Any]:
     key, *values = record
-    title = next(
-        (text_of(v) for f, v in zip(section.listed, values, strict=True) if f == section.title), ""
-    )
-    cells = [
-        _cell(field, value, links, names)
-        for field, value in zip(section.listed, values, strict=True)
-        if field is not leading
-    ]
+    title = ""
+    cells: list[dict[str, Any]] = []
+    for field, value in zip(section.listed, values, strict=True):
+        cell = _cell(field, value, links, names)
+        cell["text"] = shortened(cell["text"])
+        if field is leading:
+            title = cell["text"]
+        else:
+            cells.append(cell)
     left = _DETAILS
     for field, cell in zip((f for f in section.listed if f is not leading), cells, strict=True):
         is_detail = bool(left and cell["text"] and field.name != section.key.key)
         left -= is_detail
         looks = ("when" if cell["when"] else "", "" if is_detail else "extra")
-        cell |= {"text": shortened(cell["text"]), "look": " ".join(filter(None, looks))}
+        cell["look"] = " ".join(filter(None, looks))
     return {
         "url": address("records.show", section.name, key_text(key)),
         "key": title or text_of(key),

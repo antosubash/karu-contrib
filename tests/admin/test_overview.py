@@ -89,6 +89,7 @@ async def test_every_problem_leads_to_its_page(database: str) -> None:
         await client.app.workflows.run_once(run_id)
         page = (await client.get("/admin")).assert_ok().assert_dont_see(FINE)
         page.assert_see_text("1 failed job").assert_see('href="/admin/jobs"')
+        page.assert_see('<span class="sign bad">').assert_dont_see('<span class="sign warn">')
         page.assert_see_text("The last run of 1 scheduled task failed.")
         page.assert_see('href="/admin/schedule"').assert_dont_see("is late")
         page.assert_see_text("1 workflow run failed in the last 7 days.")
@@ -107,6 +108,7 @@ async def test_late_tasks_and_runs_without_a_worker(database: str) -> None:
         await client.app.workflows.recover()
         page = await client.get("/admin")
         page.assert_see_text("1 scheduled task is late. Is schedule:work running?")
+        page.assert_see('<span class="sign warn">')
         page.assert_see_text("Some workflow runs lost their worker halfway.")
 
 

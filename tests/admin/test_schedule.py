@@ -65,14 +65,18 @@ async def test_the_overview_shows_operators_what_runs_next() -> None:
     def tasks(s: Schedule) -> None:
         s.call(ran.append, "1").daily_at("23:00").name("last")
         s.call(ran.append, "2").daily_at("12:00").name("third")
-        s.call(ran.append, "3").daily_at("10:00").name("first").description("Sends mails")
+        s.call(ran.append, "3").daily_at("10:00").weekdays().name("first").description(
+            "Sends mails"
+        )
         s.call(ran.append, "4").daily_at("11:00").name("second")
 
     async with _open(tasks) as client:
         page = (await client.get("/admin")).assert_ok().assert_see("Running next")
         places = [page.text.index(f"<strong>{name}<") for name in ("first", "second", "third")]
         assert places == sorted(places)
-        page.assert_see("Sends mails").assert_see("10:00").assert_dont_see("<strong>last<")
+        page.assert_see("Sends mails, weekdays").assert_see("10:00").assert_dont_see(
+            "<strong>last<"
+        )
     async with _open(tasks, can_operate=lambda _user: False) as client:
         (await client.get("/admin")).assert_ok().assert_dont_see("Running next")
 

@@ -218,6 +218,13 @@ async def test_overview_hides_inaccessible_resources_from_quick_links() -> None:
         overview.assert_dont_see("/admin/data/writers")
 
 
+async def test_a_title_with_choices_leads_with_its_label() -> None:
+    async with _panel(_articles_resource(title=Article.kind)) as client:
+        async with db.session() as session:
+            session.add(Article(title="Alpha"))
+        (await client.get("/admin/data/articles")).assert_ok().assert_see(">News post</a>")
+
+
 async def test_resource_choices_render_validate_and_display_labels() -> None:
     async with _panel(Resource(Writer), _articles_resource()) as client:
         form = (await client.get("/admin/data/articles/new")).assert_ok()

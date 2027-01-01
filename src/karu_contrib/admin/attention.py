@@ -43,7 +43,7 @@ class Problem:
     @property
     def is_wait(self) -> bool:
         """Return whether something waits or is unknown, and did not fail."""
-        return self.kind.endswith((".late", ".no_worker", ".no_answer", ".unknown", ".waiting"))
+        return self.kind.endswith((".late", ".no_worker", ".unknown", ".waiting"))
 
 
 async def find_problems() -> list[Problem]:

@@ -552,6 +552,7 @@ tbody td.confirm { display: block; text-align: start; }
 
 /* The cards have no headings, so a list's sortable ones become a row of links above them. */
 .sortable thead { position: static; display: block; width: auto; height: auto; overflow-x: auto; clip-path: none; }
+.sortable th a { outline-offset: -3px; }
 .sortable thead tr { display: flex; align-items: center; gap: 1rem; }
 .sortable thead tr::before { content: attr(data-label); color: var(--soft); font-size: .875rem; }
 .sortable th:not(:has(a)), .sortable thead tr:not(:has(a)) { display: none; }
@@ -590,6 +591,8 @@ tbody td.confirm { display: block; text-align: start; }
 .rows tbody .open a:focus-visible { outline: 0; }
 .rows tbody .open a:focus-visible::after { outline: 3px solid var(--karu-focus); outline-offset: -3px; }
 .rows tbody td.extra { display: none; }
+/* Another record that the row names stays a link of its own, above the one of the row. */
+.rows tbody td:not(.open) a { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 2rem; padding-inline: .25rem; }
 
 .pages { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-block-start: 1rem; }
 .pages a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .25rem; }
@@ -682,7 +685,7 @@ tbody td.confirm { display: block; text-align: start; }
 .edit > :has(+ .save-bar) { margin-block-end: 1.5rem; }
 html:has(.save-bar) { scroll-padding-block-end: 9rem; }
 .save-bar {
-  flex-direction: row-reverse;
+  flex-direction: row;
   margin-inline: calc(-1 * max(1rem, var(--safe-start))) calc(-1 * max(1rem, var(--safe-end)));
   margin-block: auto 0;
   padding-block: .625rem max(.75rem, env(safe-area-inset-bottom, 0px));
@@ -701,7 +704,7 @@ html:has(.save-bar) { scroll-padding-block-end: 9rem; }
   .content:has(.save-bar), .edit:has(.save-bar) { display: block; }
   .content:has(.save-bar) { padding-block-end: 2rem; }
   html:has(.save-bar) { scroll-padding-block-end: 1rem; }
-  .save-bar { position: static; flex-direction: row; margin: 1.5rem 0 0; padding: 0; background: none; border: 0; }
+  .save-bar { position: static; margin: 1.5rem 0 0; padding: 0; background: none; border: 0; }
   .save-bar button { flex: none; }
   .save-bar a { padding: 0; }
   .search input:not([type="hidden"]) { flex: 0 1 20rem; }
@@ -746,6 +749,7 @@ html:has(.save-bar) { scroll-padding-block-end: 9rem; }
   th { font-weight: 600; background: var(--subtle); }
   th a { color: inherit; }
   tbody tr:hover { background: color-mix(in oklab, var(--subtle) 50%, transparent); }
+  tbody td.open { padding: .5rem .75rem; border-block-end: 0; }
   .rows tbody .open { min-width: 9rem; }
   .rows tbody .open a { min-height: 2.75rem; color: var(--main); text-decoration: underline; }
   .rows tbody .open a::after { content: none; }

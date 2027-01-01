@@ -244,6 +244,12 @@ async def test_a_search_looks_in_text_and_finds_ids(client: Browser) -> None:
     assert await found("9" * 30) == []
 
 
+async def test_a_long_title_is_shortened_in_the_list(client: Browser) -> None:
+    await _save(Post(title="Long " * 40))
+    page = (await client.get("/admin/data/blog-posts")).assert_ok().assert_see("Long…</a>")
+    page.assert_dont_see("Long " * 20)
+
+
 async def test_a_long_list_has_pages(client: Browser) -> None:
     await _save(*(Post(title=f"Post {n}") for n in range(30)))
     page = await client.get("/admin/data/blog-posts?q=Post&sort=id")

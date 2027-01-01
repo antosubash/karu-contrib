@@ -45,7 +45,7 @@ def _next_tasks() -> list[dict[str, str]]:
     return [
         {
             "name": str(without_secrets(task.display_name())),
-            "about": task.description_text or task.expr,
+            "about": ", ".join((task.description_text or task.expr, *task.filter_labels)),
             "when": text_of(when),
         }
         for when, task in due[:_NEXT_TASKS]
