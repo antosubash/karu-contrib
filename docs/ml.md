@@ -53,3 +53,94 @@ Inside a request handler:
 registry = karu.services_of(ModelRegistry)
 result = await registry.predict("sentiment", "Karu is fast")
 ```
+
+## Micro-Batching (`batch_fn`)
+
+Coalesce concurrent `predict()` calls into a single vectorized model call by supplying `batch_fn` alongside `batch_size` and `batch_wait_ms`:
+
+```python
+from collections.abc import Sequence
+from karu_contrib.ml import ModelSpec
+
+
+def run_batch(model: Any, items: Sequence[str]) -> Sequence[dict[str, Any]]:
+    scores = model.predict_batch(list(items))
+    return [{"score": float(s)} for s in scores]
+
+
+ModelSpec(
+    name="embedder",
+    loader=load_embedder,
+    batch_fn=run_batch,
+    batch_size=8,
+    batch_wait_ms=5.0,
+)
+```
+
+`batch_fn` must return a sequence with the exact same length as `items` (otherwise `InferenceOutputMismatchError` is raised).
+
+## Safe Artifact Staging (`stage_artifact`)
+
+`stage_artifact` is an `async def` coroutine that returns a **synchronous** context manager (`StagedArtifact`) backed by a private `0o700` temp directory and `0o600` file, automatically cleaned up on exit:
+
+```python
+from karu import storage
+from karu_contrib.ml import stage_artifact
+
+
+async def load_onnx_model() -> Any:
+    disk = storage.disk("models")
+    with await stage_artifact(
+        disk,
+        "classifier/v1/model.onnx",
+        expected_sha256="<64-char-hex-sha256>",
+        max_bytes=256 * 1024 * 1024,  # default: 512 MiB
+        allowed_disks=("models",),  # optional disk allowlist
+        disk_name="models",  # required when allowed_disks is set
+    ) as staged:
+        return ort.InferenceSession(str(staged.path))
+```
+
+Note the syntax: `with await stage_artifact(...) as staged:` (not `async with`).
+
+## Model & Readiness Statuses
+
+Inspect per-model and aggregate readiness via `registry.status(name)`, `registry.model_statuses()`, `registry.readiness_status()`, and `registry.readiness()`:
+
+### `ModelStatus`
+
+| Value | Meaning |
+| --- | --- |
+| `"unloaded"` | Not yet loaded — initial state for `load_mode="lazy"` models before their first `predict()`, or after shutdown/unload. |
+| `"loading"` | Currently loading in the background (`load_mode="background"`) or on demand. |
+| `"ok"` | Loaded and ready to serve predictions. |
+| `"error"` | Loader raised an exception; `predict()` raises `ModelNotReadyError`. |
+| `"skipped"` | Excluded for this process role via `groups` / `KARU_ML_GROUPS`. |
+
+### `ReadinessStatus`
+
+Aggregate readiness (`registry.readiness_status()`) follows priority `"error"` > `"loading"` > `"ok"`:
+
+| Value | Meaning |
+| --- | --- |
+| `"ok"` | No model is `"error"` or `"loading"`. Lazy models in `"unloaded"` and role-excluded models in `"skipped"` still report aggregate `"ok"`. |
+| `"loading"` | At least one model is `"loading"` and none is `"error"`. |
+| `"error"` | At least one model failed to load (`"error"`). |
+
+## Testing (`fake_ml`)
+
+Use `fake_ml(client, overrides)` to stub model outputs (static values, sync/async callables, or exceptions) without loading real weights:
+
+```python
+from karu_contrib.ml import fake_ml
+
+with fake_ml(client, {"sentiment": lambda text: {"label": "positive", "len": len(text)}}) as ml:
+    res = await client.post("/classify", json={"text": "hello"})
+    res.assert_ok()
+
+    ml.assert_predicted("sentiment", times=1)
+    ml.assert_not_predicted("embedder")
+
+with fake_ml(client, {"sentiment": {"label": "neutral"}}) as ml:
+    ml.assert_nothing_predicted()
+```

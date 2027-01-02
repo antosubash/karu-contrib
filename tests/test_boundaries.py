@@ -67,7 +67,7 @@ def test_root_package_does_not_eagerly_import_submodules() -> None:
 
 def test_module_import_boundaries() -> None:
     violations: list[str] = []
-    for mod in (*MODULES, SHARED):
+    for mod in (*MODULES, SHARED, "_docs"):
         allowed = ALLOWED_CROSS_IMPORTS.get(mod, set())
         mod_dir = SRC_ROOT / mod
         for py_file in sorted(mod_dir.rglob("*.py")):
@@ -83,3 +83,15 @@ def test_module_import_boundaries() -> None:
                             f"(allowed for {mod}: {sorted(allowed)})"
                         )
     assert not violations, "Module boundary violations:\n" + "\n".join(violations)
+
+
+def test_modules_matches_src_subdirectories() -> None:
+    discovered = {
+        p.name
+        for p in SRC_ROOT.iterdir()
+        if p.is_dir() and not p.name.startswith("_") and not p.name.startswith(".")
+    }
+    assert set(MODULES) == discovered, (
+        f"MODULES {sorted(MODULES)} does not match non-private subdirectories under "
+        f"{SRC_ROOT}: {sorted(discovered)}"
+    )

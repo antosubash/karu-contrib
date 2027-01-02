@@ -5,7 +5,7 @@
 ## Core vs. Contrib
 
 - **`karu` is the framework:** spine, foundational web/infrastructure primitives, and general-purpose extension hooks.
-- **`karu-contrib` holds everything feature-specific or domain-specific:** opt-in `Package` modules (`admin`, `content`, `ml`, `monitor`, `pages`, `teams`, and future vertical modules) with their own opinionated UIs, routes, or domain tables.
+- **`karu-contrib` holds everything feature-specific or domain-specific:** opt-in `Package` modules (`admin`, `analytics`, `content`, `ml`, `monitor`, `pages`, `sharing`, `teams`, and future vertical modules) with their own opinionated UIs, routes, or domain tables.
 - **When something is missing in `karu`:** never work around it by importing private `karu._*` internals or duplicating framework plumbing here. Open a **Framework feature or hook request** issue on [`antosubash/karu`](https://github.com/antosubash/karu/issues/new/choose) explaining what is missing and why it belongs in core, land the general-purpose hook in `karu` first, and then build the feature here on top of it.
 
 ## Module Boundaries
@@ -13,7 +13,7 @@
 - Each module lives under `src/karu_contrib/<module>/` with its own tests under `tests/<module>/` and docs under `docs/<module>.md`.
 - `karu_contrib/__init__.py` must never eagerly import submodules.
 - Every module must use only `karu`'s public API (no imports from private `karu._*` modules).
-- Cross-module imports inside `karu_contrib` are disallowed unless explicitly listed in `ALLOWED_CROSS_IMPORTS` in `tests/test_boundaries.py` (currently `content -> pages`, optional `teams -> admin`, optional `monitor -> admin`).
+- Cross-module imports inside `karu_contrib` are disallowed unless explicitly listed in `ALLOWED_CROSS_IMPORTS` in `tests/test_boundaries.py` (currently `content -> pages`, optional `teams -> admin`, optional `monitor -> admin`, optional `analytics -> admin`).
 - `src/karu_contrib/_frame/` is private and shared by the modules with pages of their own: the style of the frame, the menu and its icons. It imports no module. A module adds it with `add_frame(r, "<module>")`, which serves it under the module's own name. Change the menu there, not in a copy. What only one module shows stays in that module.
 - Every `Package` subclass must pass `karu.testing.contracts.contract_package()`.
 

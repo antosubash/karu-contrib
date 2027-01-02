@@ -12,7 +12,7 @@ A new app can have it from the start: `karu new my-app --admin`. To add it to an
 uv add "karu-contrib[admin]"
 ```
 
-It has the same version as Karu and requires exactly that version, so upgrade the two together. Then turn it on:
+`karu-contrib` declares its compatible `karu` version range in `pyproject.toml`. Then turn it on:
 
 ```python
 from karu_contrib.admin import AdminPackage
@@ -40,7 +40,7 @@ karu admin:grant ada@example.com
 
 Nobody can use the panel until an admin is added. If there is no account with that address, the command asks whether to create one, then for a name and a password. Both `admin:setup` and `admin:grant` can create accounts for models that build on `orm.Model` whose other required fields are text or yes-or-no, such as `is_staff`. In an app with other models or other required fields, create the account first and sign in with it during setup or grant it with `admin:grant`. Only a yes (`y`, `yes`, `true` or `1`) creates it on the command line, so without input `admin:grant` creates nothing. Open `/admin` and sign in.
 
-If the app also has the [page builder](https://github.com/antosubash/karu/tree/main/packages/karu-pages) or the [content studio](https://github.com/antosubash/karu/tree/main/packages/karu-content), the panel's menu links to them, and they link back. You sign in once for all. Each link is shown to everyone who is signed in there; the other side still checks who may use it.
+If the app also has the [page builder](pages.md) or the [content studio](content.md), the panel's menu links to them, and they link back. You sign in once for all. Each link is shown to everyone who is signed in there; the other side still checks who may use it.
 
 In an app with [`Options(pwa=PWA())`](https://github.com/antosubash/karu/blob/main/packages/karu/src/karu/docs/pwa.md), the panel is part of the installed app. Its pages are never stored on the device.
 
@@ -69,7 +69,7 @@ Each gets a list that can be searched, sorted and paged through, and a page for 
 | `search` | The text columns that a search looks in. By default all of them, `()` for none. A search also finds a record by its key, and by the title of what it refers to, unless this is `()` |
 | `label` | The heading. Write `gettext_noop("Notes")` to translate it with your app |
 | `labels` | What to call the fields: `{"body": gettext_noop("Text")}`. By default made from their names (with trailing `_id` stripped on links to another listed model) |
-| `name` | The slug in the address. By default the table name with `_` replaced by `-` (for example `blog_posts` becomes `blog-posts`) |
+| `name` | The URL slug under `/admin/data/{slug}`. Defaults to `__tablename__.replace("_", "-")` (for example `workspace_projects` -> `/admin/data/workspace-projects`). Pass `name="..."` to override it |
 | `can_view` | Who may see the model, out of those who may use the panel: a function or an `Ability`. By default all of them. A model with `orm.TenantOwned` [needs it](#rows-of-separate-tenants) |
 | `can_create` | Who may add a record. By default nobody |
 | `can_edit` | Who may change a record. By default nobody. For users, see [Users are special](#users-are-special) |
@@ -77,6 +77,13 @@ Each gets a list that can be searched, sorted and paged through, and a page for 
 | `fields` | What the form asks for. By default all that the model's constructor takes |
 | `choices` | Allowed values and labels for a column, as `{Post.status: (("draft", "Draft"), ("published", "Published"))}`, a mapping, or an `Enum` / `StrEnum` class |
 | `rules` | What your app checks in the form, besides types and lengths |
+
+**URL slugs:** Each resource is mounted at `{path}/data/{slug}`, where the default slug is `__tablename__.replace("_", "-")` (so a model with `__tablename__ = "workspace_projects"` is served at `/admin/data/workspace-projects`). Set `name="..."` to use a custom slug:
+
+```python
+Resource(WorkspaceProject)  # -> /admin/data/workspace-projects
+Resource(WorkspaceProject, name="projects")  # -> /admin/data/projects
+```
 
 **What is never shown:** columns marked with `info=orm.HIDDEN` and `orm.EncryptedText` columns. The panel doesn't read them from the database, sort by them or search in them. A column with a name like `password_hash`, `api_token`, `totp_seed`, `verification_code` or `encryption_key` that isn't marked is left out too, unless you list it in `columns`. Listing a hidden column stops the app at startup.
 
