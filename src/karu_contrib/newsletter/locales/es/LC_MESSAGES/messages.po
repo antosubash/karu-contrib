@@ -654,8 +654,8 @@ msgstr "Programado para"
 msgid "Search"
 msgstr "Buscar"
 
-msgid "Search email, name, or source"
-msgstr "Buscar correo, nombre u origen"
+msgid "Email, name, or source"
+msgstr "Correo, nombre u origen"
 
 msgid "Select at least one subscriber first."
 msgstr "Selecciona al menos un suscriptor primero."

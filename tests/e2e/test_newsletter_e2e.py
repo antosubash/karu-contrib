@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 from collections.abc import AsyncGenerator
 from pathlib import Path
 from typing import Any
@@ -29,11 +30,16 @@ SIZES = ((320, 640), (390, 844), (1280, 800))
 
 @pytest.fixture
 async def newsletter_site(tmp_path: Path) -> AsyncGenerator[tuple[str, Any]]:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
     options = Options(
         env=read_testing_env(
             {
                 "APP_NAME": "Karu Newsletter",
                 "APP_ENV": "local",
+                "APP_URL": f"http://127.0.0.1:{port}",
+                "SESSION_SECURE_COOKIE": "false",
                 "DB_URL": f"sqlite+aiosqlite:///{tmp_path / 'newsletter.sqlite'}",
                 "MAIL_MAILER": "memory",
                 "QUEUE_DRIVER": "sync",
@@ -50,7 +56,7 @@ async def newsletter_site(tmp_path: Path) -> AsyncGenerator[tuple[str, Any]]:
         users=ModelUsers(User),
         migrations=(USER_MIGRATION,),
     )
-    async with live_server(options) as server:
+    async with live_server(options, port=port) as server:
         await server.app.migrator().run()
         async with server.app.scope():
             hashed = await server.app.hasher.make("secret123456")
@@ -96,8 +102,8 @@ async def test_public_archive_and_studio_are_mobile_first(
     await assert_mobile_first(page)
     await page.fill('input[name="email"]', "editor@example.com")
     await page.fill('input[name="password"]', "secret123456")
-    await page.click('button[type="submit"]')
-    await page.wait_for_load_state("networkidle")
+    async with page.expect_navigation(wait_until="networkidle"):
+        await page.click('button[type="submit"]')
 
     for path in (
         "/newsletter-studio/",

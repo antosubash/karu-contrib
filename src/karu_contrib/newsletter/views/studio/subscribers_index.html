@@ -64,7 +64,7 @@
 <form method="get" action="{{ route('newsletter.subscribers.index') }}" class="filter">
   <div>
     <label for="kn-filter-q">{{ _("Search") }}</label>
-    <input id="kn-filter-q" type="search" name="q" value="{{ q }}" placeholder="{{ _('Search email, name, or source') }}">
+    <input id="kn-filter-q" type="search" name="q" value="{{ q }}" placeholder="{{ _('Email, name, or source') }}">
   </div>
   <div>
     <label for="kn-filter-status">{{ _("Status") }}</label>
@@ -142,20 +142,23 @@
       </thead>
       <tbody>
         {% for sub in subscribers %}
+        {% set sub_lists = subscriber_lists.get(sub.id, []) %}
+        {% set sub_tags = sub.tags or [] %}
         <tr>
           <td class="name">
-            <input class="kn-sub-check" type="checkbox" name="subscriber_ids" value="{{ sub.id }}" aria-label="{{ _('Select {email}').format(email=sub.email) }}">
-            {{ sub.email }}
-            {% if sub.source %}<span class="address count">{{ _("Source") }}: {{ sub.source }}</span>{% endif %}
+            <span class="kn-sub-cell">
+              <input class="kn-sub-check" type="checkbox" name="subscriber_ids" value="{{ sub.id }}" aria-label="{{ _('Select {email}').format(email=sub.email) }}">
+              <span>
+                {{ sub.email }}
+                {% if sub.source %}<span class="address count">{{ _("Source") }}: {{ sub.source }}</span>{% endif %}
+              </span>
+            </span>
           </td>
           <td data-label="{{ _('Name') }}">{{ sub.name }}</td>
           <td data-label="{{ _('Status') }}">
             <span class="pill{% if sub.status == 'confirmed' %} good{% elif sub.status == 'pending' %} warn{% else %} bad{% endif %}">{{ status_labels.get(sub.status, sub.status) }}</span>
           </td>
-          <td data-label="{{ _('Lists & tags') }}">
-            {{ subscriber_lists.get(sub.id, []) | join(', ') }}
-            {% for tag in sub.tags or [] %}<span class="pill">#{{ tag }}</span> {% endfor %}
-          </td>
+          <td data-label="{{ _('Lists & tags') }}">{% if sub_lists or sub_tags %}{{ sub_lists | join(', ') }}{% if sub_lists and sub_tags %} {% endif %}{% for tag in sub_tags %}<span class="pill">#{{ tag }}</span> {% endfor %}{% endif %}</td>
           <td class="act">
             <a href="{{ route('newsletter.subscribers.edit', sub.id) }}">{{ _("Edit") }}</a>
             <a class="danger" href="{{ route('newsletter.subscribers.delete', sub.id) }}">{{ _("Remove") }}</a>
