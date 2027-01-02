@@ -28,6 +28,12 @@ options = Options(
 uv run python main.py migrate
 ```
 
+## Access Control
+
+- When `can_view` is omitted (`None`), access is allowed in `APP_ENV=local` and fails closed with **`403 Forbidden`** in all other environments.
+- When `can_view` (or `can_manage`) is provided, an authenticated user is **required**: unauthenticated guests (including browser requests) receive **`401 Unauthorized`** *before* `can_view` is called, and authenticated users denied by `can_view` receive **`403 Forbidden`**.
+- Like `karu_contrib.monitor`, `AnalyticsPackage` does not mount its own `/login` route — sign in via your application (or `karu_contrib.admin`) first, or use `client.acting_as(user)` in tests.
+
 ## What It Tracks
 
 ### Page Visits (Cookieless & Server-Side)
@@ -86,11 +92,33 @@ AdminPackage(
 
 ## Testing Helpers
 
+All helpers in `karu_contrib.analytics.testing` read the active `UnitScope` and take **no `app` argument** — call them inside `async with client.app.scope():`.
+
 ```python
+from karu_contrib.analytics import track
 from karu_contrib.analytics.testing import (
     assert_operation_tracked,
     assert_page_visited,
     assert_unique_visitors,
     flush_analytics,
 )
+
+# Flush buffered events explicitly before querying summaries
+async with client.app.scope():
+    await flush_analytics()
+```
+
+```python
+# Assert a page visit was recorded (flushes the buffer automatically)
+(await client.get("/articles")).assert_ok()
+async with client.app.scope():
+    await assert_page_visited("/articles")
+    await assert_unique_visitors(1)
+```
+
+```python
+# Assert a custom or built-in operation was tracked (flushes automatically)
+async with client.app.scope():
+    await track("checkout.completed", value=49.0)
+    await assert_operation_tracked("checkout.completed")
 ```

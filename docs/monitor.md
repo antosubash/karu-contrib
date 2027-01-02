@@ -26,6 +26,12 @@ options = Options(
 uv run python main.py migrate
 ```
 
+## Access Control
+
+- When `can_view` is omitted (`None`), access is allowed in `APP_ENV=local` and denied with **`403 Forbidden`** in all other environments.
+- When `can_view` (or `can_manage`) is provided, an authenticated user is **required**: unauthenticated guests receive **`401 Unauthorized`** *before* `can_view` is called. Authenticated users for whom `can_view` returns `False` receive **`403 Forbidden`**.
+- `MonitorPackage` does not mount its own `/login` page — sign in through your application's session (or `admin`) before visiting `/monitor`, or authenticate test requests with `client.acting_as(...)`.
+
 ## Boot-Time vs. Runtime Configuration
 
 Only `MONITOR_ENABLED` (`true` by default) and `MonitorPackage(...)` options (`path`, `can_view`, `can_manage`, `session`, `brand`) are fixed at boot.
@@ -55,9 +61,9 @@ AdminPackage(
 )
 ```
 
-## Test Assertions
+## Testing
 
-Use `karu_contrib.monitor.testing` in integration tests to catch regressions automatically:
+Use `client.acting_as(...)` when testing `/monitor` routes behind `can_view`, and use `karu_contrib.monitor.testing` inside `async with client.app.scope():` to catch regressions automatically:
 
 ```python
 from karu_contrib.monitor.testing import (
@@ -66,6 +72,20 @@ from karu_contrib.monitor.testing import (
     assert_no_slow_queries,
     assert_recorded,
 )
+
+# Unauthenticated guests get 401 when can_view is set
+(await client.get("/monitor")).assert_status(401)
+
+# Authenticate as an allowed user to inspect /monitor
+client.acting_as(admin_user)
+(await client.get("/monitor")).assert_ok()
+
+# Run monitor assertions inside the app scope
+async with client.app.scope():
+    await assert_recorded("request")
+    await assert_no_exceptions()
+    await assert_no_n_plus_one()
+    await assert_no_slow_queries(over_ms=100.0)
 ```
 
 ## Commands
