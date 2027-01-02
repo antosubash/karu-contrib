@@ -48,47 +48,6 @@ def _define_content_entry_tags(t: Blueprint) -> None:
     t.unique("entry_id", "tag_id", name="uq_content_entry_tags_pair")
 
 
-def _define_content_subscribers(t: Blueprint) -> None:
-    t.id()
-    t.string("email", 255).unique()
-    t.string("name", 160).default("")
-    t.string("status", 32).default("pending").index()
-    t.string("token_hash", 64).default("").index()
-    t.timestamp_tz("confirmed_at").nullable()
-    t.timestamp_tz("unsubscribed_at").nullable()
-    t.timestamps_tz()
-
-
-def _define_content_newsletter_issues(t: Blueprint) -> None:
-    t.id()
-    t.big_integer("entry_id").nullable().index()
-    t.string("subject", 255)
-    t.string("preview_text", 300).default("")
-    t.text("body_markdown").default("")
-    t.string("status", 32).default("draft").index()
-    t.timestamp_tz("sent_at").nullable().index()
-    t.integer("recipient_count").default(0)
-    t.integer("sent_count").default(0)
-    t.integer("failed_count").default(0)
-    t.string("author_id", 128).nullable().index()
-    t.timestamps_tz()
-    t.foreign("entry_id", "content_entries", "id", on_delete="SET NULL")
-
-
-def _define_content_newsletter_deliveries(t: Blueprint) -> None:
-    t.id()
-    t.big_integer("issue_id").index()
-    t.big_integer("subscriber_id").index()
-    t.string("email", 255)
-    t.string("status", 32).default("queued").index()
-    t.timestamp_tz("sent_at").nullable()
-    t.string("error", 500).default("")
-    t.timestamps_tz()
-    t.foreign("issue_id", "content_newsletter_issues", "id", on_delete="CASCADE")
-    t.foreign("subscriber_id", "content_subscribers", "id", on_delete="CASCADE")
-    t.unique("issue_id", "subscriber_id", name="uq_content_deliveries_issue_sub")
-
-
 def _define_content_entry_snapshots(t: Blueprint) -> None:
     t.id()
     t.big_integer("entry_id").nullable().index()
@@ -120,9 +79,6 @@ async def _create_content(schema: Schema) -> None:
     await schema.create("content_entries", _define_content_entries)
     await schema.create("content_tags", _define_content_tags)
     await schema.create("content_entry_tags", _define_content_entry_tags)
-    await schema.create("content_subscribers", _define_content_subscribers)
-    await schema.create("content_newsletter_issues", _define_content_newsletter_issues)
-    await schema.create("content_newsletter_deliveries", _define_content_newsletter_deliveries)
     await schema.create("content_entry_snapshots", _define_content_entry_snapshots)
 
 

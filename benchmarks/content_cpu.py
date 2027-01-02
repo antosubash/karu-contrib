@@ -96,7 +96,6 @@ def _build_app(db_url: str, *, cache_ttl: int) -> App:
             Collection(slug="news", label="News", path="/news"),
         ),
         cache_ttl=cache_ttl,
-        subscribe_throttle=None,
     )
     return App(Options(env=env, packages=(pkg,), users=ModelUsers(_BenchUser)))
 

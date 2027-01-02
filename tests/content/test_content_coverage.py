@@ -6,7 +6,6 @@ from datetime import timedelta
 from typing import Any, cast
 
 import pytest
-import sqlalchemy as sa
 from content_app import Browser, app_options, create_entry_via_studio, create_user, sign_in
 from karu import App, dates, db
 from karu.testing import TestClient
@@ -16,16 +15,9 @@ from karu_contrib.content import (
     ContentEntry,
     ContentPackage,
     Field,
-    NewsletterIssue,
-    Subscriber,
-    SubscriberConfirmed,
-    anyone,
-    confirm_subscriber,
-    create_issue_from_entry,
     estimate_reading_minutes,
     render_markdown,
     strip_markdown,
-    unsubscribe_subscriber,
 )
 from karu_contrib.content.collections import validate_custom_fields
 
@@ -121,8 +113,6 @@ def test_collection_field_validation_and_package_config_errors() -> None:
         cache_ttl=-1,
         max_snapshots_per_entry=-5,
         default_locale="not a valid locale!!!",
-        editor_path="/same",
-        newsletter_path="/same",
     )
     with pytest.raises(ExceptionGroup) as exc_info:
         App(app_options(bad_pkg))
@@ -132,87 +122,6 @@ def test_collection_field_validation_and_package_config_errors() -> None:
     assert "cache_ttl" in messages
     assert "max_snapshots_per_entry" in messages
     assert "default_locale" in messages
-    assert "collides" in messages
-
-
-async def test_newsletter_direct_opt_in_visual_issue_extraction_and_token_edge_cases() -> None:
-    pkg = ContentPackage(
-        can_edit=anyone,
-        require_double_opt_in=False,
-        subscribe_throttle=None,
-        from_email="news@example.com",
-        from_name="Karu News",
-    )
-    async with Browser(app_options(pkg)) as client, client.refresh_database():
-        confirmed_events: list[SubscriberConfirmed] = []
-        client.app.events.listen(SubscriberConfirmed, confirmed_events.append)
-
-        # Direct opt-in (require_double_opt_in=False) confirms immediately without confirmation mail
-        resp = await client.post(
-            "/newsletter/subscribe",
-            headers={"origin": "http://testserver"},
-            data={"email": "direct@example.com", "name": "Direct Reader"},
-        )
-        resp.assert_ok()
-        assert "subscribed" in resp.text.lower()
-        await client.app.wait_background()
-        assert len(confirmed_events) == 1
-        assert confirmed_events[0].email == "direct@example.com"
-
-        # confirm_subscriber / unsubscribe_subscriber with empty or invalid tokens return None
-        async with client.app.scope():
-            assert await confirm_subscriber(999999, "") is None
-            assert await unsubscribe_subscriber(999999, "") is None
-            assert await unsubscribe_subscriber(999999, "bad-token") is None
-
-        async with client.app.scope(), db.session(read_only=True) as session:
-            saved_sub = (
-                await session.scalars(
-                    sa.select(Subscriber).where(Subscriber.email == "direct@example.com")
-                )
-            ).one()
-            sub_id = saved_sub.id
-
-        async with client.app.scope():
-            assert await unsubscribe_subscriber(sub_id, "wrong-token") is None
-
-        # create_issue_from_entry extracts text from visual Page Builder blocks & nested slots
-        async with client.app.scope(), db.session() as session:
-            visual_entry = ContentEntry(
-                collection_slug="articles",
-                title="Visual Story",
-                slug="visual-story",
-                summary="Lead summary",
-                body_format="blocks",
-                blocks=[
-                    {
-                        "id": "b1",
-                        "type": "hero",
-                        "props": {"heading": "Big Hero", "subtitle": "Sub line"},
-                        "slots": {
-                            "children": [
-                                {
-                                    "id": "b2",
-                                    "type": "richtext",
-                                    "props": {"body": "Nested slot paragraph"},
-                                    "slots": {},
-                                }
-                            ]
-                        },
-                    }
-                ],
-                status="published",
-                published_at=dates.now(),
-            )
-            session.add(visual_entry)
-            await session.flush()
-            await session.refresh(visual_entry)
-
-        async with client.app.scope():
-            issue = await create_issue_from_entry(visual_entry, author_id="1")
-            assert "Big Hero" in issue.body_markdown
-            assert "Nested slot paragraph" in issue.body_markdown
-            assert "http://testserver/articles/visual-story" in issue.body_markdown
 
 
 async def test_public_forms_error_paths_and_locale_fallback() -> None:
@@ -294,10 +203,6 @@ async def test_cli_commands_empty_error_and_success_paths() -> None:
         assert entries_empty.exit_code == 0
         assert "No content entries" in entries_empty.output
 
-        subs_empty = await client.command().run("content:subscribers")
-        assert subs_empty.exit_code == 0
-        assert "No newsletter subscribers" in subs_empty.output
-
         snaps_empty = await client.command().run("content:snapshots")
         assert snaps_empty.exit_code == 0
         assert "No snapshots found" in snaps_empty.output
@@ -326,10 +231,7 @@ async def test_cli_commands_empty_error_and_success_paths() -> None:
         rollback_missing = await client.command().run("content:rollback", "999999")
         assert rollback_missing.exit_code != 0
 
-        send_missing = await client.command().run("content:send-issue", "999999")
-        assert send_missing.exit_code != 0
-
-        # Seed a due scheduled entry, a confirmed subscriber, and a draft issue
+        # Seed a due scheduled entry
         async with client.app.scope(), db.session() as session:
             due = ContentEntry(
                 collection_slug="articles",
@@ -338,21 +240,13 @@ async def test_cli_commands_empty_error_and_success_paths() -> None:
                 status="draft",
                 publish_at=dates.now() - timedelta(minutes=5),
             )
-            sub = Subscriber(email="cli@example.com", name="CLI Reader", status="confirmed")
-            issue = NewsletterIssue(subject="CLI Issue", body_markdown="Hi!", status="draft")
-            session.add_all([due, sub, issue])
+            session.add(due)
             await session.flush()
-            issue_id = issue.id
 
         # content:schedule-run publishes due entry
         sched_run = await client.command().run("content:schedule-run")
         assert sched_run.exit_code == 0
         assert "articles/due-entry" in sched_run.output
-
-        # content:send-issue dispatches draft issue
-        sent = await client.command().run("content:send-issue", str(issue_id))
-        assert sent.exit_code == 0
-        assert "1 confirmed subscriber" in sent.output
 
         # content:snapshot (all) + content:rollback <batch_id>
         batch_cmd = await client.command().run("content:snapshot", "--note", "cli batch")
@@ -386,20 +280,7 @@ async def test_qa_regressions_bad_metadata_csv_whitespace_and_sync_duplicate_slu
         assert bad_entry.status_code == 422
         assert 'class="wrong"' in bad_entry.text
 
-        # 2. CSV formula injection escaping with leading space and leading newline
-        async with client.app.scope(), db.session() as session:
-            session.add_all(
-                [
-                    Subscriber(email="space@example.com", name=" =1+1", status="confirmed"),
-                    Subscriber(email="nl@example.com", name="\n=1+1", status="confirmed"),
-                ]
-            )
-        csv_resp = await client.get("/content-studio/subscribers?format=csv")
-        csv_resp.assert_ok()
-        assert "' =1+1" in csv_resp.text
-        assert "'\n=1+1" in csv_resp.text
-
-        # 3. Markdown sync duplicate slugs across two .md files report collision, no overwrite
+        # 2. Markdown sync duplicate slugs across two .md files report collision, no overwrite
         articles_dir = tmp_path / "articles"
         articles_dir.mkdir()
         (articles_dir / "dup1.md").write_text("---\ntitle: Dup One\nslug: dup-slug\n---\nOne\n")

@@ -8,7 +8,6 @@ from typing import Any
 
 from karu import App, Brand
 from karu.auth import Ability
-from karu.rate import Throttle
 
 from karu_contrib.content.collections import Collection
 
@@ -27,12 +26,6 @@ class Settings:
     feed_limit: int
     cache_ttl: int
     max_snapshots_per_entry: int
-    enable_newsletter: bool
-    newsletter_path: str
-    require_double_opt_in: bool
-    subscribe_throttle: Throttle | None
-    from_email: str | None
-    from_name: str
     brand: Brand | None
 
     def collection(self, slug: str) -> Collection | None:

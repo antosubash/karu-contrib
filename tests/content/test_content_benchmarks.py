@@ -131,7 +131,7 @@ async def test_uncacheable_block_skips_page_cache() -> None:
 
 
 async def test_cache_ttl_zero_disables_caching() -> None:
-    pkg = ContentPackage(can_edit=anyone, cache_ttl=0, subscribe_throttle=None)
+    pkg = ContentPackage(can_edit=anyone, cache_ttl=0)
     async with Browser(app_options(pkg)) as client, client.refresh_database():
         await create_user(client)
         token = await sign_in(client)

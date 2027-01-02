@@ -95,7 +95,6 @@ def test_startup_collects_all_configuration_problems() -> None:
     bad = ContentPackage(
         editor_path="/",
         per_page=0,
-        from_email="not-an-email",
         collections=(
             Collection(
                 slug="articles",
@@ -111,7 +110,6 @@ def test_startup_collects_all_configuration_problems() -> None:
     msg = " ".join(str(err) for err in exc_info.value.exceptions)
     assert "non-root prefix" in msg
     assert "per_page" in msg
-    assert "from_email" in msg
     assert "Duplicate Collection slug" in msg
     assert "snake_case" in msg
     assert "needs options" in msg

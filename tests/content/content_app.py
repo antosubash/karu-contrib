@@ -106,7 +106,6 @@ def app_options(
         can_edit=anyone,
         collections=sample_collections(),
         content_dir=content_dir,
-        subscribe_throttle=None,
     )
     return Options(
         env=env,

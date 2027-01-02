@@ -192,7 +192,7 @@ async def test_visual_page_builder_blocks_inline_on_entry_and_pages_components()
         pub.assert_see("Welcome to 0.0.5")
         pub.assert_see("Built visually with karu-pages blocks.")
 
-        # karu-pages automatically has content-feed & newsletter-signup components
+        # karu-pages automatically has content-feed component
         async with client.app.scope():
             rendered = str(
                 await render_blocks(
@@ -203,20 +203,12 @@ async def test_visual_page_builder_blocks_inline_on_entry_and_pages_components()
                             "props": {"heading": "Latest News", "collection": "news", "limit": 5},
                             "slots": {},
                         },
-                        {
-                            "id": "nl1",
-                            "type": "newsletter-signup",
-                            "props": {"heading": "Join the list"},
-                            "slots": {},
-                        },
                     ],
                     editing=False,
                 )
             )
         assert "Latest News" in rendered
         assert "Karu 0.0.5 Launch" in rendered
-        assert "Join the list" in rendered
-        assert "/newsletter/subscribe" in rendered
 
 
 async def test_scheduled_publishing_promotes_due_entries() -> None:
@@ -317,18 +309,6 @@ async def test_studio_forms_preserve_submitted_input_on_422() -> None:
         assert "Edited But Unsaved Title" in bad_update.text
         assert "Edited unsaved markdown." in bad_update.text
 
-        # Create newsletter issue 422 preserves body_markdown
-        bad_issue = await client.post(
-            "/content-studio/issues",
-            data={
-                "_token": token,
-                "subject": "",
-                "body_markdown": "Unsaved newsletter draft body.",
-            },
-        )
-        assert bad_issue.status_code == 422
-        assert "Unsaved newsletter draft body." in bad_issue.text
-
 
 async def test_content_entry_as_a_live_form() -> None:
     import sqlalchemy as sa
@@ -348,7 +328,6 @@ async def test_content_entry_as_a_live_form() -> None:
                 feeds=False,
             ),
         ),
-        subscribe_throttle=None,
     )
     async with Browser(app_options(pkg)) as client, client.refresh_database():
         events: list[FormSubmitted] = []

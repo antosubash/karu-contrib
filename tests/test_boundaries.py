@@ -8,16 +8,28 @@ import sys
 from pathlib import Path
 
 SRC_ROOT = Path(__file__).resolve().parents[1] / "src" / "karu_contrib"
-MODULES = ("admin", "analytics", "content", "ml", "monitor", "pages", "sharing", "teams")
+MODULES = (
+    "admin",
+    "analytics",
+    "content",
+    "ml",
+    "monitor",
+    "newsletter",
+    "pages",
+    "sharing",
+    "teams",
+)
 
 # Explicit cross-module edges allowed between contrib modules.
-# Optional integrations (teams/monitor/analytics -> admin) must remain optional at runtime.
+# Optional integrations (teams/monitor/analytics/newsletter -> admin, newsletter -> pages,
+# content -> newsletter) must remain optional at runtime.
 ALLOWED_CROSS_IMPORTS: dict[str, set[str]] = {
     "admin": set(),
     "analytics": {"admin"},
-    "content": {"pages"},
+    "content": {"pages", "newsletter"},
     "ml": set(),
     "monitor": {"admin"},
+    "newsletter": {"admin", "pages"},
     "pages": set(),
     "sharing": set(),
     "teams": {"admin"},

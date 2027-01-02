@@ -14,10 +14,9 @@ async def test_the_editor_screens_offer_the_media_library() -> None:
     async with Browser(app_options()) as client, client.refresh_database():
         await create_user(client)
         await sign_in(client)
-        for address in ("/content-studio/entries/new", "/content-studio/issues/new"):
-            (await client.get(address)).assert_ok().assert_see("data-kc-media-open").assert_see(
-                "media_picker.js"
-            )
+        (await client.get("/content-studio/entries/new")).assert_ok().assert_see(
+            "data-kc-media-open"
+        ).assert_see("media_picker.js")
         (await client.get("/builder/media", headers={"Accept": "application/json"})).assert_ok()
 
 

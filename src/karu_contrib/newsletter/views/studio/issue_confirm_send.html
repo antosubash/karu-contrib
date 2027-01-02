@@ -1,0 +1,22 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link %}
+{% block title %}{{ _("Send newsletter issue") }}{% endblock %}
+{% block heading %}
+{{ back_link(route("newsletter.issues.show", issue.id), issue.subject) }}
+<h1>{{ self.title() }}</h1>
+{% endblock %}
+{% block content %}
+<div class="panel kn-confirm-panel">
+  <p class="intro">
+    {{ _("Send '{subject}' to {count} confirmed subscriber(s)?").format(subject=issue.subject, count=confirmed_count) }}
+    {% if target_list %}
+    ({{ _("List") }}: <strong>{{ target_list.name }}</strong>)
+    {% endif %}
+  </p>
+  <form method="post" action="{{ route('newsletter.issues.send', issue.id) }}" class="buttons">
+    {{ csrf_field() }}
+    <button type="submit">{{ _("Send now") }}</button>
+    <a class="button quiet" href="{{ route('newsletter.issues.show', issue.id) }}">{{ _("Cancel") }}</a>
+  </form>
+</div>
+{% endblock %}

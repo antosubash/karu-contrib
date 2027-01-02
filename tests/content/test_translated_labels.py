@@ -47,7 +47,7 @@ def _app(locales: Path) -> Options:
         + "".join(f'\nmsgid "{text}"\nmsgstr "{german}"\n' for text, german in _GERMAN.items()),
         encoding="utf-8",
     )
-    package = ContentPackage(can_edit=anyone, collections=(_GUIDES,), subscribe_throttle=None)
+    package = ContentPackage(can_edit=anyone, collections=(_GUIDES,))
     return replace(
         app_options(package),
         configure=lambda cfg, _: replace(cfg, app=replace(cfg.app, name="Karu Test")),

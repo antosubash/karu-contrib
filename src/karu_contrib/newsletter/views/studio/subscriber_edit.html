@@ -1,0 +1,78 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link %}
+{% block title %}{{ subscriber.email }}{% endblock %}
+{% block heading %}
+{{ back_link(route("newsletter.subscribers.index"), _("All subscribers")) }}
+<h1>{{ self.title() }}</h1>
+{% endblock %}
+{% block content %}
+{% if subscriber.is_suppressed %}
+<p class="problem" role="alert">
+  {{ _("Suppressed ({status})").format(status=subscriber.status | title) }}
+  {% if subscriber.suppression_reason %} — {{ subscriber.suppression_reason }}{% endif %}.
+  {{ _("This address is skipped automatically on future sends.") }}
+</p>
+{% endif %}
+
+<form method="post" action="{{ route('newsletter.subscribers.update', subscriber.id) }}" class="edit">
+  {{ csrf_field() }}
+  <label for="kn-sub-name">{{ _("Name") }}</label>
+  <input id="kn-sub-name" type="text" name="name" value="{{ subscriber.name }}" maxlength="160">
+
+  <label for="kn-sub-status">{{ _("Status") }}</label>
+  <select id="kn-sub-status" name="status">
+    <option value="confirmed" {% if subscriber.status == 'confirmed' %}selected{% endif %}>{{ _("Confirmed") }}</option>
+    <option value="pending" {% if subscriber.status == 'pending' %}selected{% endif %}>{{ _("Pending") }}</option>
+    <option value="unsubscribed" {% if subscriber.status == 'unsubscribed' %}selected{% endif %}>{{ _("Unsubscribed") }}</option>
+    <option value="bounced" {% if subscriber.status == 'bounced' %}selected{% endif %}>{{ _("Bounced") }}</option>
+    <option value="complained" {% if subscriber.status == 'complained' %}selected{% endif %}>{{ _("Complained") }}</option>
+  </select>
+
+  <label for="kn-sub-tags">{{ _("Tags") }} <span class="optional">({{ _("comma-separated") }})</span></label>
+  <input id="kn-sub-tags" type="text" name="tags" value="{{ tags_csv }}" placeholder="{{ _('vip, customer, beta') }}">
+
+  <label for="kn-sub-source">{{ _("Signup source") }} <span class="optional">({{ _("optional") }})</span></label>
+  <input id="kn-sub-source" type="text" name="source" value="{{ subscriber.source }}" maxlength="160" placeholder="{{ _('e.g. homepage, blog, csv_import') }}">
+
+  {% if lists %}
+  <h2>{{ _("Lists") }}</h2>
+  {% for lst in lists %}
+  <label class="check">
+    <input type="checkbox" name="list_ids" value="{{ lst.id }}" {% if lst.id in member_ids %}checked{% endif %}>
+    <span><strong>{{ lst.name }}</strong> <span class="count">(<code>{{ lst.slug }}</code>)</span></span>
+  </label>
+  {% endfor %}
+  {% endif %}
+
+  <div class="buttons save-bar">
+    <button type="submit">{{ _("Save") }}</button>
+    <a class="button quiet" href="{{ route('newsletter.subscribers.index') }}">{{ _("Cancel") }}</a>
+  </div>
+</form>
+
+<section class="panel kn-panels-gap">
+  <div class="panel-head"><h2>{{ _("Recent email activity") }}</h2></div>
+  {% if activity %}
+  <ul>
+    {% for delivery, issue_subject in activity %}
+    <li>
+      <a class="grow" href="{{ route('newsletter.issues.show', delivery.issue_id) }}">
+        <span>
+          {{ issue_subject }}
+          <span class="count">
+            {% if delivery.sent_at %}{{ _("Sent") }} {{ delivery.sent_at.strftime('%Y-%m-%d %H:%M UTC') }}{% endif %}
+            {% if delivery.opened_at %} · {{ _("Opened") }} ({{ delivery.open_count }}){% endif %}
+            {% if delivery.clicked_at %} · {{ _("Clicked") }} ({{ delivery.click_count }}){% endif %}
+            {% if delivery.error %} · {{ delivery.error }}{% endif %}
+          </span>
+        </span>
+      </a>
+      <span class="pill{% if delivery.status == 'sent' %} good{% elif delivery.status == 'failed' %} bad{% else %} warn{% endif %}">{{ delivery.status | title }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="empty">{{ _("No newsletter emails have been sent to this subscriber yet.") }}</p>
+  {% endif %}
+</section>
+{% endblock %}

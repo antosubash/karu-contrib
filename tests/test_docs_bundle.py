@@ -17,6 +17,7 @@ EXPECTED_GUIDES = (
     "content.md",
     "ml.md",
     "monitor.md",
+    "newsletter.md",
     "pages.md",
     "sharing.md",
     "teams.md",

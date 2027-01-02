@@ -5,12 +5,9 @@ from __future__ import annotations
 import importlib.util
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from operator import attrgetter
 from pathlib import Path
 
 from karu import Brand, Registrar, require_app
-from karu.mail import Address
-from karu.rate import Throttle
 from karu.schedule import Schedule
 from karu.session import StartSession
 
@@ -20,15 +17,12 @@ from karu_contrib.content.commands import (
     CreateSnapshotCommand,
     ListEntriesCommand,
     ListSnapshotsCommand,
-    ListSubscribersCommand,
     PublishEntryCommand,
     RollbackSnapshotCommand,
     ScheduleRunContentCommand,
-    SendIssueCommand,
     SyncContentCommand,
 )
 from karu_contrib.content.migrations import MIGRATIONS
-from karu_contrib.content.newsletter import send_newsletter_issue
 from karu_contrib.content.pages_components import content_page_components
 from karu_contrib.content.routes import routes_at
 from karu_contrib.content.rules import Rule, ability, no_one
@@ -48,11 +42,12 @@ class ContentPackage:
 
     Bundles ``PagesPackage`` via ``r.packages(...)`` when not already registered so every
     entry can be authored either in Markdown (including synced ``.md`` files) or visually
-    with inline ``karu-pages`` blocks.
+    with inline ``karu-pages`` blocks. For newsletter delivery, pair with
+    ``karu_contrib.newsletter.NewsletterPackage``.
     """
 
     can_edit: Rule = no_one
-    """Who may open the Content Studio and manage entries/newsletters. By default nobody."""
+    """Who may open the Content Studio and manage entries. By default nobody."""
 
     editor_path: str = "/content-studio"
     """Base URL path for the Content Studio."""
@@ -78,28 +73,6 @@ class ContentPackage:
     max_snapshots_per_entry: int = 50
     """Automatic revision retention cap per entry (``0`` keeps all snapshots indefinitely)."""
 
-    enable_newsletter: bool = True
-    """Enable public newsletter signups, double opt-in, unsubscribe, and issue sending."""
-
-    newsletter_path: str = "/newsletter"
-    """Public URL prefix for newsletter subscribe/confirm/unsubscribe routes."""
-
-    require_double_opt_in: bool = True
-    """Send a signed confirmation link before activating new subscribers."""
-
-    subscribe_throttle: Throttle | None = field(
-        default_factory=lambda: Throttle(
-            10, 600, prefix="karu-content-subscribe", key_fn=attrgetter("ip_network")
-        )
-    )
-    """Per-network rate limit on public newsletter signups (``None`` disables throttling)."""
-
-    from_email: str | None = None
-    """Optional sender address for newsletter emails (defaults to ``MAIL_FROM_ADDRESS``)."""
-
-    from_name: str = ""
-    """Optional sender display name for newsletter emails."""
-
     session: StartSession = field(default_factory=StartSession)
     """Pass your app's ``StartSession`` if it uses a custom store or cookie settings."""
 
@@ -109,7 +82,6 @@ class ContentPackage:
     def register(self, r: Registrar) -> None:
         problems: list[Exception] = []
         editor_prefix = _normalize_prefix(self.editor_path, "editor_path", problems)
-        nl_prefix = _normalize_prefix(self.newsletter_path, "newsletter_path", problems)
 
         if not self.collections:
             problems.append(ValueError("ContentPackage requires at least one Collection."))
@@ -121,16 +93,6 @@ class ContentPackage:
             problems.append(ValueError("ContentPackage cache_ttl must be >= 0."))
         if self.max_snapshots_per_entry < 0:
             problems.append(ValueError("ContentPackage max_snapshots_per_entry must be >= 0."))
-        if self.from_email is not None:
-            try:
-                Address(self.from_email, self.from_name)
-            except ValueError as exc:
-                problems.append(
-                    ValueError(
-                        f"ContentPackage from_email/from_name "
-                        f"({self.from_email!r}, {self.from_name!r}) is invalid: {exc}"
-                    )
-                )
         clean_locale = normalize_locale(self.default_locale, default="")
         if not is_valid_locale(clean_locale):
             problems.append(
@@ -141,12 +103,6 @@ class ContentPackage:
         seen_paths: set[str] = set()
         if editor_prefix is not None:
             seen_paths.add(editor_prefix)
-        if self.enable_newsletter and nl_prefix is not None:
-            if nl_prefix in seen_paths:
-                problems.append(
-                    ValueError(f"ContentPackage newsletter_path collides with {nl_prefix!r}.")
-                )
-            seen_paths.add(nl_prefix)
 
         for col in self.collections:
             col.validate_definition(problems)
@@ -162,7 +118,7 @@ class ContentPackage:
                 )
             seen_paths.add(col.resolved_path)
 
-        if problems or editor_prefix is None or nl_prefix is None:
+        if problems or editor_prefix is None:
             r.problems.extend(problems)
             return
 
@@ -182,24 +138,15 @@ class ContentPackage:
             feed_limit=self.feed_limit,
             cache_ttl=self.cache_ttl,
             max_snapshots_per_entry=self.max_snapshots_per_entry,
-            enable_newsletter=self.enable_newsletter,
-            newsletter_path=nl_prefix,
-            require_double_opt_in=self.require_double_opt_in,
-            subscribe_throttle=self.subscribe_throttle,
-            from_email=self.from_email,
-            from_name=self.from_name,
             brand=self.brand,
         )
         r.services(settings)
         r.migrations(*MIGRATIONS)
-        r.jobs(send_newsletter_issue)
         r.commands(
             SyncContentCommand(),
             ListEntriesCommand(),
             PublishEntryCommand(),
             ScheduleRunContentCommand(),
-            ListSubscribersCommand(),
-            SendIssueCommand(),
             ListSnapshotsCommand(),
             CreateSnapshotCommand(),
             RollbackSnapshotCommand(),
@@ -209,16 +156,7 @@ class ContentPackage:
         r.vendor_assets("content", _HERE / "assets")
         r.translations(_HERE / "locales")
         add_frame(r, "content")
-        r.bare(
-            routes_at(
-                editor_prefix,
-                cols,
-                self.session,
-                enable_newsletter=self.enable_newsletter,
-                newsletter_path=nl_prefix,
-                subscribe_throttle=self.subscribe_throttle,
-            )
-        )
+        r.bare(routes_at(editor_prefix, cols, self.session))
         r.on_startup(_check_users)
 
 

@@ -60,32 +60,6 @@ class EntriesSynced:
 
 
 @dataclass(frozen=True, slots=True)
-class SubscriberConfirmed:
-    """Dispatched when a newsletter subscriber confirms their email address."""
-
-    subscriber_id: int
-    email: str
-
-
-@dataclass(frozen=True, slots=True)
-class SubscriberUnsubscribed:
-    """Dispatched when a newsletter subscriber opts out."""
-
-    subscriber_id: int
-    email: str
-
-
-@dataclass(frozen=True, slots=True)
-class NewsletterSent:
-    """Dispatched when a newsletter issue finishes sending to its recipients."""
-
-    issue_id: int
-    subject: str
-    sent_count: int
-    failed_count: int
-
-
-@dataclass(frozen=True, slots=True)
 class ContentSnapshotRestored:
     """Dispatched after a single snapshot or snapshot batch is restored."""
 

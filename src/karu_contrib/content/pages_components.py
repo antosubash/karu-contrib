@@ -12,7 +12,7 @@ from markupsafe import Markup
 from karu_contrib.content.languages import listing_locale
 from karu_contrib.content.models import ContentEntry
 from karu_contrib.content.settings import Settings
-from karu_contrib.content.urls import address, collection_index_url, entry_public_url
+from karu_contrib.content.urls import collection_index_url, entry_public_url
 from karu_contrib.pages import BlockContext, Component, Prop
 
 
@@ -91,53 +91,10 @@ async def _render_content_feed(ctx: BlockContext) -> Markup:
     ).format(heading, body, more_url, _("View all"))
 
 
-def _render_newsletter_signup(ctx: BlockContext) -> Markup:
-    settings = services_of(Settings)
-    if not settings.enable_newsletter:
-        return Markup("")
-    heading = str(ctx.props.get("heading") or _("Subscribe to the newsletter")).strip()
-    description = str(
-        ctx.props.get("description") or _("Get new updates delivered straight to your inbox.")
-    ).strip()
-    button_label = str(ctx.props.get("button_label") or _("Subscribe")).strip()
-    action = address("public.newsletter.subscribe")
-    # The classes of the builder's contact form, which hide the spam trap in every direction.
-    return Markup(
-        '<section class="kp-form-block kc-block-newsletter">'
-        '<h2 class="kp-form-heading">{heading}</h2>'
-        '<p class="kp-form-desc">{description}</p>'
-        '<form class="kp-public-form" method="post" action="{action}">'
-        '<div class="kp-hp-field" aria-hidden="true">'
-        '<input type="text" name="website" tabindex="-1" autocomplete="off">'
-        "</div>"
-        '<div class="kp-form-field">'
-        '<label for="{block}-email">{email_label}</label>'
-        '<input id="{block}-email" type="email" name="email" required autocomplete="email" '
-        'placeholder="{email_hint}">'
-        "</div>"
-        '<div class="kp-form-field">'
-        '<label for="{block}-name">{name_label}</label>'
-        '<input id="{block}-name" type="text" name="name" autocomplete="name">'
-        "</div>"
-        '<button class="kp-btn kp-btn-primary" type="submit">{button}</button>'
-        "</form>"
-        "</section>"
-    ).format(
-        block=f"kc-{ctx.block_id}",
-        heading=heading,
-        description=description,
-        action=action,
-        email_hint=_("you@example.com"),
-        email_label=_("Email address"),
-        name_label=_("Name (optional)"),
-        button=button_label,
-    )
-
-
 def content_page_components(
     collection_options: tuple[tuple[str, str], ...],
 ) -> tuple[Component, ...]:
-    """Return ``content-feed`` and ``newsletter-signup`` components for ``karu-pages``."""
+    """Return the ``content-feed`` component for ``karu-pages``."""
     default_col = collection_options[0][0] if collection_options else "articles"
     return (
         Component(
@@ -158,23 +115,5 @@ def content_page_components(
             ),
             render=_render_content_feed,
             cache=False,
-        ),
-        Component(
-            type="newsletter-signup",
-            label="Newsletter Signup",
-            category="Content",
-            icon="mail",
-            props=(
-                Prop("heading", "Heading", kind="text", default="Subscribe to the newsletter"),
-                Prop(
-                    "description",
-                    "Description",
-                    kind="textarea",
-                    default="Get new updates delivered straight to your inbox.",
-                ),
-                Prop("button_label", "Button label", kind="text", default="Subscribe"),
-            ),
-            render=_render_newsletter_signup,
-            cache=True,
         ),
     )

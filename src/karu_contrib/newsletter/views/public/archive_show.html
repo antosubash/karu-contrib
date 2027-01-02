@@ -1,0 +1,26 @@
+{% extends "newsletter::public/layout" %}
+{% block title %}{{ issue.subject }} — {{ site_name }}{% endblock %}
+{% block content %}
+<article class="kn-card">
+  <p><a href="{{ route('newsletter.public.archive.index') }}">&larr; {{ _("All issues") }}</a></p>
+  <h1>{{ issue.subject }}</h1>
+  {% if issue.sent_at %}
+  <p class="kn-issue-meta">{{ issue.sent_at.strftime('%Y-%m-%d') }}</p>
+  {% endif %}
+  <div class="kn-issue-body{% if builder_styles is defined and builder_styles %} kp-page{% endif %}">{{ body_html }}</div>
+</article>
+
+<section class="kn-card">
+  <h2>{{ _("Subscribe for future issues") }}</h2>
+  <form method="post" action="{{ subscribe_url }}">
+    <div class="kn-hp" aria-hidden="true">
+      <input type="text" name="website" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="kn-field">
+      <label for="kn-show-email">{{ _("Email address") }}</label>
+      <input id="kn-show-email" type="email" name="email" required autocomplete="email" placeholder="{{ _('you@example.com') }}">
+    </div>
+    <button class="kn-btn" type="submit">{{ _("Subscribe") }}</button>
+  </form>
+</section>
+{% endblock %}

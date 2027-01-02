@@ -28,7 +28,7 @@
   <header class="kp-toolbar">
     {% if kind == "synced" %}{{ back(route_path("pages.synced_blocks.index"), _("Synced sections")) }}
     {% elif kind in ("header", "footer") %}{{ back(route_path("pages.chrome.index"), _("Headers & Footers")) }}
-    {% elif kind == "entry" %}{{ back(back_url, back_label) }}
+    {% elif back_url is defined and back_url %}{{ back(back_url, back_label or _("Pages")) }}
     {% else %}{{ back(route_path("pages.index"), _("Pages")) }}{% endif %}
     <div class="kp-page-meta">
       {% if kind in ("synced", "header", "footer") %}
@@ -44,7 +44,7 @@
         <span class="kp-toolbar-slug">{{ _("Saving updates every page that uses this header.") if kind == "header" else _("Saving updates every page that uses this footer.") }}</span>
         {% else %}
         <span id="kp-status-pill" class="kp-pill kp-pill-{{ page.status }}">{{ _(page.status) }}</span>
-        {% if kind != "entry" %}
+        {% if kind == "page" %}
         <span id="kp-staged-pill" class="kp-pill kp-pill-staged{% if not page.has_unpublished_changes %} kp-hidden{% endif %}">{{ _("Unpublished changes") }}</span>
         <span id="kp-schedule-pill" class="kp-pill kp-pill-staged kp-hidden" role="status"></span>
         {% endif %}
@@ -60,7 +60,7 @@
       <button type="button" class="kp-tool kp-not-desktop" data-drawer="inspector" data-drawer-tab="page" aria-controls="kp-inspector" aria-expanded="false" title="{{ _('Settings') }}">{{ icon("cog") }}<span>{{ _("Settings") }}</span></button>
       <button type="button" id="kp-undo-btn" class="kp-tool" disabled title="{{ _('Undo (Ctrl+Z)') }}">{{ icon("undo") }}<span>{{ _("Undo") }}</span></button>
       <button type="button" id="kp-redo-btn" class="kp-tool" disabled title="{{ _('Redo (Ctrl+Shift+Z)') }}">{{ icon("redo") }}<span>{{ _("Redo") }}</span></button>
-      {% if kind not in ("synced", "header", "footer", "entry") %}
+      {% if kind == "page" %}
       <a id="kp-preview-link" class="kp-tool" href="{{ route_path('pages.previews.show', page.id) }}" target="_blank" rel="noopener" title="{{ _('Preview') }}">{{ icon("eye") }}<span>{{ _("Preview") }}</span></a>
       {% endif %}
     </div>
@@ -79,6 +79,9 @@
     <div class="kp-toolbar-group kp-toolbar-actions">
       {% if kind in ("synced", "header", "footer") %}
       <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">{% if kind == "synced" %}{{ _("Save synced section") }}{% elif kind == "header" %}{{ _("Save header") }}{% else %}{{ _("Save footer") }}{% endif %}</button>
+      {% elif hide_publish is defined and hide_publish %}
+      <a data-live-link class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm kp-not-phone{% if not public_url %} kp-hidden{% endif %}" href="{{ public_url or '#' }}">{{ live_label or _("Preview") }}</a>
+      <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-primary kp-ui-btn-sm">{{ _("Save") }}</button>
       {% else %}
       <a data-live-link class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm kp-not-phone{% if not public_url %} kp-hidden{% endif %}" href="{{ public_url or '#' }}" target="_blank" rel="noopener">{{ _("View live") }}</a>
       <button type="button" id="kp-save-btn" class="kp-ui-btn kp-ui-btn-ghost kp-ui-btn-sm">{{ _("Save") }}</button>

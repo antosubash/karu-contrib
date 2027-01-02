@@ -1,0 +1,137 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link %}
+{% block title %}{{ issue.subject }}{% endblock %}
+{% block styles %}
+{{ super() }}
+{% if issue.is_visual and pages_available %}
+<link rel="stylesheet" href="{{ vendor_asset('pages', 'pages.css') }}">
+{% endif %}
+{% endblock %}
+{% block heading %}
+{{ back_link(route("newsletter.issues.index"), _("All issues")) }}
+<div class="page-head">
+  <div>
+    <h1>{{ self.title() }}</h1>
+    <p class="kn-state">
+      <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending') %} warn{% endif %}">{{ issue.status | title }}</span>
+      <span class="count">{% if target_list %}{{ target_list.name }}{% else %}{{ _("All confirmed subscribers") }}{% endif %} ({{ confirmed_count }})</span>
+      {% if issue.status == 'scheduled' and issue.scheduled_at %}
+      <span class="count">· {{ _("Scheduled for") }} {{ issue.scheduled_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="head-actions">
+    {% if issue.is_editable %}
+    <a class="button quiet" href="{{ route('newsletter.issues.edit', issue.id) }}">{{ _("Edit") }}</a>
+    {% if pages_available %}
+    <a class="button quiet" href="{{ route('newsletter.issues.blocks.edit', issue.id) }}">{{ _("Visual Page Builder") }}</a>
+    {% endif %}
+    {% if not issue.is_template %}
+    <a class="button" href="{{ route('newsletter.issues.confirm_send', issue.id) }}">{{ _("Send now") }}</a>
+    {% endif %}
+    {% endif %}
+    {% if issue.status == 'scheduled' %}
+    <form method="post" action="{{ route('newsletter.issues.unschedule', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Cancel schedule") }}</button>
+    </form>
+    {% endif %}
+    {% if issue.status == 'sending' %}
+    <form method="post" action="{{ route('newsletter.issues.pause', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Pause sending") }}</button>
+    </form>
+    {% elif issue.status == 'paused' %}
+    <form method="post" action="{{ route('newsletter.issues.resume', issue.id) }}">
+      {{ csrf_field() }}
+      <button type="submit">{{ _("Resume sending") }}</button>
+    </form>
+    {% endif %}
+    {% if metrics.failed_count > 0 and issue.status in ('sent', 'paused') %}
+    <form method="post" action="{{ route('newsletter.issues.retry_failed', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Retry failed ({count})").format(count=metrics.failed_count) }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ route('newsletter.issues.duplicate', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Duplicate") }}</button>
+    </form>
+    {% if not issue.is_template %}
+    <form method="post" action="{{ route('newsletter.issues.save_template', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Save as template") }}</button>
+    </form>
+    {% endif %}
+    {% if archive_url %}
+    <a class="button quiet" href="{{ archive_url }}">{{ _("View in archive") }}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+{% if issue.status == 'draft' and not issue.is_template %}
+<p class="notice">{{ _("Ready to send? Review the email preview below, send yourself a test email to check how it looks, then click Send now when you're ready.") }}</p>
+{% elif issue.status == 'paused' %}
+<p class="notice">{{ _("Sending is paused. Click Resume sending above to continue delivering remaining emails.") }}</p>
+{% endif %}
+
+{% if issue.status in ('sending', 'paused', 'sent') %}
+<dl class="stats" aria-label="{{ _('Delivery metrics') }}">
+  <div><dt>{{ _("Delivered") }}</dt><dd>{{ metrics.sent_count }} / {{ metrics.recipient_count }}</dd></div>
+  <div><dt>{{ _("Queued / Failed") }}</dt><dd{% if metrics.failed_count %} class="is-bad"{% endif %}>{{ metrics.queued_count }} / {{ metrics.failed_count }}</dd></div>
+  <div><dt>{{ _("Open rate") }}</dt><dd>{{ metrics.open_rate }}% <span class="count">({{ metrics.unique_open_count }})</span></dd></div>
+  <div><dt>{{ _("Click rate") }}</dt><dd>{{ metrics.click_rate }}% <span class="count">({{ metrics.unique_click_count }})</span></dd></div>
+</dl>
+{% endif %}
+
+<p class="hint"><strong>{{ _("Sending speed") }}:</strong> {{ delivery_limits_summary }} — {{ _("paced automatically to stay within your email provider's limits.") }}</p>
+
+<div class="panels kn-panels-gap">
+  {% if metrics.top_links %}
+  <section class="panel{{ '' if metrics.recent_failures else ' wide' }}">
+    <div class="panel-head"><h2>{{ _("Top clicked links") }}</h2></div>
+    <ul>
+      {% for url, clicks in metrics.top_links %}
+      <li>
+        <span class="grow code">{{ url }}</span>
+        <span class="num">{{ clicks }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if metrics.recent_failures %}
+  <section class="panel{{ '' if metrics.top_links else ' wide' }}">
+    <div class="panel-head"><h2>{{ _("Delivery failures") }}</h2></div>
+    <ul>
+      {% for email, err in metrics.recent_failures %}
+      <li>
+        <span class="grow">
+          <strong>{{ email }}</strong>
+          <span class="count">{{ err }}</span>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="panel wide">
+    <div class="panel-head"><h2>{{ _("Send a test email") }}</h2></div>
+    <form method="post" action="{{ route('newsletter.issues.test', issue.id) }}" class="kn-inline-form">
+      {{ csrf_field() }}
+      <input type="email" name="to" placeholder="{{ _('you@example.com (optional)') }}">
+      <button class="quiet" type="submit">{{ _("Send test") }}</button>
+    </form>
+  </section>
+
+  <section class="panel wide">
+    <div class="panel-head"><h2>{{ _("Email preview") }}</h2></div>
+    <div class="kn-preview-box{% if issue.is_visual and pages_available %} kp-page{% endif %}">
+      {{ body_html }}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ locale() }}" dir="{{ text_direction() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ theme_stylesheet() }}">
+  <link rel="stylesheet" href="{{ vendor_asset('newsletter', 'newsletter.css') }}">
+  {% if builder_styles is defined and builder_styles %}
+  <link rel="stylesheet" href="{{ vendor_asset('pages', 'pages.css') }}">
+  {% endif %}
+  {% if rss_url %}<link rel="alternate" type="application/rss+xml" title="{{ site_name }} RSS" href="{{ rss_url }}">{% endif %}
+  {% if atom_url %}<link rel="alternate" type="application/atom+xml" title="{{ site_name }} Atom" href="{{ atom_url }}">{% endif %}
+</head>
+<body class="kn-public-shell">
+  <header class="kn-public-header">
+    <div class="kn-public-header-inner">
+      <a class="kn-public-brand" href="{{ archive_url }}">{{ site_name }}</a>
+      {% if archive_enabled %}
+      <nav class="kn-public-nav" aria-label="{{ _('Newsletter') }}">
+        <a href="{{ archive_url }}">{{ _("Archive") }}</a>
+        {% if rss_url %}<a href="{{ rss_url }}">{{ _("RSS") }}</a>{% endif %}
+      </nav>
+      {% endif %}
+    </div>
+  </header>
+  <main class="kn-public-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

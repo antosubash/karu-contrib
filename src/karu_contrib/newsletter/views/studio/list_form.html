@@ -1,0 +1,62 @@
+{% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import back_link, icon %}
+{% set vals = submitted if submitted is defined else {} %}
+{% block title %}{% if item %}{{ _("Edit list") }}{% else %}{{ _("New list") }}{% endif %}{% endblock %}
+{% block heading %}
+{{ back_link(route("newsletter.lists.index"), _("All lists")) }}
+<h1>{{ self.title() }}</h1>
+{% endblock %}
+{% block content %}
+<form method="post" action="{{ form_action }}" class="edit">
+  {{ csrf_field() }}
+  <label for="kn-list-name">{{ _("Name") }}</label>
+  <input id="kn-list-name" type="text" name="name" value="{{ vals.get('name', item.name if item else '') }}" required maxlength="120"{% if errors.get('name') %} aria-invalid="true"{% endif %}>
+  {% if errors.get('name') %}<p class="wrong">{{ errors.name }}</p>{% endif %}
+
+  <label for="kn-list-slug">{{ _("Short ID") }} <span class="optional">({{ _("optional") }})</span></label>
+  <input id="kn-list-slug" type="text" name="slug" value="{{ vals.get('slug', item.slug if item else '') }}" maxlength="100" placeholder="{{ _('filled in automatically from name') }}"{% if errors.get('slug') %} aria-invalid="true"{% endif %}>
+  {% if errors.get('slug') %}<p class="wrong">{{ errors.slug }}</p>{% endif %}
+  <p class="hint">{{ _("Used in web links and signup forms.") }}</p>
+
+  <label for="kn-list-desc">{{ _("Description") }} <span class="optional">({{ _("optional") }})</span></label>
+  <input id="kn-list-desc" type="text" name="description" value="{{ vals.get('description', item.description if item else '') }}" maxlength="300">
+
+  {% set is_def = vals.get('is_default', item.is_default if item else True) %}
+  <label class="check">
+    <input type="checkbox" name="is_default" value="1" {% if is_def %}checked{% endif %}>
+    <span>{{ _("Default list (new signups join automatically)") }}</span>
+  </label>
+
+  {% set is_pub = vals.get('is_public', item.is_public if item else True) %}
+  <label class="check">
+    <input type="checkbox" name="is_public" value="1" {% if is_pub %}checked{% endif %}>
+    <span>{{ _("Public (shown on signup forms and preference center)") }}</span>
+  </label>
+
+  <details class="fold kn-fold-block">
+    <summary>{{ _("Custom sender and welcome email") }}{{ icon("down") }}</summary>
+    <div>
+      <p class="hint">{{ _("Optional overrides for emails sent to this list. Leave blank to use your default newsletter settings.") }}</p>
+      <label for="kn-list-from-name">{{ _("From name") }} <span class="optional">({{ _("optional") }})</span></label>
+      <input id="kn-list-from-name" type="text" name="from_name" value="{{ vals.get('from_name', item.from_name if item else '') }}" maxlength="120">
+
+      <label for="kn-list-from-email">{{ _("From email") }} <span class="optional">({{ _("optional") }})</span></label>
+      <input id="kn-list-from-email" type="email" name="from_email" value="{{ vals.get('from_email', item.from_email if item else '') }}" maxlength="255">
+
+      <label for="kn-list-reply-to">{{ _("Reply-To email") }} <span class="optional">({{ _("optional") }})</span></label>
+      <input id="kn-list-reply-to" type="email" name="reply_to" value="{{ vals.get('reply_to', item.reply_to if item else '') }}" maxlength="255">
+
+      <label for="kn-list-welcome-subj">{{ _("Welcome email subject") }} <span class="optional">({{ _("optional") }})</span></label>
+      <input id="kn-list-welcome-subj" type="text" name="welcome_subject" value="{{ vals.get('welcome_subject', item.welcome_subject if item else '') }}" maxlength="255" placeholder="{{ _('Welcome to our newsletter!') }}">
+
+      <label for="kn-list-welcome-body">{{ _("Welcome email message") }} <span class="optional">({{ _("optional") }})</span></label>
+      <textarea id="kn-list-welcome-body" name="welcome_markdown" rows="5" placeholder="{{ _('Hi {{ name | default(\"there\") }}, thanks for joining!') }}">{{ vals.get('welcome_markdown', item.welcome_markdown if item else '') }}</textarea>
+    </div>
+  </details>
+
+  <div class="buttons save-bar">
+    <button type="submit">{{ _("Save") }}</button>
+    <a class="button quiet" href="{{ route('newsletter.lists.index') }}">{{ _("Cancel") }}</a>
+  </div>
+</form>
+{% endblock %}
