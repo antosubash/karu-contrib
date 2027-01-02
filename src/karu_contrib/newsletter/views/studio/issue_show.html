@@ -26,12 +26,41 @@
     {% if pages_available %}
     <a class="button quiet" href="{{ route('newsletter.issues.blocks.edit', issue.id) }}">{{ _("Visual Page Builder") }}</a>
     {% endif %}
+    {% if not issue.is_template %}
     <a class="button" href="{{ route('newsletter.issues.confirm_send', issue.id) }}">{{ _("Send now") }}</a>
+    {% endif %}
     {% endif %}
     {% if issue.status == 'scheduled' %}
     <form method="post" action="{{ route('newsletter.issues.unschedule', issue.id) }}">
       {{ csrf_field() }}
       <button class="quiet" type="submit">{{ _("Cancel schedule") }}</button>
+    </form>
+    {% endif %}
+    {% if issue.status == 'sending' %}
+    <form method="post" action="{{ route('newsletter.issues.pause', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Pause sending") }}</button>
+    </form>
+    {% elif issue.status == 'paused' %}
+    <form method="post" action="{{ route('newsletter.issues.resume', issue.id) }}">
+      {{ csrf_field() }}
+      <button type="submit">{{ _("Resume sending") }}</button>
+    </form>
+    {% endif %}
+    {% if metrics.failed_count > 0 and issue.status in ('sent', 'paused') %}
+    <form method="post" action="{{ route('newsletter.issues.retry_failed', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Retry failed ({count})").format(count=metrics.failed_count) }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="{{ route('newsletter.issues.duplicate', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Duplicate") }}</button>
+    </form>
+    {% if not issue.is_template %}
+    <form method="post" action="{{ route('newsletter.issues.save_template', issue.id) }}">
+      {{ csrf_field() }}
+      <button class="quiet" type="submit">{{ _("Save as template") }}</button>
     </form>
     {% endif %}
     {% if archive_url %}
@@ -41,11 +70,13 @@
 </div>
 {% endblock %}
 {% block content %}
-{% if issue.status == 'draft' %}
+{% if issue.status == 'draft' and not issue.is_template %}
 <p class="notice">{{ _("Ready to send? Review the email preview below, send yourself a test email to check how it looks, then click Send now when you're ready.") }}</p>
+{% elif issue.status == 'paused' %}
+<p class="notice">{{ _("Sending is paused. Click Resume sending above to continue delivering remaining emails.") }}</p>
 {% endif %}
 
-{% if issue.status in ('sending', 'sent') %}
+{% if issue.status in ('sending', 'paused', 'sent') %}
 <dl class="stats" aria-label="{{ _('Delivery metrics') }}">
   <div><dt>{{ _("Delivered") }}</dt><dd>{{ metrics.sent_count }} / {{ metrics.recipient_count }}</dd></div>
   <div><dt>{{ _("Queued / Failed") }}</dt><dd{% if metrics.failed_count %} class="is-bad"{% endif %}>{{ metrics.queued_count }} / {{ metrics.failed_count }}</dd></div>

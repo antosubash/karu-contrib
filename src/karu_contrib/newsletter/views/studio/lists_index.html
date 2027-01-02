@@ -1,4 +1,5 @@
 {% extends "newsletter::studio/layout" %}
+{% from "newsletter_frame::parts" import icon %}
 {% block title %}{{ _("Lists") }}{% endblock %}
 {% block heading %}
 <div class="page-head">
@@ -12,6 +13,20 @@
 </div>
 {% endblock %}
 {% block content %}
+{% if embed_subscribe_url %}
+<details class="fold kn-fold-block">
+  <summary>{{ _("Embed signup form on any website") }}{{ icon("down") }}</summary>
+  <div>
+    <p class="hint">{{ _("Copy and paste this HTML form onto any page on your site to collect subscribers directly.") }}</p>
+    <pre class="kn-embed-code">&lt;form method="post" action="{{ embed_subscribe_url }}"&gt;
+  &lt;input type="hidden" name="source" value="embed"&gt;
+  &lt;label&gt;Email &lt;input type="email" name="email" required&gt;&lt;/label&gt;
+  &lt;label&gt;Name &lt;input type="text" name="name"&gt;&lt;/label&gt;
+  &lt;button type="submit"&gt;Subscribe&lt;/button&gt;
+&lt;/form&gt;</pre>
+  </div>
+</details>
+{% endif %}
 {% if lists %}
 <div class="scroll">
   <table class="lines">

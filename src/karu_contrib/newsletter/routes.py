@@ -86,10 +86,16 @@ def _private_studio_routes(router: Router) -> None:
     router.get("/issues/new", issues.create).name("issues.create")
     router.post("/issues", issues.store).name("issues.store")
     router.post("/issues/import-md", issues.import_md).name("issues.import_md")
+    router.post("/media/upload", issues.upload_image).name("media.upload")
     router.get("/issues/{issue}", issues.show).name("issues.show")
     router.get("/issues/{issue}/edit", issues.edit).name("issues.edit")
     router.post("/issues/{issue}", issues.update).name("issues.update")
+    router.post("/issues/{issue}/duplicate", issues.duplicate).name("issues.duplicate")
+    router.post("/issues/{issue}/save-template", issues.save_template).name("issues.save_template")
     router.post("/issues/{issue}/unschedule", issues.unschedule).name("issues.unschedule")
+    router.post("/issues/{issue}/pause", issues.pause).name("issues.pause")
+    router.post("/issues/{issue}/resume", issues.resume).name("issues.resume")
+    router.post("/issues/{issue}/retry-failed", issues.retry_failed).name("issues.retry_failed")
     router.get("/issues/{issue}/blocks", issue_blocks.edit).name("issues.blocks.edit")
     router.put("/issues/{issue}/blocks", issue_blocks.update).name("issues.blocks.update")
     router.get("/issues/{issue}/send", issues.confirm_send).name("issues.confirm_send")
@@ -103,6 +109,7 @@ def _private_studio_routes(router: Router) -> None:
     router.get("/subscribers", subscribers.index).name("subscribers.index")
     router.post("/subscribers", subscribers.store).name("subscribers.store")
     router.post("/subscribers/import", subscribers.import_csv).name("subscribers.import")
+    router.post("/subscribers/bulk", subscribers.bulk_action).name("subscribers.bulk")
     router.get("/subscribers/{subscriber}/edit", subscribers.edit).name("subscribers.edit")
     router.post("/subscribers/{subscriber}", subscribers.update).name("subscribers.update")
     router.get("/subscribers/{subscriber}/delete", subscribers.confirm_delete).name(
@@ -134,8 +141,11 @@ def _public_routes(
 
     if enable_archive:
         router.get("/", public.archive_index).name("archive.index")
+        router.get("/feed.xml", public.rss_feed).name("archive.rss")
+        router.get("/atom.xml", public.atom_feed).name("archive.atom")
         router.get("/issues/{slug}", public.archive_show).name("archive.show")
 
+    router.post("/webhooks/bounce", public.bounce_webhook).name("webhooks.bounce")
     router.get("/t/o/{token}", public.track_open).name("track_open")
     router.get("/t/c/{token}", public.track_click).name("track_click")
 

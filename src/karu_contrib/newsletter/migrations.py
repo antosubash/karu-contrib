@@ -14,6 +14,11 @@ def _define_newsletter_lists(t: Blueprint) -> None:
     t.boolean("is_default").default(False)
     t.boolean("is_public").default(True)
     t.integer("sort_order").default(0)
+    t.string("from_name", 120).default("")
+    t.string("from_email", 255).default("")
+    t.string("reply_to", 255).default("")
+    t.string("welcome_subject", 255).default("")
+    t.text("welcome_markdown").default("")
     t.timestamps_tz()
 
 
@@ -25,6 +30,11 @@ def _define_newsletter_subscribers(t: Blueprint) -> None:
     t.string("token_hash", 64).default("").index()
     t.timestamp_tz("confirmed_at").nullable()
     t.timestamp_tz("unsubscribed_at").nullable()
+    t.timestamp_tz("suppressed_at").nullable()
+    t.string("suppression_reason", 255).default("")
+    t.json("tags")
+    t.string("source", 160).default("").index()
+    t.json("custom_fields")
     t.timestamps_tz()
 
 
@@ -47,10 +57,13 @@ def _define_newsletter_issues(t: Blueprint) -> None:
     t.text("body_markdown").default("")
     t.json("blocks")
     t.big_integer("list_id").nullable().index()
+    t.string("segment_filter", 120).default("all")
     t.string("locale", 16).default("en").index()
     t.boolean("is_public").default(True).index()
+    t.boolean("is_template").default(False).index()
     t.string("status", 32).default("draft").index()
     t.timestamp_tz("scheduled_at").nullable().index()
+    t.timestamp_tz("paused_at").nullable()
     t.timestamp_tz("sent_at").nullable().index()
     t.integer("recipient_count").default(0)
     t.integer("sent_count").default(0)

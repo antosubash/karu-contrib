@@ -10,6 +10,8 @@
   {% if builder_styles is defined and builder_styles %}
   <link rel="stylesheet" href="{{ vendor_asset('pages', 'pages.css') }}">
   {% endif %}
+  {% if rss_url %}<link rel="alternate" type="application/rss+xml" title="{{ site_name }} RSS" href="{{ rss_url }}">{% endif %}
+  {% if atom_url %}<link rel="alternate" type="application/atom+xml" title="{{ site_name }} Atom" href="{{ atom_url }}">{% endif %}
 </head>
 <body class="kn-public-shell">
   <header class="kn-public-header">
@@ -18,6 +20,7 @@
       {% if archive_enabled %}
       <nav class="kn-public-nav" aria-label="{{ _('Newsletter') }}">
         <a href="{{ archive_url }}">{{ _("Archive") }}</a>
+        {% if rss_url %}<a href="{{ rss_url }}">{{ _("RSS") }}</a>{% endif %}
       </nav>
       {% endif %}
     </div>

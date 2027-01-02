@@ -2,7 +2,9 @@
 {% if preview_text %}<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">{{ preview_text }}</div>{% endif %}
 <h1 style="margin:0 0 12px;font-size:24px;line-height:1.25;overflow-wrap:anywhere;">{{ subject }}</h1>
 <div style="line-height:1.5;overflow-wrap:anywhere;word-break:break-word;">{{ body_html }}</div>
-<hr>
-<p style="font-size:14px;">{{ site_name }} · <a href="{{ preferences_url }}" style="color:inherit;">{{ _("Manage preferences") }}</a> · <a href="{{ unsubscribe_url }}" style="color:inherit;">{{ _("Unsubscribe") }}</a></p>
+<hr style="border:0;border-top:1px solid #e2e8f0;margin:24px 0 16px;">
+<p style="font-size:14px;margin:0 0 6px;">{{ site_name }} · <a href="{{ preferences_url }}" style="color:inherit;">{{ _("Manage preferences") }}</a> · <a href="{{ unsubscribe_url }}" style="color:inherit;">{{ _("Unsubscribe") }}</a></p>
+{% if footer_text %}<p style="font-size:13px;color:#64748b;margin:0 0 4px;">{{ footer_text }}</p>{% endif %}
+{% if postal_address %}<p style="font-size:12px;color:#64748b;margin:0;">{{ postal_address }}</p>{% endif %}
 {% endset %}
 {{ layout(subject, content) }}

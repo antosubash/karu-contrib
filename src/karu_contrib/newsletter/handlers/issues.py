@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -12,27 +13,63 @@ from karu.auth import user
 from karu.db import NotFoundError
 from karu.i18n import gettext as _
 from karu.view import view
-from karu.web import Request, Response, redirect
+from karu.web import Request, Response, json_response, redirect
 
 from karu_contrib.newsletter.engine import (
     clean_address,
     count_confirmed,
     create_issue,
     dispatch_issue,
+    duplicate_issue,
     find_issue,
     issue_metrics,
+    pause_issue,
+    resume_issue,
+    retry_failed_deliveries,
     schedule_issue,
     unique_issue_slug,
     unschedule_issue,
 )
 from karu_contrib.newsletter.issue_mail import render_issue_html, send_test_issue
-from karu_contrib.newsletter.lists import list_all_lists
+from karu_contrib.newsletter.lists import list_all_lists, list_subscriber_counts
 from karu_contrib.newsletter.menu import studio_nav
-from karu_contrib.newsletter.models import NewsletterIssue, NewsletterList
+from karu_contrib.newsletter.models import NewsletterIssue, NewsletterList, Subscriber
 from karu_contrib.newsletter.pages_integration import pages_available
+from karu_contrib.newsletter.segments import SEGMENT_CHOICES
 from karu_contrib.newsletter.settings import Settings
 from karu_contrib.newsletter.sync_markdown import import_issue_markdown
 from karu_contrib.newsletter.urls import address, parse_positive_int64
+
+_ALLOWED_IMAGE_EXTS = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+_MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+
+async def _audience_form_context() -> dict[str, object]:
+    lists = await list_all_lists()
+    list_counts = await list_subscriber_counts()
+    total_confirmed = await count_confirmed()
+    async with db.session(read_only=True) as session:
+        tag_rows = (await session.scalars(sa.select(Subscriber.tags))).all()
+    all_tags = sorted(
+        {
+            str(tag).strip().lower()
+            for row in tag_rows
+            for tag in (row or ())
+            if isinstance(tag, str) and tag.strip()
+        }
+    )
+    return {
+        "lists": lists,
+        "list_counts": list_counts,
+        "total_confirmed": total_confirmed,
+        "segment_choices": SEGMENT_CHOICES,
+        "all_tags": all_tags,
+    }
 
 
 def _parse_scheduled_at(raw: str) -> datetime | None:
@@ -62,15 +99,17 @@ def _format_local_input(dt: datetime | None) -> str:
 
 
 async def index(request: Request) -> Response:
-    """List all newsletter issues with status, target list, and engagement stats."""
+    """List all newsletter issues and saved templates."""
     async with db.session(read_only=True) as session:
-        issues = list(
+        all_rows = list(
             (
                 await session.scalars(
                     sa.select(NewsletterIssue).order_by(NewsletterIssue.updated_at.desc())
                 )
             ).all()
         )
+    issues = [i for i in all_rows if not i.is_template]
+    templates = [i for i in all_rows if i.is_template]
     lists = await list_all_lists()
     lists_by_id = {lst.id: lst for lst in lists}
     confirmed_count = await count_confirmed()
@@ -79,6 +118,7 @@ async def index(request: Request) -> Response:
         {
             **studio_nav(request, "issues"),
             "issues": issues,
+            "templates": templates,
             "lists_by_id": lists_by_id,
             "confirmed_count": confirmed_count,
         },
@@ -86,14 +126,30 @@ async def index(request: Request) -> Response:
 
 
 async def create(request: Request) -> Response:
-    """Show the new newsletter issue form."""
-    lists = await list_all_lists()
+    """Show the new newsletter issue form (optionally pre-filled from ``?template={id}``)."""
+    audience = await _audience_form_context()
+    submitted: dict[str, object] = {}
+    raw_tpl = request.query_params.get("template", "").strip()
+    if raw_tpl.isdigit():
+        async with db.session(read_only=True) as session:
+            tpl = await session.get(NewsletterIssue, int(raw_tpl))
+        if tpl is not None:
+            submitted = {
+                "subject": tpl.subject.removesuffix(" (Template)"),
+                "preview_text": tpl.preview_text,
+                "body_markdown": tpl.body_markdown,
+                "body_format": tpl.body_format,
+                "list_id": tpl.list_id,
+                "segment_filter": tpl.segment_filter,
+                "is_public": tpl.is_public,
+            }
     return view(
         "newsletter::studio/issue_form",
         {
             **studio_nav(request, "issues"),
+            **audience,
             "issue": None,
-            "lists": lists,
+            "submitted": submitted,
             "pages_available": pages_available(),
             "scheduled_local": "",
             "errors": {},
@@ -110,7 +166,9 @@ async def store(request: Request) -> Response:
     body_markdown = str(form.get("body_markdown") or "")
     raw_list_id = str(form.get("list_id") or "").strip()
     list_id = int(raw_list_id) if raw_list_id.isdigit() else None
+    segment_filter = str(form.get("segment_filter") or "all").strip()[:120] or "all"
     is_public = bool(form.get("is_public"))
+    is_template = bool(form.get("is_template"))
     raw_scheduled = str(form.get("scheduled_at") or "").strip()
     action = str(form.get("action") or "")
     has_pages = pages_available()
@@ -123,20 +181,20 @@ async def store(request: Request) -> Response:
     if not subject:
         errors["subject"] = _("Subject is required.")
     scheduled_at: datetime | None = None
-    if raw_scheduled:
+    if raw_scheduled and not is_template:
         try:
             scheduled_at = _parse_scheduled_at(raw_scheduled)
         except ValueError:
             errors["scheduled_at"] = _("Enter a valid schedule date and time.")
 
     if errors:
-        lists = await list_all_lists()
+        audience = await _audience_form_context()
         return view(
             "newsletter::studio/issue_form",
             {
                 **studio_nav(request, "issues"),
+                **audience,
                 "issue": None,
-                "lists": lists,
                 "pages_available": has_pages,
                 "scheduled_local": raw_scheduled,
                 "submitted": {
@@ -145,7 +203,9 @@ async def store(request: Request) -> Response:
                     "body_markdown": body_markdown,
                     "body_format": body_format,
                     "list_id": list_id,
+                    "segment_filter": segment_filter,
                     "is_public": is_public,
+                    "is_template": is_template,
                 },
                 "errors": errors,
                 "form_action": address("issues.store"),
@@ -161,7 +221,9 @@ async def store(request: Request) -> Response:
         body_format=body_format,
         body_markdown=body_markdown,
         list_id=list_id,
+        segment_filter=segment_filter,
         is_public=is_public,
+        is_template=is_template,
         author_id=actor_id,
     )
     if scheduled_at is not None:
@@ -255,14 +317,14 @@ async def edit(request: Request) -> Response:
     """Show the editor for an existing newsletter issue."""
     issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
     issue = await find_issue(issue_id)
-    lists = await list_all_lists()
+    audience = await _audience_form_context()
     confirmed_count = await count_confirmed(issue.list_id)
     return view(
         "newsletter::studio/issue_form",
         {
             **studio_nav(request, "issues"),
+            **audience,
             "issue": issue,
-            "lists": lists,
             "confirmed_count": confirmed_count,
             "pages_available": pages_available(),
             "scheduled_local": _format_local_input(issue.scheduled_at),
@@ -281,7 +343,9 @@ async def update(request: Request) -> Response:
     body_markdown = str(form.get("body_markdown") or "")
     raw_list_id = str(form.get("list_id") or "").strip()
     list_id = int(raw_list_id) if raw_list_id.isdigit() else None
+    segment_filter = str(form.get("segment_filter") or "all").strip()[:120] or "all"
     is_public = bool(form.get("is_public"))
+    is_template = bool(form.get("is_template"))
     raw_scheduled = str(form.get("scheduled_at") or "").strip()
     raw_slug = str(form.get("slug") or "").strip()
     action = str(form.get("action") or "")
@@ -292,7 +356,7 @@ async def update(request: Request) -> Response:
     if not subject:
         errors["subject"] = _("Subject is required.")
     scheduled_at: datetime | None = None
-    if raw_scheduled:
+    if raw_scheduled and not is_template:
         try:
             scheduled_at = _parse_scheduled_at(raw_scheduled)
         except ValueError:
@@ -303,13 +367,13 @@ async def update(request: Request) -> Response:
         if issue is None:
             raise NotFoundError(_("Newsletter issue not found."))
         if errors:
-            lists = await list_all_lists()
+            audience = await _audience_form_context()
             return view(
                 "newsletter::studio/issue_form",
                 {
                     **studio_nav(request, "issues"),
+                    **audience,
                     "issue": issue,
-                    "lists": lists,
                     "pages_available": has_pages,
                     "scheduled_local": raw_scheduled,
                     "submitted": {
@@ -318,7 +382,9 @@ async def update(request: Request) -> Response:
                         "body_markdown": body_markdown,
                         "body_format": raw_format or issue.body_format,
                         "list_id": list_id,
+                        "segment_filter": segment_filter,
                         "is_public": is_public,
+                        "is_template": is_template,
                     },
                     "errors": errors,
                     "form_action": address("issues.update", issue.id),
@@ -339,9 +405,11 @@ async def update(request: Request) -> Response:
             if issue.body_format == "markdown":
                 issue.body_markdown = body_markdown
             issue.list_id = list_id
+            issue.segment_filter = segment_filter
+            issue.is_template = is_template
             if raw_slug and raw_slug != issue.slug:
                 issue.slug = await unique_issue_slug(raw_slug, exclude_id=issue.id)
-            if scheduled_at is not None:
+            if scheduled_at is not None and not is_template:
                 issue.status = "scheduled"
                 issue.scheduled_at = scheduled_at
             elif issue.status == "scheduled":
@@ -458,3 +526,93 @@ async def destroy(request: Request) -> Response:
         await session.flush()
     request.session.flash("newsletter_notice", _("Issue deleted."))
     return redirect(address("issues.index"), status=303)
+
+
+async def duplicate(request: Request) -> Response:
+    """Duplicate an issue into a new editable draft."""
+    issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
+    current = user()
+    actor_id = str(current.auth_id()) if current is not None else None
+    cloned = await duplicate_issue(issue_id, as_template=False, author_id=actor_id)
+    request.session.flash("newsletter_notice", _("Created a copy of this issue."))
+    return redirect(address("issues.edit", cloned.id), status=303)
+
+
+async def save_template(request: Request) -> Response:
+    """Save a copy of an issue as a reusable template."""
+    issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
+    current = user()
+    actor_id = str(current.auth_id()) if current is not None else None
+    tpl = await duplicate_issue(issue_id, as_template=True, author_id=actor_id)
+    request.session.flash("newsletter_notice", _("Saved as a reusable template."))
+    return redirect(address("issues.edit", tpl.id), status=303)
+
+
+async def pause(request: Request) -> Response:
+    """Pause an in-flight sending issue."""
+    issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
+    try:
+        await pause_issue(issue_id)
+    except (LookupError, ValueError) as exc:
+        request.session.flash("newsletter_error", str(exc))
+    else:
+        request.session.flash("newsletter_notice", _("Sending paused."))
+    return redirect(address("issues.show", issue_id), status=303)
+
+
+async def resume(request: Request) -> Response:
+    """Resume a paused issue."""
+    issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
+    try:
+        await resume_issue(issue_id)
+    except (LookupError, ValueError) as exc:
+        request.session.flash("newsletter_error", str(exc))
+    else:
+        request.session.flash("newsletter_notice", _("Sending resumed."))
+    return redirect(address("issues.show", issue_id), status=303)
+
+
+async def retry_failed(request: Request) -> Response:
+    """Re-queue all failed deliveries for an issue."""
+    issue_id = parse_positive_int64(request, "issue", _("Newsletter issue not found."))
+    try:
+        count = await retry_failed_deliveries(issue_id)
+    except (LookupError, ValueError) as exc:
+        request.session.flash("newsletter_error", str(exc))
+    else:
+        if count == 0:
+            request.session.flash("newsletter_notice", _("No failed deliveries to retry."))
+        else:
+            request.session.flash(
+                "newsletter_notice",
+                _("Re-queued {count} failed delivery(ies).").format(count=count),
+            )
+    return redirect(address("issues.show", issue_id), status=303)
+
+
+async def upload_image(request: Request) -> Response:
+    """Upload an image for the written newsletter editor and return its public storage URL."""
+    form = await request.form()
+    upload = form.get("image")
+    if upload is None or isinstance(upload, str):
+        return json_response({"error": _("Choose an image file to upload.")}, status=422)
+    content_type = (getattr(upload, "content_type", "") or "").lower().split(";")[0].strip()
+    ext = _ALLOWED_IMAGE_EXTS.get(content_type)
+    if ext is None:
+        return json_response(
+            {"error": _("Only PNG, JPEG, WebP, and GIF images are supported.")},
+            status=422,
+        )
+    data = await upload.read()
+    if not data:
+        return json_response({"error": _("Uploaded image is empty.")}, status=422)
+    if len(data) > _MAX_IMAGE_BYTES:
+        return json_response({"error": _("Image exceeds the 5 MiB limit.")}, status=422)
+
+    filename = getattr(upload, "filename", "") or "image"
+    alt = Path(filename).stem.replace("-", " ").replace("_", " ").strip()[:120] or "Image"
+    key = f"newsletter/uploads/{secrets.token_hex(12)}{ext}"
+    disk = request.app.storage.disk()
+    await disk.put(key, data)
+    url = disk.url(key)
+    return json_response({"url": url, "alt": alt})

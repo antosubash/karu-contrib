@@ -89,6 +89,24 @@ class NewsletterPackage:
     from_name: str = ""
     """Optional sender display name for newsletter emails."""
 
+    reply_to: str = ""
+    """Optional Reply-To email address for newsletter replies."""
+
+    postal_address: str = ""
+    """Physical mailing address shown in the email footer for CAN-SPAM / GDPR compliance."""
+
+    footer_text: str = ""
+    """Optional custom footer line shown in every newsletter email."""
+
+    welcome_subject: str = ""
+    """Optional subject line for automated welcome emails sent upon confirmation."""
+
+    welcome_markdown: str = ""
+    """Optional Markdown body for automated welcome emails (supports merge tags)."""
+
+    bounce_webhook_secret: str = ""
+    """Optional shared secret enabling ``POST {public_path}/webhooks/bounce``."""
+
     delivery_limits: DeliveryLimits = field(default_factory=DeliveryLimits)
     """SMTP rate limits, batch pacing, and transient 4xx/429 retry rules for mass sends."""
 
@@ -132,6 +150,13 @@ class NewsletterPackage:
                         f"({self.from_email!r}, {self.from_name!r}) is invalid: {exc}"
                     )
                 )
+        if self.reply_to:
+            try:
+                Address(self.reply_to)
+            except ValueError as exc:
+                problems.append(
+                    ValueError(f"NewsletterPackage reply_to {self.reply_to!r} is invalid: {exc}")
+                )
 
         self.delivery_limits.validate(problems)
 
@@ -161,6 +186,12 @@ class NewsletterPackage:
             from_email=self.from_email,
             from_name=self.from_name,
             delivery_limits=self.delivery_limits,
+            reply_to=self.reply_to.strip(),
+            postal_address=self.postal_address.strip(),
+            footer_text=self.footer_text.strip(),
+            welcome_subject=self.welcome_subject.strip(),
+            welcome_markdown=self.welcome_markdown,
+            bounce_webhook_secret=self.bounce_webhook_secret.strip(),
             newsletters_dir=self.newsletters_dir,
             brand=self.brand,
         )
@@ -177,6 +208,9 @@ class NewsletterPackage:
         )
         r.schedule(_register_schedule)
         r.views("newsletter", _HERE / "views")
+        locales_dir = _HERE / "locales"
+        if locales_dir.is_dir():
+            r.translations(locales_dir)
         r.vendor_assets("newsletter", _HERE / "assets")
         add_frame(r, "newsletter")
         register_pages_component(r)

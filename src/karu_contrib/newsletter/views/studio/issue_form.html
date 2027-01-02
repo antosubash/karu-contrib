@@ -2,6 +2,8 @@
 {% from "newsletter_frame::parts" import back_link, icon %}
 {% set vals = submitted if submitted is defined else {} %}
 {% set fmt = vals.get('body_format', issue.body_format if issue else 'markdown') %}
+{% set current_segment = vals.get('segment_filter', issue.segment_filter if issue else 'all') %}
+{% set is_tpl = vals.get('is_template', issue.is_template if issue else False) %}
 {% block title %}{{ issue.subject if issue else _("New issue") }}{% endblock %}
 {% block heading %}
 <button type="submit" form="issue-form" name="action" value="save" class="unseen" tabindex="-1" aria-hidden="true"></button>
@@ -11,7 +13,7 @@
     <h1>{{ self.title() }}</h1>
     {% if issue %}
     <p class="kn-state">
-      <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending') %} warn{% endif %}">{{ issue.status | title }}</span>
+      <span class="pill{% if issue.status == 'sent' %} good{% elif issue.status in ('scheduled', 'sending', 'paused') %} warn{% endif %}">{{ _("Template") if issue.is_template else (issue.status | title) }}</span>
       <span class="count">{{ _("Visual Page Builder") if issue.is_visual else _("Written text") }}</span>
     </p>
     {% endif %}
@@ -52,8 +54,19 @@
     </div>
     {% else %}
     <label for="kn-body">{{ _("Email content") }}</label>
+    <div class="kn-toolbar" data-kn-toolbar data-kn-upload-url="{{ route('newsletter.media.upload') }}" role="toolbar" aria-label="{{ _('Formatting tools') }}">
+      <button type="button" class="quiet" data-kn-fmt="bold">{{ _("Bold") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="italic">{{ _("Italic") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="heading">{{ _("Heading") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="link">{{ _("Link") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="quote">{{ _("Quote") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="list">{{ _("List") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="name">{{ _("Insert name") }}</button>
+      <button type="button" class="quiet" data-kn-fmt="image">{{ _("Upload image") }}</button>
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-kn-image-input hidden>
+    </div>
     <textarea id="kn-body" name="body_markdown" rows="14" class="code" placeholder="{{ _('Write your newsletter here, or click Open Visual Page Builder above to design visually...') }}">{{ vals.get('body_markdown', issue.body_markdown if issue else '') }}</textarea>
-    <p class="hint">{{ _("Supports plain text or simple formatting like **bold**, headings, and [links](https://example.com).") }}</p>
+    <p class="hint">{{ _("Supports plain text, formatting buttons above, and personalization tags like {{ name | default(\"there\") }}.") }}</p>
     {% endif %}
   </div>
 
@@ -64,9 +77,19 @@
         <label for="kn-list">{{ _("Who should receive this?") }}</label>
         {% set current_list = vals.get('list_id', issue.list_id if issue else None) %}
         <select id="kn-list" name="list_id">
-          <option value="">{{ _("All confirmed subscribers") }}</option>
+          <option value="">{{ _("All confirmed subscribers") }}{% if total_confirmed is defined %} ({{ total_confirmed }}){% endif %}</option>
           {% for lst in lists %}
-          <option value="{{ lst.id }}" {% if current_list == lst.id %}selected{% endif %}>{{ lst.name }}</option>
+          <option value="{{ lst.id }}" {% if current_list == lst.id %}selected{% endif %}>{{ lst.name }}{% if list_counts is defined %} ({{ list_counts.get(lst.id, 0) }}){% endif %}</option>
+          {% endfor %}
+        </select>
+
+        <label for="kn-segment">{{ _("Filter audience") }} <span class="optional">({{ _("optional") }})</span></label>
+        <select id="kn-segment" name="segment_filter">
+          {% for key, label in segment_choices %}
+          <option value="{{ key }}" {% if current_segment == key %}selected{% endif %}>{{ _(label) }}</option>
+          {% endfor %}
+          {% for tag in all_tags %}
+          <option value="tag:{{ tag }}" {% if current_segment == 'tag:' ~ tag %}selected{% endif %}>{{ _("Tagged: {tag}").format(tag=tag) }}</option>
           {% endfor %}
         </select>
 
@@ -78,7 +101,7 @@
     </details>
 
     <details class="fold"{% if issue %} open{% endif %}>
-      <summary>{{ _("Web archive") }}{{ icon("down") }}</summary>
+      <summary>{{ _("Web archive and template") }}{{ icon("down") }}</summary>
       <div>
         {% if issue %}
         <label for="kn-slug">{{ _("Web link name") }}</label>
@@ -89,6 +112,10 @@
         <label class="check">
           <input type="checkbox" name="is_public" value="1" {% if is_pub %}checked{% endif %}>
           <span>{{ _("Show in public web archive after sending") }}</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="is_template" value="1" {% if is_tpl %}checked{% endif %}>
+          <span>{{ _("Save as a reusable template") }}</span>
         </label>
       </div>
     </details>
@@ -115,4 +142,5 @@
     {% endif %}
   </div>
 </form>
+<script src="{{ vendor_asset('newsletter', 'editor_toolbar.js') }}" defer></script>
 {% endblock %}

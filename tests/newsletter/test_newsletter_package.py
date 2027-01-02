@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from karu import App, Options, StartupError, db
 from karu.auth import ModelUsers
 from karu.config import read_testing_env
 from karu.testing import TestClient
 from karu.testing.contracts import contract_package
+from karu.testing.i18n import assert_translations_complete
 from newsletter_app import (
     USER_MIGRATION,
     User,
@@ -17,11 +20,23 @@ from newsletter_app import (
     seed_editor,
 )
 
+import karu_contrib.newsletter as newsletter_pkg
 from karu_contrib.admin import AdminPackage
 from karu_contrib.content import ContentEntry, ContentPackage
 from karu_contrib.newsletter import ListConfig, NewsletterIssue, NewsletterPackage, anyone
 from karu_contrib.newsletter.admin import newsletter_admin_pages
 from karu_contrib.pages import PagesPackage
+
+
+def test_every_text_is_translated() -> None:
+    source = Path(newsletter_pkg.__file__).parent
+    options = Options(
+        env=read_testing_env(),
+        base_path=source,
+        locales_path=str(source / "locales"),
+        views_path=str(source / "views"),
+    )
+    assert_translations_complete(App(options), "es")
 
 
 async def test_newsletter_package_passes_contract() -> None:

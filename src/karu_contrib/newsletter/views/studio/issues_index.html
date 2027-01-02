@@ -30,6 +30,28 @@
   </div>
 </details>
 
+{% if templates %}
+<details class="fold kn-fold-block">
+  <summary>{{ _("Reusable templates ({count})").format(count=templates | length) }}{{ icon("down") }}</summary>
+  <div>
+    <ul class="kn-template-list">
+      {% for tpl in templates %}
+      <li>
+        <span>
+          <strong>{{ tpl.subject }}</strong>
+          <span class="count"> · {{ _("Page Builder") if tpl.is_visual else _("Written text") }}</span>
+        </span>
+        <span class="kn-template-actions">
+          <a class="button quiet" href="{{ route('newsletter.issues.create') }}?template={{ tpl.id }}">{{ _("Use template") }}</a>
+          <a href="{{ route('newsletter.issues.edit', tpl.id) }}">{{ _("Edit") }}</a>
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}
+
 {% if issues %}
 <div class="scroll">
   <table class="rows kn-issues-table">

@@ -45,6 +45,11 @@ async def ensure_configured_lists() -> list[NewsletterList]:
                         is_default=cfg.is_default,
                         is_public=cfg.is_public,
                         sort_order=order,
+                        from_name=cfg.from_name,
+                        from_email=cfg.from_email,
+                        reply_to=cfg.reply_to,
+                        welcome_subject=cfg.welcome_subject,
+                        welcome_markdown=cfg.welcome_markdown,
                     )
                     session.add(existing)
                     await session.flush()

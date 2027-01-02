@@ -39,16 +39,21 @@ def export_subscribers_csv(
     """Serialize ``subscribers`` into a UTF-8 CSV document with formula-injection protection."""
     buf = io.StringIO()
     writer = csv.writer(buf)
-    writer.writerow(["email", "name", "status", "lists", "confirmed_at", "created_at"])
+    writer.writerow(
+        ["email", "name", "status", "lists", "tags", "source", "confirmed_at", "created_at"]
+    )
     list_map = lists_by_subscriber or {}
     for sub in subscribers:
         slugs = ",".join(list_map.get(sub.id, ()))
+        tags_str = ",".join(sub.tags or ())
         writer.writerow(
             [
                 csv_safe(sub.email),
                 csv_safe(sub.name),
                 sub.status,
                 csv_safe(slugs),
+                csv_safe(tags_str),
+                csv_safe(sub.source),
                 sub.confirmed_at.isoformat() if sub.confirmed_at else "",
                 sub.created_at.isoformat() if sub.created_at else "",
             ]
@@ -75,11 +80,12 @@ async def import_subscribers_csv(
 ) -> ImportReport:
     """Import subscribers from CSV text or bytes.
 
-    Accepts a header row with ``email`` (required) and optional ``name``, ``status``, and
-    ``lists`` (comma-separated list slugs). Invalid rows are recorded in ``errors`` without
-    aborting the rest of the import.
+    Accepts a header row with ``email`` (required) and optional ``name``, ``status``,
+    ``lists`` (comma-separated list slugs), ``tags`` (comma-separated tags), and ``source``.
+    Invalid rows are recorded in ``errors`` without aborting the rest of the import.
     """
     from karu_contrib.newsletter.engine import clean_address, hash_token
+    from karu_contrib.newsletter.segments import parse_tags_csv
 
     if default_status not in ("confirmed", "pending"):
         raise ValueError(
@@ -106,6 +112,8 @@ async def import_subscribers_csv(
     name_col = field_map.get("name")
     status_col = field_map.get("status")
     lists_col = field_map.get("lists")
+    tags_col = field_map.get("tags")
+    source_col = field_map.get("source")
 
     base_list_ids = list(list_ids) if list_ids is not None else await resolve_list_ids(None)
     imported = 0
@@ -132,6 +140,10 @@ async def import_subscribers_csv(
         name = (row.get(name_col) or "").replace("\x00", "").strip()[:160] if name_col else ""
         row_status = (row.get(status_col) or "").strip().lower() if status_col else ""
         target_status = row_status if row_status in ("confirmed", "pending") else default_status
+        row_tags = parse_tags_csv(row.get(tags_col) or "") if tags_col else []
+        row_source = (
+            (row.get(source_col) or "").replace("\x00", "").strip()[:160] if source_col else ""
+        )
 
         row_list_ids = list(base_list_ids)
         if lists_col and (raw_lists := (row.get(lists_col) or "").strip()):
@@ -152,6 +164,8 @@ async def import_subscribers_csv(
                         status=target_status,
                         token_hash=hash_token(secrets.token_urlsafe(32)),
                         confirmed_at=now if target_status == "confirmed" else None,
+                        tags=row_tags,
+                        source=row_source or "csv_import",
                     )
                     session.add(sub)
                     await session.flush()
@@ -161,6 +175,14 @@ async def import_subscribers_csv(
                     changed = False
                     if name and name != existing.name:
                         existing.name = name
+                        changed = True
+                    if row_tags:
+                        merged_tags = list(dict.fromkeys([*(existing.tags or []), *row_tags]))[:32]
+                        if merged_tags != list(existing.tags or []):
+                            existing.tags = merged_tags
+                            changed = True
+                    if row_source and not existing.source:
+                        existing.source = row_source
                         changed = True
                     if existing.status == "pending" and target_status == "confirmed":
                         existing.status = "confirmed"

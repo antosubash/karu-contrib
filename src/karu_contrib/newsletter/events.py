@@ -24,6 +24,16 @@ class SubscriberUnsubscribed:
 
 
 @dataclass(frozen=True, slots=True)
+class SubscriberSuppressed:
+    """Dispatched when a subscriber is suppressed due to a hard bounce or complaint."""
+
+    subscriber_id: int
+    email: str
+    kind: str  # "bounced" | "complained"
+    reason: str
+
+
+@dataclass(frozen=True, slots=True)
 class SubscriberPreferencesUpdated:
     """Dispatched when a subscriber updates their profile or list preferences."""
 

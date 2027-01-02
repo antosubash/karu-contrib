@@ -29,20 +29,29 @@ from karu_contrib.newsletter.events import (
     emit,
 )
 from karu_contrib.newsletter.issue_mail import MAIL_SECONDS as _MAIL_SECONDS
-from karu_contrib.newsletter.issue_mail import apply_sender, issue_mails, subject_line
+from karu_contrib.newsletter.issue_mail import (
+    apply_sender,
+    issue_mails,
+    send_welcome_email,
+    subject_line,
+)
 from karu_contrib.newsletter.lists import (
     add_subscriber_to_lists,
     resolve_list_ids,
     set_subscriber_lists,
+    subscriber_list_ids,
 )
 from karu_contrib.newsletter.models import (
     ListMembership,
     NewsletterClick,
     NewsletterDelivery,
     NewsletterIssue,
+    NewsletterList,
     Subscriber,
 )
+from karu_contrib.newsletter.segments import filter_subscribers_for_issue, normalize_tags
 from karu_contrib.newsletter.settings import Settings
+from karu_contrib.newsletter.suppression import is_hard_bounce_error, record_bounce
 from karu_contrib.newsletter.throttling import (
     DeliveryLimits,
     acquire_send_slot,
@@ -61,12 +70,16 @@ __all__ = [
     "count_confirmed",
     "create_issue",
     "dispatch_issue",
+    "duplicate_issue",
     "find_issue",
     "hash_token",
     "issue_metrics",
     "normalize_email",
+    "pause_issue",
     "preferences_token",
     "preferences_url",
+    "resume_issue",
+    "retry_failed_deliveries",
     "schedule_issue",
     "send_newsletter_issue",
     "subscribe",
@@ -165,24 +178,55 @@ def preferences_url(subscriber_id: int, email: str) -> str:
     )
 
 
+async def _maybe_send_welcome(sub: Subscriber, list_ids: Sequence[int]) -> None:
+    """Queue an automated welcome email if a list or package configures one."""
+    target_list: NewsletterList | None = None
+    if list_ids:
+        async with db.session(read_only=True) as session:
+            lists = list(
+                (
+                    await session.scalars(
+                        sa.select(NewsletterList).where(NewsletterList.id.in_(list(list_ids)))
+                    )
+                ).all()
+            )
+        for lst in lists:
+            if lst.welcome_subject and lst.welcome_markdown.strip():
+                target_list = lst
+                break
+    await send_welcome_email(
+        sub,
+        unsub_link=unsubscribe_url(sub.id, sub.email),
+        prefs_link=preferences_url(sub.id, sub.email),
+        target_list=target_list,
+    )
+
+
 async def subscribe(
     email: str,
     name: str = "",
     *,
     list_slugs: Sequence[str] | None = None,
     public_only: bool = True,
+    source: str = "",
+    tags: Sequence[str] | None = None,
 ) -> Subscriber:
     """Subscribe ``email`` with double opt-in (or immediate confirmation if disabled).
 
     Existing confirmed subscribers receive no duplicate confirmation email (anti-enumeration),
-    though any newly requested public lists are attached.
+    though any newly requested public lists are attached. Suppressed (bounced/complained)
+    addresses are never re-mailed automatically.
     """
     settings = services_of(Settings)
     clean_email = clean_address(email)
     clean_name = name.replace("\x00", "").strip()[:160]
+    clean_source = source.replace("\x00", "").strip()[:160]
+    clean_tags = normalize_tags(tags or ())
     target_list_ids = await resolve_list_ids(list_slugs, public_only=public_only)
 
     sub = await _find_or_add_subscriber(clean_email, clean_name)
+    if sub.is_suppressed:
+        return sub
     if target_list_ids:
         await add_subscriber_to_lists(sub.id, target_list_ids)
 
@@ -194,9 +238,13 @@ async def subscribe(
     raw_token = secrets.token_urlsafe(32)
     async with db.session() as session:
         current = await session.get(Subscriber, sub.id, with_for_update=True)
-        if current is None or current.is_confirmed:
+        if current is None or current.is_confirmed or current.is_suppressed:
             return current or sub
         current.name = clean_name or current.name
+        if clean_source and not current.source:
+            current.source = clean_source
+        if clean_tags:
+            current.tags = normalize_tags([*(current.tags or ()), *clean_tags])
         current.token_hash = hash_token(raw_token)
         current.unsubscribed_at = None
         if settings.require_double_opt_in:
@@ -210,6 +258,7 @@ async def subscribe(
         await _queue_confirmation_email(current.id, clean_email, raw_token)
     else:
         await emit(SubscriberConfirmed(subscriber_id=current.id, email=clean_email))
+        await _maybe_send_welcome(current, target_list_ids)
     return current
 
 
@@ -271,7 +320,11 @@ async def confirm_subscriber(subscriber_id: int, raw_token: str) -> Subscriber |
 
     async with db.session() as session:
         sub = await session.get(Subscriber, subscriber_id, with_for_update=True)
-        if sub is None or not sub.token_hash or sub.status == "unsubscribed":
+        if (
+            sub is None
+            or not sub.token_hash
+            or sub.status in ("unsubscribed", "bounced", "complained")
+        ):
             return None
         if not secrets.compare_digest(sub.token_hash, candidate):
             return None
@@ -284,6 +337,8 @@ async def confirm_subscriber(subscriber_id: int, raw_token: str) -> Subscriber |
 
     if emitted is not None:
         await emit(emitted)
+        list_ids = await subscriber_list_ids(sub.id)
+        await _maybe_send_welcome(sub, list_ids)
     return sub
 
 
@@ -399,8 +454,10 @@ async def create_issue(
     body_format: str = "markdown",
     blocks: list[dict[str, Any]] | None = None,
     list_id: int | None = None,
+    segment_filter: str = "all",
     locale: str | None = None,
     is_public: bool = True,
+    is_template: bool = False,
     author_id: str | None = None,
     source_ref: str | None = None,
     slug: str | None = None,
@@ -420,8 +477,10 @@ async def create_issue(
             body_markdown=body_markdown,
             blocks=blocks or [],
             list_id=list_id,
+            segment_filter=(segment_filter or "all").strip()[:120] or "all",
             locale=(locale or settings.default_locale).strip().lower(),
             is_public=is_public,
+            is_template=is_template,
             status="draft",
             author_id=author_id,
             source_ref=source_ref,
@@ -430,6 +489,31 @@ async def create_issue(
         await session.flush()
         await session.refresh(issue)
         return issue
+
+
+async def duplicate_issue(
+    issue_id: int,
+    *,
+    as_template: bool = False,
+    author_id: str | None = None,
+) -> NewsletterIssue:
+    """Clone an existing issue into a new draft (or reusable template)."""
+    source = await find_issue(issue_id)
+    suffix = " (Template)" if as_template else " (Copy)"
+    subject = f"{source.subject[: 255 - len(suffix)]}{suffix}"
+    return await create_issue(
+        subject=subject,
+        preview_text=source.preview_text,
+        body_format=source.body_format,
+        body_markdown=source.body_markdown,
+        blocks=list(source.blocks or []),
+        list_id=source.list_id,
+        segment_filter=source.segment_filter,
+        locale=source.locale,
+        is_public=source.is_public,
+        is_template=as_template,
+        author_id=author_id or source.author_id,
+    )
 
 
 async def find_issue(issue_id: int) -> NewsletterIssue:
@@ -471,6 +555,69 @@ async def unschedule_issue(issue_id: int) -> NewsletterIssue:
         return issue
 
 
+async def pause_issue(issue_id: int) -> NewsletterIssue:
+    """Pause an in-flight ``sending`` issue so queued batches stop until resumed."""
+    async with db.session() as session:
+        issue = await session.get(NewsletterIssue, issue_id, with_for_update=True)
+        if issue is None:
+            raise LookupError(f"Newsletter issue {issue_id} not found.")
+        if issue.status != "sending":
+            raise ValueError(f"Newsletter issue {issue_id} is not currently sending.")
+        issue.status = "paused"
+        issue.paused_at = dates.now()
+        await session.flush()
+        await session.refresh(issue)
+        return issue
+
+
+async def resume_issue(issue_id: int) -> NewsletterIssue:
+    """Resume a ``paused`` issue and re-dispatch ``send_newsletter_issue``."""
+    async with db.session() as session:
+        issue = await session.get(NewsletterIssue, issue_id, with_for_update=True)
+        if issue is None:
+            raise LookupError(f"Newsletter issue {issue_id} not found.")
+        if issue.status != "paused":
+            raise ValueError(f"Newsletter issue {issue_id} is not paused.")
+        issue.status = "sending"
+        issue.paused_at = None
+        await session.flush()
+        await session.refresh(issue)
+    await require_app("karu_contrib.newsletter").queue.dispatch(
+        send_newsletter_issue(issue_id=issue_id)
+    )
+    return issue
+
+
+async def retry_failed_deliveries(issue_id: int) -> int:
+    """Re-queue failed deliveries for ``issue_id`` and dispatch ``send_newsletter_issue``."""
+    async with db.session() as session:
+        issue = await session.get(NewsletterIssue, issue_id, with_for_update=True)
+        if issue is None:
+            raise LookupError(f"Newsletter issue {issue_id} not found.")
+        if issue.status not in ("sent", "paused", "sending"):
+            raise ValueError(f"Newsletter issue {issue_id} has not been sent yet.")
+        requeued = await session.execute(
+            sa.update(NewsletterDelivery)
+            .where(
+                NewsletterDelivery.issue_id == issue_id,
+                NewsletterDelivery.status == "failed",
+            )
+            .values(status="queued", attempts=0, next_attempt_at=None, error="")
+        )
+        count = int(getattr(requeued, "rowcount", 0) or 0)
+        if count == 0:
+            return 0
+        issue.status = "sending"
+        issue.paused_at = None
+        issue.failed_count = 0
+        await session.flush()
+
+    await require_app("karu_contrib.newsletter").queue.dispatch(
+        send_newsletter_issue(issue_id=issue_id)
+    )
+    return count
+
+
 async def dispatch_issue(issue_id: int) -> int:
     """Queue a draft or scheduled newsletter issue for delivery.
 
@@ -483,6 +630,7 @@ async def dispatch_issue(issue_id: int) -> int:
             .where(
                 NewsletterIssue.id == issue_id,
                 NewsletterIssue.status.in_(("draft", "scheduled")),
+                NewsletterIssue.is_template.is_(False),
             )
             .values(status="sending")
         )
@@ -490,19 +638,21 @@ async def dispatch_issue(issue_id: int) -> int:
             existing = await session.get(NewsletterIssue, issue_id)
             if existing is None:
                 raise LookupError(f"Newsletter issue {issue_id} not found.")
+            if existing.is_template:
+                raise ValueError(
+                    f"Newsletter issue {issue_id} is a reusable template; duplicate it to send."
+                )
             raise ValueError(f"Newsletter issue {issue_id} is already {existing.status}.")
 
         issue = await session.get(NewsletterIssue, issue_id)
         target_list_id = issue.list_id if issue is not None else None
+        segment_filter = issue.segment_filter if issue is not None else "all"
 
-        sub_stmt = sa.select(Subscriber).where(Subscriber.status == "confirmed")
-        if target_list_id is not None:
-            sub_stmt = sub_stmt.join(
-                ListMembership, ListMembership.subscriber_id == Subscriber.id
-            ).where(ListMembership.list_id == target_list_id)
-        sub_stmt = sub_stmt.order_by(Subscriber.id)
-
-        subscribers = list((await session.scalars(sub_stmt)).all())
+        subscribers = await filter_subscribers_for_issue(
+            session,
+            list_id=target_list_id,
+            segment_filter=segment_filter,
+        )
         for sub in subscribers:
             session.add(
                 NewsletterDelivery(
@@ -578,18 +728,34 @@ async def send_newsletter_issue(issue_id: int) -> None:
         issue = await session.get(NewsletterIssue, issue_id)
         if issue is None or issue.status != "sending":
             return
+        target_list = (
+            await session.get(NewsletterList, issue.list_id) if issue.list_id is not None else None
+        )
         subject = subject_line(issue)
-        issue_mail = await issue_mails(issue)
+        issue_mail = await issue_mails(issue, target_list=target_list)
 
-    def build_mail(unsub_link: str, prefs_link: str, delivery_id: int) -> Email:
+    def build_mail(
+        unsub_link: str,
+        prefs_link: str,
+        delivery_id: int,
+        subscriber: Subscriber,
+    ) -> Email:
         return (
-            issue_mail(unsub_link, prefs_link, delivery_id)
+            issue_mail(unsub_link, prefs_link, delivery_id, subscriber)
             .header("List-Unsubscribe", f"<{unsub_link}>")
             .header("List-Unsubscribe-Post", "List-Unsubscribe=One-Click")
         )
 
     await _fail_abandoned(issue_id)
     throttled_delay = await _deliver_queued(issue_id, build_mail, stop_at, limits, inline=inline)
+
+    async with db.session(read_only=True) as session:
+        current_status = await session.scalar(
+            sa.select(NewsletterIssue.status).where(NewsletterIssue.id == issue_id)
+        )
+    if current_status != "sending":
+        await _update_issue(issue_id)
+        return
 
     counts = await _update_issue(issue_id)
     if counts["queued"] or counts["sending"]:
@@ -619,7 +785,7 @@ async def send_newsletter_issue(issue_id: int) -> None:
 
 async def _deliver_queued(
     issue_id: int,
-    build_mail: Callable[[str, str, int], Email],
+    build_mail: Callable[[str, str, int, Subscriber], Email],
     stop_at: float | None,
     limits: DeliveryLimits,
     *,
@@ -631,21 +797,26 @@ async def _deliver_queued(
     """
     processed = 0
     while True:
-        now = dates.now()
-        batch = (
-            sa.select(NewsletterDelivery.id)
-            .where(
-                NewsletterDelivery.issue_id == issue_id,
-                NewsletterDelivery.status == "queued",
-                sa.or_(
-                    NewsletterDelivery.next_attempt_at.is_(None),
-                    NewsletterDelivery.next_attempt_at <= now,
-                ),
-            )
-            .order_by(NewsletterDelivery.id)
-            .limit(min(100, limits.batch_size))
-        )
         async with db.session(read_only=True) as session:
+            issue_status = await session.scalar(
+                sa.select(NewsletterIssue.status).where(NewsletterIssue.id == issue_id)
+            )
+            if issue_status != "sending":
+                return None
+            now = dates.now()
+            batch = (
+                sa.select(NewsletterDelivery.id)
+                .where(
+                    NewsletterDelivery.issue_id == issue_id,
+                    NewsletterDelivery.status == "queued",
+                    sa.or_(
+                        NewsletterDelivery.next_attempt_at.is_(None),
+                        NewsletterDelivery.next_attempt_at <= now,
+                    ),
+                )
+                .order_by(NewsletterDelivery.id)
+                .limit(min(100, limits.batch_size))
+            )
             ids = list((await session.scalars(batch)).all())
         if not ids:
             return None
@@ -665,7 +836,7 @@ async def _deliver_queued(
 
 async def _deliver(
     delivery_id: int,
-    build_mail: Callable[[str, str, int], Email],
+    build_mail: Callable[[str, str, int, Subscriber], Email],
     limits: DeliveryLimits,
 ) -> None:
     now = dates.now()
@@ -697,14 +868,11 @@ async def _deliver(
         recipient_email = delivery.email
         unsub_link = unsubscribe_url(sub.id, sub.email)
         prefs_link = preferences_url(sub.id, sub.email)
+        mail = build_mail(unsub_link, prefs_link, delivery_id, sub)
 
     try:
         async with asyncio.timeout(_MAIL_SECONDS):
-            await (
-                require_app("karu_contrib.newsletter")
-                .mail.to(recipient_email)
-                .send(build_mail(unsub_link, prefs_link, delivery_id))
-            )
+            await require_app("karu_contrib.newsletter").mail.to(recipient_email).send(mail)
     except asyncio.CancelledError:
         await _settle(delivery_id, "failed", error="Cancelled during delivery.")
         raise
@@ -717,6 +885,8 @@ async def _deliver(
             await _defer(delivery_id, dates.now() + timedelta(seconds=delay), note)
         else:
             await _settle(delivery_id, "failed", error=error)
+            if is_hard_bounce_error(exc):
+                await record_bounce(recipient_email, reason=error)
     else:
         await _settle(delivery_id, "sent")
 

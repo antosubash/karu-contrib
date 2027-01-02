@@ -19,12 +19,14 @@ async def index(request: Request) -> Response:
     """List all newsletter lists with confirmed subscriber counts."""
     lists = await list_all_lists()
     counts = await list_subscriber_counts()
+    subscribe_url = request.app.urls.route("newsletter.public.subscribe")
     return view(
         "newsletter::studio/lists_index",
         {
             **studio_nav(request, "lists"),
             "lists": lists,
             "list_counts": counts,
+            "embed_subscribe_url": subscribe_url,
         },
     )
 
@@ -50,26 +52,37 @@ async def store(request: Request) -> Response:
     description = str(form.get("description") or "").strip()[:300]
     is_default = bool(form.get("is_default"))
     is_public = bool(form.get("is_public"))
+    from_name = str(form.get("from_name") or "").strip()[:120]
+    from_email = str(form.get("from_email") or "").strip()[:255]
+    reply_to = str(form.get("reply_to") or "").strip()[:255]
+    welcome_subject = str(form.get("welcome_subject") or "").strip()[:255]
+    welcome_markdown = str(form.get("welcome_markdown") or "")
     slug_val = clean_slug(raw_slug or name, limit=100)
 
+    submitted = {
+        "name": name,
+        "slug": raw_slug,
+        "description": description,
+        "is_default": is_default,
+        "is_public": is_public,
+        "from_name": from_name,
+        "from_email": from_email,
+        "reply_to": reply_to,
+        "welcome_subject": welcome_subject,
+        "welcome_markdown": welcome_markdown,
+    }
     errors: dict[str, str] = {}
     if not name:
         errors["name"] = _("Name is required.")
     if not slug_val:
-        errors["slug"] = _("Slug is required.")
+        errors["slug"] = _("Short ID is required.")
     if errors:
         return view(
             "newsletter::studio/list_form",
             {
                 **studio_nav(request, "lists"),
                 "item": None,
-                "submitted": {
-                    "name": name,
-                    "slug": raw_slug,
-                    "description": description,
-                    "is_default": is_default,
-                    "is_public": is_public,
-                },
+                "submitted": submitted,
                 "errors": errors,
                 "form_action": address("lists.store"),
             },
@@ -85,6 +98,11 @@ async def store(request: Request) -> Response:
                     description=description,
                     is_default=is_default,
                     is_public=is_public,
+                    from_name=from_name,
+                    from_email=from_email,
+                    reply_to=reply_to,
+                    welcome_subject=welcome_subject,
+                    welcome_markdown=welcome_markdown,
                 )
             )
             await session.flush()
@@ -94,14 +112,8 @@ async def store(request: Request) -> Response:
             {
                 **studio_nav(request, "lists"),
                 "item": None,
-                "submitted": {
-                    "name": name,
-                    "slug": slug_val,
-                    "description": description,
-                    "is_default": is_default,
-                    "is_public": is_public,
-                },
-                "errors": {"slug": _("A list with this slug already exists.")},
+                "submitted": {**submitted, "slug": slug_val},
+                "errors": {"slug": _("A list with this short ID already exists.")},
                 "form_action": address("lists.store"),
             },
             status=422,
@@ -138,6 +150,11 @@ async def update(request: Request) -> Response:
     description = str(form.get("description") or "").strip()[:300]
     is_default = bool(form.get("is_default"))
     is_public = bool(form.get("is_public"))
+    from_name = str(form.get("from_name") or "").strip()[:120]
+    from_email = str(form.get("from_email") or "").strip()[:255]
+    reply_to = str(form.get("reply_to") or "").strip()[:255]
+    welcome_subject = str(form.get("welcome_subject") or "").strip()[:255]
+    welcome_markdown = str(form.get("welcome_markdown") or "")
     slug_val = clean_slug(raw_slug or name, limit=100)
 
     async with db.session() as session:
@@ -148,7 +165,7 @@ async def update(request: Request) -> Response:
         if not name:
             errors["name"] = _("Name is required.")
         if not slug_val:
-            errors["slug"] = _("Slug is required.")
+            errors["slug"] = _("Short ID is required.")
         if not errors and slug_val != item.slug:
             dupe = await session.scalar(
                 sa.select(NewsletterList.id).where(
@@ -156,7 +173,7 @@ async def update(request: Request) -> Response:
                 )
             )
             if dupe is not None:
-                errors["slug"] = _("A list with this slug already exists.")
+                errors["slug"] = _("A list with this short ID already exists.")
         if errors:
             return view(
                 "newsletter::studio/list_form",
@@ -169,6 +186,11 @@ async def update(request: Request) -> Response:
                         "description": description,
                         "is_default": is_default,
                         "is_public": is_public,
+                        "from_name": from_name,
+                        "from_email": from_email,
+                        "reply_to": reply_to,
+                        "welcome_subject": welcome_subject,
+                        "welcome_markdown": welcome_markdown,
                     },
                     "errors": errors,
                     "form_action": address("lists.update", item.id),
@@ -180,6 +202,11 @@ async def update(request: Request) -> Response:
         item.description = description
         item.is_default = is_default
         item.is_public = is_public
+        item.from_name = from_name
+        item.from_email = from_email
+        item.reply_to = reply_to
+        item.welcome_subject = welcome_subject
+        item.welcome_markdown = welcome_markdown
         await session.flush()
 
     request.session.flash("newsletter_notice", _("List updated."))

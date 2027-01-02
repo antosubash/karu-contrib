@@ -21,7 +21,14 @@ from karu_contrib.newsletter.lists import (
     subscriber_list_ids,
 )
 from karu_contrib.newsletter.menu import studio_nav
-from karu_contrib.newsletter.models import ListMembership, NewsletterList, Subscriber
+from karu_contrib.newsletter.models import (
+    ListMembership,
+    NewsletterDelivery,
+    NewsletterIssue,
+    NewsletterList,
+    Subscriber,
+)
+from karu_contrib.newsletter.segments import normalize_tags, parse_tags_csv
 from karu_contrib.newsletter.urls import address, parse_positive_int64
 
 _PER_PAGE = 50
@@ -44,15 +51,27 @@ async def _lists_map_for(subscriber_ids: list[int]) -> dict[int, list[str]]:
     return out
 
 
+async def _collect_all_tags() -> list[str]:
+    async with db.session(read_only=True) as session:
+        rows = (await session.scalars(sa.select(Subscriber.tags))).all()
+    found: set[str] = set()
+    for tag_list in rows:
+        for tag in tag_list or ():
+            if isinstance(tag, str) and tag.strip():
+                found.add(tag.strip().lower())
+    return sorted(found)
+
+
 async def index(request: Request) -> Response:
-    """List subscribers with status/list/search filtering and optional CSV export."""
+    """List subscribers with status/list/tag/search filtering and optional CSV export."""
     status_filter = request.query_params.get("status", "").strip()
     list_filter = request.query_params.get("list", "").strip()
+    tag_filter = request.query_params.get("tag", "").strip().lower()
     q = request.query_params.get("q", "").strip()
     export_fmt = request.query_params.get("format", "").strip().lower()
 
     stmt = sa.select(Subscriber)
-    if status_filter in ("confirmed", "pending", "unsubscribed"):
+    if status_filter in ("confirmed", "pending", "unsubscribed", "bounced", "complained"):
         stmt = stmt.where(Subscriber.status == status_filter)
     else:
         status_filter = ""
@@ -69,6 +88,7 @@ async def index(request: Request) -> Response:
             sa.or_(
                 Subscriber.email.icontains(q, autoescape=True),
                 Subscriber.name.icontains(q, autoescape=True),
+                Subscriber.source.icontains(q, autoescape=True),
             )
         )
 
@@ -77,6 +97,8 @@ async def index(request: Request) -> Response:
     if export_fmt == "csv":
         async with db.session(read_only=True) as session:
             subs = list((await session.scalars(stmt)).all())
+        if tag_filter:
+            subs = [s for s in subs if tag_filter in {t.lower() for t in (s.tags or ())}]
         list_map = await _lists_map_for([s.id for s in subs])
         body = export_subscribers_csv(subs, list_map)
         return (
@@ -90,6 +112,7 @@ async def index(request: Request) -> Response:
         stmt,
         status_filter=status_filter,
         list_filter=selected_list_id,
+        tag_filter=tag_filter,
         q=q,
     )
 
@@ -100,32 +123,47 @@ async def _render_list(
     *,
     status_filter: str = "",
     list_filter: int | None = None,
+    tag_filter: str = "",
     q: str = "",
     error: str = "",
     status: int = 200,
 ) -> Response:
     async with db.session(read_only=True) as session:
-        page = max(1, request.query_int("page", 1))
-        paged = await orm.paginate(session, stmt, page=page, per_page=_PER_PAGE)
-        if page > paged.last_page:
-            paged = await orm.paginate(session, stmt, page=paged.last_page, per_page=_PER_PAGE)
+        if tag_filter:
+            all_matching = list((await session.scalars(stmt)).all())
+            filtered = [
+                s for s in all_matching if tag_filter in {t.lower() for t in (s.tags or ())}
+            ]
+            items = filtered[:_PER_PAGE]
+            paged = None
+        else:
+            page = max(1, request.query_int("page", 1))
+            paged = await orm.paginate(session, stmt, page=page, per_page=_PER_PAGE)
+            if page > paged.last_page:
+                paged = await orm.paginate(session, stmt, page=paged.last_page, per_page=_PER_PAGE)
+            items = list(paged.items)
     all_lists = await list_all_lists()
-    list_map = await _lists_map_for([s.id for s in paged.items])
+    all_tags = await _collect_all_tags()
+    list_map = await _lists_map_for([s.id for s in items])
     return view(
         "newsletter::studio/subscribers_index",
         {
             **studio_nav(request, "subscribers"),
-            "subscribers": paged.items,
+            "subscribers": items,
             "paginator": paged,
             "lists": all_lists,
+            "all_tags": all_tags,
             "subscriber_lists": list_map,
             "status_labels": {
                 "confirmed": _("Confirmed"),
                 "pending": _("Pending"),
                 "unsubscribed": _("Unsubscribed"),
+                "bounced": _("Bounced"),
+                "complained": _("Complained"),
             },
             "status_filter": status_filter,
             "list_filter": list_filter,
+            "tag_filter": tag_filter,
             "q": q,
             "error": error,
         },
@@ -228,13 +266,101 @@ async def import_csv(request: Request) -> Response:
     return redirect(address("subscribers.index"), status=303)
 
 
+async def bulk_action(request: Request) -> Response:
+    """Apply a bulk operation (add/remove list, tag, unsubscribe, delete) to selected rows."""
+    form = await request.form()
+    raw_ids = form.getlist("subscriber_ids") if hasattr(form, "getlist") else []
+    sub_ids = [int(v) for v in raw_ids if isinstance(v, str) and v.isdigit()]
+    action = str(form.get("bulk_action") or "").strip().lower()
+    raw_list_id = str(form.get("bulk_list_id") or "").strip()
+    bulk_tag = str(form.get("bulk_tag") or "").strip()
+
+    if not sub_ids:
+        request.session.flash("newsletter_error", _("Select at least one subscriber first."))
+        return redirect(address("subscribers.index"), status=303)
+
+    if action == "add_to_list" and raw_list_id.isdigit():
+        target_list_id = int(raw_list_id)
+        for sid in sub_ids:
+            await add_subscriber_to_lists(sid, [target_list_id])
+        request.session.flash(
+            "newsletter_notice",
+            _("Added {count} subscriber(s) to list.").format(count=len(sub_ids)),
+        )
+    elif action == "remove_from_list" and raw_list_id.isdigit():
+        target_list_id = int(raw_list_id)
+        async with db.session() as session:
+            await session.execute(
+                sa.delete(ListMembership).where(
+                    ListMembership.list_id == target_list_id,
+                    ListMembership.subscriber_id.in_(sub_ids),
+                )
+            )
+            await session.flush()
+        request.session.flash(
+            "newsletter_notice",
+            _("Removed {count} subscriber(s) from list.").format(count=len(sub_ids)),
+        )
+    elif action == "add_tag" and bulk_tag:
+        new_tags = parse_tags_csv(bulk_tag)
+        async with db.session() as session:
+            subs = list(
+                (
+                    await session.scalars(
+                        sa.select(Subscriber).where(Subscriber.id.in_(sub_ids)).with_for_update()
+                    )
+                ).all()
+            )
+            for sub in subs:
+                sub.tags = normalize_tags([*(sub.tags or ()), *new_tags])
+            await session.flush()
+        request.session.flash(
+            "newsletter_notice",
+            _("Tagged {count} subscriber(s).").format(count=len(sub_ids)),
+        )
+    elif action == "unsubscribe":
+        now = dates.now()
+        async with db.session() as session:
+            await session.execute(
+                sa.update(Subscriber)
+                .where(Subscriber.id.in_(sub_ids))
+                .values(status="unsubscribed", unsubscribed_at=now, token_hash="")
+            )
+            await session.flush()
+        request.session.flash(
+            "newsletter_notice",
+            _("Unsubscribed {count} subscriber(s).").format(count=len(sub_ids)),
+        )
+    elif action == "delete":
+        async with db.session() as session:
+            await session.execute(sa.delete(Subscriber).where(Subscriber.id.in_(sub_ids)))
+            await session.flush()
+        request.session.flash(
+            "newsletter_notice",
+            _("Removed {count} subscriber(s).").format(count=len(sub_ids)),
+        )
+    else:
+        request.session.flash("newsletter_error", _("Choose a valid bulk action."))
+
+    return redirect(address("subscribers.index"), status=303)
+
+
 async def edit(request: Request) -> Response:
-    """Edit a subscriber's name, status, and list memberships."""
+    """Edit a subscriber's profile, tags, status, list memberships, and view recent activity."""
     sub_id = parse_positive_int64(request, "subscriber", _("Subscriber not found."))
     async with db.session(read_only=True) as session:
         sub = await session.get(Subscriber, sub_id)
         if sub is None:
             raise NotFoundError(_("Subscriber not found."))
+        activity_rows = (
+            await session.execute(
+                sa.select(NewsletterDelivery, NewsletterIssue.subject)
+                .join(NewsletterIssue, NewsletterIssue.id == NewsletterDelivery.issue_id)
+                .where(NewsletterDelivery.subscriber_id == sub_id)
+                .order_by(NewsletterDelivery.created_at.desc())
+                .limit(20)
+            )
+        ).all()
     all_lists = await list_all_lists()
     member_ids = set(await subscriber_list_ids(sub.id))
     return view(
@@ -244,16 +370,20 @@ async def edit(request: Request) -> Response:
             "subscriber": sub,
             "lists": all_lists,
             "member_ids": member_ids,
+            "tags_csv": ", ".join(sub.tags or ()),
+            "activity": activity_rows,
         },
     )
 
 
 async def update(request: Request) -> Response:
-    """Save changes to a subscriber's name, status, and list memberships."""
+    """Save changes to a subscriber's name, status, tags, source, and list memberships."""
     sub_id = parse_positive_int64(request, "subscriber", _("Subscriber not found."))
     form = await request.form()
     name = str(form.get("name") or "").replace("\x00", "").strip()[:160]
     status = str(form.get("status") or "").strip().lower()
+    tags_csv = str(form.get("tags") or "")
+    source = str(form.get("source") or "").replace("\x00", "").strip()[:160]
     raw_list_ids = form.getlist("list_ids") if hasattr(form, "getlist") else []
     selected_list_ids = [int(v) for v in raw_list_ids if isinstance(v, str) and v.isdigit()]
 
@@ -262,12 +392,19 @@ async def update(request: Request) -> Response:
         if sub is None:
             raise NotFoundError(_("Subscriber not found."))
         sub.name = name
-        if status in ("confirmed", "pending", "unsubscribed"):
+        sub.tags = parse_tags_csv(tags_csv)
+        sub.source = source
+        if status in ("confirmed", "pending", "unsubscribed", "bounced", "complained"):
             sub.status = status
-            if status == "confirmed" and sub.confirmed_at is None:
-                sub.confirmed_at = dates.now()
+            if status == "confirmed":
+                if sub.confirmed_at is None:
+                    sub.confirmed_at = dates.now()
+                sub.suppressed_at = None
+                sub.suppression_reason = ""
             elif status == "unsubscribed":
                 sub.unsubscribed_at = dates.now()
+            elif status in ("bounced", "complained") and sub.suppressed_at is None:
+                sub.suppressed_at = dates.now()
         await session.flush()
 
     await set_subscriber_lists(sub_id, selected_list_ids, public_only=False)

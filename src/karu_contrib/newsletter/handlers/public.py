@@ -47,6 +47,13 @@ async def store_subscribe(request: Request) -> Response:
 
     raw_email = str(form.get("email") or "").strip()
     name = str(form.get("name") or "").strip()
+    source = str(
+        form.get("source")
+        or form.get("utm_source")
+        or request.query_params.get("utm_source", "")
+        or request.query_params.get("source", "")
+        or ""
+    ).strip()[:160]
     raw_lists = form.getlist("lists") if hasattr(form, "getlist") else []
     list_slugs: list[str] | None = None
     if raw_lists:
@@ -69,7 +76,9 @@ async def store_subscribe(request: Request) -> Response:
         )
 
     settings = services_of(Settings)
-    request.app.background(partial(subscribe, email, name, list_slugs=list_slugs))
+    request.app.background(
+        partial(subscribe, email, name, list_slugs=list_slugs, source=source or "web_form")
+    )
     if settings.require_double_opt_in:
         return await _check_your_inbox(request)
     return await status_page(
@@ -320,3 +329,111 @@ async def track_click(request: Request) -> Response:
     delivery_id, target_url = verified
     await record_click(delivery_id, target_url)
     return redirect(target_url, status=302)
+
+
+async def _recent_public_issues(limit: int = 30) -> list[NewsletterIssue]:
+    async with db.session(read_only=True) as session:
+        return list(
+            (
+                await session.scalars(
+                    sa.select(NewsletterIssue)
+                    .where(
+                        NewsletterIssue.status == "sent",
+                        NewsletterIssue.is_public.is_(True),
+                    )
+                    .order_by(NewsletterIssue.sent_at.desc(), NewsletterIssue.id.desc())
+                    .limit(limit)
+                )
+            ).all()
+        )
+
+
+async def rss_feed(request: Request) -> Response:
+    """Serve an RSS 2.0 feed of recent sent public newsletter issues."""
+    from karu_contrib.newsletter.feeds import render_rss_feed
+
+    settings = services_of(Settings)
+    if not settings.enable_archive:
+        raise NotFoundError(_("Newsletter archive is disabled."))
+    issues = await _recent_public_issues()
+    xml_bytes = render_rss_feed(
+        issues,
+        site_name=settings.site_name(request.app),
+        archive_url=request.app.urls.route("newsletter.public.archive.index"),
+        issue_url_fn=lambda slug: request.app.urls.route("newsletter.public.archive.show", slug),
+    )
+    return Response(body=xml_bytes, status=200).with_header(
+        "content-type", "application/rss+xml; charset=utf-8"
+    )
+
+
+async def atom_feed(request: Request) -> Response:
+    """Serve an Atom 1.0 feed of recent sent public newsletter issues."""
+    from karu_contrib.newsletter.feeds import render_atom_feed
+
+    settings = services_of(Settings)
+    if not settings.enable_archive:
+        raise NotFoundError(_("Newsletter archive is disabled."))
+    issues = await _recent_public_issues()
+    xml_bytes = render_atom_feed(
+        issues,
+        site_name=settings.site_name(request.app),
+        archive_url=request.app.urls.route("newsletter.public.archive.index"),
+        feed_url=request.app.urls.route("newsletter.public.archive.atom"),
+        issue_url_fn=lambda slug: request.app.urls.route("newsletter.public.archive.show", slug),
+    )
+    return Response(body=xml_bytes, status=200).with_header(
+        "content-type", "application/atom+xml; charset=utf-8"
+    )
+
+
+async def bounce_webhook(request: Request) -> Response:
+    """Accept authenticated bounce/complaint webhook JSON and suppress affected subscribers."""
+    import secrets
+
+    from karu.web import json_response
+
+    from karu_contrib.newsletter.suppression import record_bounce, record_complaint
+
+    settings = services_of(Settings)
+    if not settings.bounce_webhook_secret:
+        abort(404, _("Bounce webhook is not configured."))
+
+    auth_header = request.headers.get("authorization", "")
+    supplied = (
+        auth_header[7:].strip()
+        if auth_header.lower().startswith("bearer ")
+        else request.headers.get("x-newsletter-secret", "").strip()
+    )
+    if not supplied or not secrets.compare_digest(supplied, settings.bounce_webhook_secret):
+        abort(403, _("Invalid webhook secret."))
+
+    try:
+        payload = await request.json()
+    except Exception:
+        return json_response({"error": "Invalid JSON payload."}, status=422)
+
+    events = payload.get("events") if isinstance(payload, dict) else None
+    if not isinstance(events, list):
+        events = [payload] if isinstance(payload, dict) else []
+
+    suppressed = 0
+    for item in events:
+        if not isinstance(item, dict):
+            continue
+        raw_email = str(item.get("email") or item.get("recipient") or "").strip()
+        if not raw_email:
+            continue
+        kind = str(item.get("type") or item.get("event") or "bounce").strip().lower()
+        reason = str(item.get("reason") or item.get("description") or "").strip()
+        try:
+            if "complaint" in kind or "spam" in kind or "abuse" in kind:
+                res = await record_complaint(raw_email, reason=reason or "Spam complaint")
+            else:
+                res = await record_bounce(raw_email, reason=reason or "Hard bounce")
+            if res is not None:
+                suppressed += 1
+        except ValueError:
+            continue
+
+    return json_response({"ok": True, "suppressed": suppressed})

@@ -25,6 +25,11 @@ class ListConfig:
     description: str = ""
     is_default: bool = True
     is_public: bool = True
+    from_name: str = ""
+    from_email: str = ""
+    reply_to: str = ""
+    welcome_subject: str = ""
+    welcome_markdown: str = ""
 
     def validate(self, problems: list[Exception]) -> None:
         if not self.slug or not _SLUG_RE.fullmatch(self.slug) or len(self.slug) > 100:
@@ -58,6 +63,12 @@ class Settings:
     from_email: str | None
     from_name: str
     delivery_limits: DeliveryLimits
+    reply_to: str = ""
+    postal_address: str = ""
+    footer_text: str = ""
+    welcome_subject: str = ""
+    welcome_markdown: str = ""
+    bounce_webhook_secret: str = ""
     newsletters_dir: Path | None = None
     brand: Brand | None = None
 

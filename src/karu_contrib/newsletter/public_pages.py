@@ -21,6 +21,8 @@ def public_context(request: Request, **extra: object) -> dict[str, object]:
         "site_name": settings.site_name(request.app),
         "archive_enabled": settings.enable_archive,
         "archive_url": address("public.archive.index") if settings.enable_archive else "/",
+        "rss_url": address("public.archive.rss") if settings.enable_archive else "",
+        "atom_url": address("public.archive.atom") if settings.enable_archive else "",
         "subscribe_url": address("public.subscribe"),
         **extra,
     }

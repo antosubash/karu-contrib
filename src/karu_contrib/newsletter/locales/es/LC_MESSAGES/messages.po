@@ -1,0 +1,1037 @@
+# Spanish translations for karu-contrib.newsletter.
+# Copyright (C) 2027 ORGANIZATION
+# This file is distributed under the same license as the
+# karu-contrib.newsletter project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2027.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: karu-contrib.newsletter VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2027-01-02 08:32+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n != 0 && n % 1000000 == 0"
+" ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "A list with this short ID already exists."
+msgstr "Ya existe una lista con este identificador corto."
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Add selected to list"
+msgstr "Añadir seleccionados a la lista"
+
+msgid "Add subscriber"
+msgstr "Añadir suscriptor"
+
+msgid "Add tag to selected"
+msgstr "Añadir etiqueta a seleccionados"
+
+#, python-brace-format
+msgid "Added {count} subscriber(s) to list."
+msgstr "Se añadieron {count} suscriptor(es) a la lista."
+
+msgid "Admin"
+msgstr "Administración"
+
+msgid "Alice"
+msgstr "Alicia"
+
+msgid "All confirmed subscribers"
+msgstr "Todos los suscriptores confirmados"
+
+msgid "All issues"
+msgstr "Todas las ediciones"
+
+msgid "All lists"
+msgstr "Todas las listas"
+
+msgid "All statuses"
+msgstr "Todos los estados"
+
+msgid "All subscribers"
+msgstr "Todos los suscriptores"
+
+msgid "All tags"
+msgstr "Todas las etiquetas"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Archive"
+msgstr "Archivo"
+
+msgid "Audience"
+msgstr "Audiencia"
+
+msgid "Audience and schedule"
+msgstr "Audiencia y programación"
+
+msgid "Auto-join"
+msgstr "Unión automática"
+
+msgid "Avg. click rate"
+msgstr "Tasa media de clics"
+
+msgid "Avg. open rate"
+msgstr "Tasa media de apertura"
+
+msgid "Back"
+msgstr "Volver"
+
+msgid "Back to issue"
+msgstr "Volver a la edición"
+
+msgid "Back to site"
+msgstr "Volver al sitio"
+
+msgid "Bold"
+msgstr "Negrita"
+
+msgid "Bounce webhook is not configured."
+msgstr "El webhook de rebotes no está configurado."
+
+msgid "Bounced"
+msgstr "Rebotado"
+
+msgid "Bulk action"
+msgstr "Acción masiva"
+
+msgid "Bulk actions…"
+msgstr "Acciones masivas…"
+
+msgid "CSV spreadsheet file"
+msgstr "Archivo de hoja de cálculo CSV"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Cancel schedule"
+msgstr "Cancelar programación"
+
+msgid "Check your inbox"
+msgstr "Revisa tu correo"
+
+msgid "Choose a Markdown (.md) file or paste Markdown content to import."
+msgstr "Elige un archivo Markdown (.md) o pega contenido Markdown para importar."
+
+msgid "Choose a valid bulk action."
+msgstr "Elige una acción masiva válida."
+
+msgid "Choose an image file to upload."
+msgstr "Elige un archivo de imagen para subir."
+
+msgid "Choose how to build this issue"
+msgstr "Elige cómo crear esta edición"
+
+msgid "Choose list (if needed)"
+msgstr "Elige una lista (si aplica)"
+
+msgid "Clear"
+msgstr "Limpiar"
+
+msgid "Click rate"
+msgstr "Tasa de clics"
+
+msgid "Click the button below to confirm your newsletter subscription."
+msgstr "Haz clic en el botón de abajo para confirmar tu suscripción al boletín."
+
+msgid "Click the button below to stop receiving newsletter emails."
+msgstr "Haz clic en el botón de abajo para dejar de recibir correos del boletín."
+
+msgid "Clicked"
+msgstr "Clics"
+
+msgid "Complained"
+msgstr "Queja de spam"
+
+msgid "Confirm subscription"
+msgstr "Confirmar suscripción"
+
+msgid "Confirm your subscription"
+msgstr "Confirma tu suscripción"
+
+#, python-brace-format
+msgid "Confirm your subscription to {site}"
+msgstr "Confirma tu suscripción a {site}"
+
+msgid "Confirmed"
+msgstr "Confirmado"
+
+msgid "Confirmed subscribers"
+msgstr "Suscriptores confirmados"
+
+msgid "Content"
+msgstr "Contenido"
+
+msgid ""
+"Copy and paste this HTML form onto any page on your site to collect "
+"subscribers directly."
+msgstr ""
+"Copia y pega este formulario HTML en cualquier página de tu sitio para "
+"captar suscriptores directamente."
+
+msgid "Create a list"
+msgstr "Crear una lista"
+
+msgid "Create your first issue"
+msgstr "Crea tu primera edición"
+
+msgid "Created a copy of this issue."
+msgstr "Se creó una copia de esta edición."
+
+msgid "Cross-site newsletter submissions are not allowed."
+msgstr "No se permiten envíos de suscripción entre sitios."
+
+msgid "Custom sender and welcome email"
+msgstr "Remitente personalizado y correo de bienvenida"
+
+msgid "Default list (new signups join automatically)"
+msgstr "Lista predeterminada (las nuevas altas se unen automáticamente)"
+
+msgid "Default lists"
+msgstr "Listas predeterminadas"
+
+msgid "Default status"
+msgstr "Estado predeterminado"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+#, python-brace-format
+msgid "Delete '{name}'? Subscribers remain subscribed to the newsletter."
+msgstr "¿Eliminar '{name}'? Los suscriptores seguirán suscritos al boletín."
+
+#, python-brace-format
+msgid "Delete '{subject}' and its delivery history?"
+msgstr "¿Eliminar '{subject}' y su historial de envíos?"
+
+msgid "Delete issue"
+msgstr "Eliminar edición"
+
+msgid "Delete list"
+msgstr "Eliminar lista"
+
+msgid "Delivered"
+msgstr "Entregados"
+
+msgid "Delivery failures"
+msgstr "Errores de entrega"
+
+msgid "Delivery metrics"
+msgstr "Métricas de entrega"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Duplicate"
+msgstr "Duplicar"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Edit list"
+msgstr "Editar lista"
+
+msgid "Editor style"
+msgstr "Estilo de editor"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Email address"
+msgstr "Dirección de correo"
+
+msgid "Email content"
+msgstr "Contenido del correo"
+
+msgid "Email preferences"
+msgstr "Preferencias de correo"
+
+msgid "Email preview"
+msgstr "Vista previa del correo"
+
+msgid "Embed signup form on any website"
+msgstr "Incrustar formulario de suscripción en cualquier sitio web"
+
+msgid ""
+"Enter a subject line and click Open Visual Page Builder to design with "
+"drag-and-drop blocks."
+msgstr ""
+"Escribe un asunto y haz clic en Abrir editor visual para diseñar con "
+"bloques arrastrables."
+
+msgid "Enter a valid schedule date and time."
+msgstr "Introduce una fecha y hora de programación válida."
+
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Filter audience"
+msgstr "Filtrar audiencia"
+
+msgid "Filter by list"
+msgstr "Filtrar por lista"
+
+msgid "Formatting tools"
+msgstr "Herramientas de formato"
+
+msgid "From email"
+msgstr "Correo del remitente"
+
+msgid "From name"
+msgstr "Nombre del remitente"
+
+msgid "Get new updates delivered straight to your inbox."
+msgstr "Recibe las novedades directamente en tu correo."
+
+msgid "Heading"
+msgstr "Título"
+
+msgid "Hi {{ name | default(\"there\") }}, thanks for joining!"
+msgstr "¡Hola {{ name | default(\"there\") }}, gracias por unirte!"
+
+msgid "If the button doesn't work, open this address:"
+msgstr "Si el botón no funciona, abre esta dirección:"
+
+msgid "If this address is not already subscribed, we sent a confirmation link."
+msgstr ""
+"Si esta dirección aún no está suscrita, enviamos un enlace de "
+"confirmación."
+
+msgid "If you did not request this, you can safely ignore this email."
+msgstr "Si no solicitaste esto, puedes ignorar este correo."
+
+msgid "Image exceeds the 5 MiB limit."
+msgstr "La imagen supera el límite de 5 MiB."
+
+msgid "Import"
+msgstr "Importar"
+
+msgid "Import Markdown (.md) file"
+msgstr "Importar archivo Markdown (.md)"
+
+msgid "Import as draft"
+msgstr "Importar como borrador"
+
+msgid "Import subscribers from CSV"
+msgstr "Importar suscriptores desde CSV"
+
+#, python-brace-format
+msgid "Imported '{subject}' from Markdown."
+msgstr "Se importó '{subject}' desde Markdown."
+
+#, python-brace-format
+msgid "Imported {imported}, updated {updated}, skipped {skipped}."
+msgstr "Importados: {imported}, actualizados: {updated}, omitidos: {skipped}."
+
+msgid "Inbox preview text"
+msgstr "Texto de vista previa en bandeja"
+
+msgid "Insert name"
+msgstr "Insertar nombre"
+
+msgid "Invalid email address"
+msgstr "Dirección de correo no válida"
+
+msgid "Invalid webhook secret."
+msgstr "Secreto de webhook no válido."
+
+msgid "Issue deleted."
+msgstr "Edición eliminada."
+
+msgid "Issue saved and scheduled."
+msgstr "Edición guardada y programada."
+
+msgid "Issue saved."
+msgstr "Edición guardada."
+
+msgid "Issues"
+msgstr "Ediciones"
+
+msgid ""
+"It may be old or incomplete. To subscribe, sign up again on the site. To "
+"unsubscribe or manage preferences, use the link in a newer email."
+msgstr ""
+"Puede ser antiguo o estar incompleto. Para suscribirte, regístrate de "
+"nuevo en el sitio. Para cancelar o gestionar preferencias, usa el enlace "
+"de un correo más reciente."
+
+msgid "Italic"
+msgstr "Cursiva"
+
+msgid "Key metrics"
+msgstr "Métricas clave"
+
+msgid "Leave blank to keep as a draft until you send it manually."
+msgstr "Déjalo vacío para mantenerlo como borrador hasta enviarlo manualmente."
+
+msgid "Link"
+msgstr "Enlace"
+
+msgid "Links"
+msgstr "Enlaces"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "List created."
+msgstr "Lista creada."
+
+msgid "List deleted."
+msgstr "Lista eliminada."
+
+msgid "List not found."
+msgstr "Lista no encontrada."
+
+msgid "List updated."
+msgstr "Lista actualizada."
+
+msgid "Lists"
+msgstr "Listas"
+
+msgid "Lists & tags"
+msgstr "Listas y etiquetas"
+
+msgid "Manage lists"
+msgstr "Gestionar listas"
+
+msgid "Manage preferences"
+msgstr "Gestionar preferencias"
+
+msgid "Markdown file (.md)"
+msgstr "Archivo Markdown (.md)"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Name (optional)"
+msgstr "Nombre (opcional)"
+
+msgid "Name is required."
+msgstr "El nombre es obligatorio."
+
+msgid "New issue"
+msgstr "Nueva edición"
+
+msgid "New list"
+msgstr "Nueva lista"
+
+msgid "Newsletter"
+msgstr "Boletín"
+
+msgid "Newsletter Archive"
+msgstr "Archivo del boletín"
+
+msgid "Newsletter archive is disabled."
+msgstr "El archivo del boletín está desactivado."
+
+msgid "Newsletter issue not found."
+msgstr "Edición del boletín no encontrada."
+
+msgid "Newsletter studio sign-in requires Options(users=...) on the app."
+msgstr ""
+"El inicio de sesión requiere configurar Options(users=...) en la "
+"aplicación."
+
+msgid "No failed deliveries to retry."
+msgstr "No hay entregas fallidas para reintentar."
+
+msgid "No issues yet."
+msgstr "Aún no hay ediciones."
+
+msgid "No lists yet."
+msgstr "Aún no hay listas."
+
+msgid "No newsletter emails have been sent to this subscriber yet."
+msgstr "Aún no se han enviado correos del boletín a este suscriptor."
+
+msgid "No published issues yet."
+msgstr "Aún no hay ediciones publicadas."
+
+msgid "No subscribers found."
+msgstr "No se encontraron suscriptores."
+
+msgid "Not saved. Check the fields marked below."
+msgstr "No guardado. Revisa los campos marcados abajo."
+
+msgid "Only PNG, JPEG, WebP, and GIF images are supported."
+msgstr "Solo se admiten imágenes PNG, JPEG, WebP y GIF."
+
+msgid "Open Newsletter Studio"
+msgstr "Abrir estudio de boletines"
+
+msgid "Open Visual Page Builder"
+msgstr "Abrir editor visual"
+
+msgid "Open rate"
+msgstr "Tasa de apertura"
+
+msgid "Opened"
+msgstr "Abierto"
+
+msgid "Opens / Clicks"
+msgstr "Aperturas / Clics"
+
+msgid ""
+"Optional overrides for emails sent to this list. Leave blank to use your "
+"default newsletter settings."
+msgstr ""
+"Ajustes opcionales para correos enviados a esta lista. Déjalo vacío para "
+"usar los valores predeterminados."
+
+msgid "Or paste CSV rows"
+msgstr "O pega filas CSV"
+
+msgid "Or paste Markdown"
+msgstr "O pega Markdown"
+
+msgid "Overview"
+msgstr "Resumen"
+
+msgid "Page Builder"
+msgstr "Editor visual"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Pause sending"
+msgstr "Pausar envío"
+
+msgid "Pending"
+msgstr "Pendiente"
+
+msgid "Please enter a valid email address and try again."
+msgstr "Introduce una dirección de correo válida e inténtalo de nuevo."
+
+msgid "Please enter a valid email address."
+msgstr "Introduce una dirección de correo válida."
+
+msgid "Please enter a valid test email address."
+msgstr "Introduce una dirección de correo de prueba válida."
+
+msgid "Please upload a CSV file or paste CSV rows."
+msgstr "Sube un archivo CSV o pega filas CSV."
+
+msgid "Preview & Send"
+msgstr "Vista previa y envío"
+
+msgid "Private"
+msgstr "Privada"
+
+msgid "Public"
+msgstr "Pública"
+
+msgid "Public (shown on signup forms and preference center)"
+msgstr "Pública (visible en formularios de suscripción y centro de preferencias)"
+
+msgid "Public archive"
+msgstr "Archivo público"
+
+msgid "Queued / Failed"
+msgstr "En cola / Fallidos"
+
+#, python-brace-format
+msgid "Queued newsletter delivery for {count} subscriber(s)."
+msgstr "Se encoló el envío del boletín para {count} suscriptor(es)."
+
+msgid "Quote"
+msgstr "Cita"
+
+msgid "RSS"
+msgstr "RSS"
+
+#, python-brace-format
+msgid "Re-queued {count} failed delivery(ies)."
+msgstr "Se reencolaron {count} entrega(s) fallida(s)."
+
+msgid "Read issue"
+msgstr "Leer edición"
+
+msgid ""
+"Ready to send? Review the email preview below, send yourself a test email"
+" to check how it looks, then click Send now when you're ready."
+msgstr ""
+"¿Listo para enviar? Revisa la vista previa abajo, envíate un correo de "
+"prueba para comprobar cómo se ve y haz clic en Enviar ahora cuando estés "
+"listo."
+
+msgid "Recent email activity"
+msgstr "Actividad reciente de correos"
+
+msgid "Recent issues"
+msgstr "Ediciones recientes"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Remove selected"
+msgstr "Eliminar seleccionados"
+
+msgid "Remove selected from list"
+msgstr "Quitar seleccionados de la lista"
+
+msgid "Remove subscriber"
+msgstr "Eliminar suscriptor"
+
+#, python-brace-format
+msgid "Remove {email} from your subscriber list?"
+msgstr "¿Eliminar a {email} de tu lista de suscriptores?"
+
+#, python-brace-format
+msgid "Removed {count} subscriber(s) from list."
+msgstr "Se quitaron {count} suscriptor(es) de la lista."
+
+#, python-brace-format
+msgid "Removed {count} subscriber(s)."
+msgstr "Se eliminaron {count} suscriptor(es)."
+
+msgid "Reply-To email"
+msgstr "Correo de respuesta (Reply-To)"
+
+msgid "Request body must be a JSON object."
+msgstr "El cuerpo de la solicitud debe ser un objeto JSON."
+
+msgid "Request body must be valid JSON."
+msgstr "El cuerpo de la solicitud debe ser JSON válido."
+
+msgid "Resume sending"
+msgstr "Reanudar envío"
+
+#, python-brace-format
+msgid "Retry failed ({count})"
+msgstr "Reintentar fallidos ({count})"
+
+#, python-brace-format
+msgid "Reusable templates ({count})"
+msgstr "Plantillas reutilizables ({count})"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Save & Preview"
+msgstr "Guardar y previsualizar"
+
+msgid "Save as a reusable template"
+msgstr "Guardar como plantilla reutilizable"
+
+msgid "Save as template"
+msgstr "Guardar como plantilla"
+
+msgid "Save preferences"
+msgstr "Guardar preferencias"
+
+msgid "Saved as a reusable template."
+msgstr "Guardado como plantilla reutilizable."
+
+msgid "Saved."
+msgstr "Guardado."
+
+msgid "Schedule cancelled. Issue is now a draft."
+msgstr "Programación cancelada. La edición vuelve a ser borrador."
+
+msgid "Schedule send"
+msgstr "Programar envío"
+
+msgid "Scheduled for"
+msgstr "Programado para"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Search email, name, or source"
+msgstr "Buscar correo, nombre u origen"
+
+msgid "Select at least one subscriber first."
+msgstr "Selecciona al menos un suscriptor primero."
+
+#, python-brace-format
+msgid "Select {email}"
+msgstr "Seleccionar {email}"
+
+#, python-brace-format
+msgid "Send '{subject}' to {count} confirmed subscriber(s)?"
+msgstr "¿Enviar '{subject}' a {count} suscriptor(es) confirmado(s)?"
+
+msgid "Send a test email"
+msgstr "Enviar un correo de prueba"
+
+msgid "Send newsletter issue"
+msgstr "Enviar edición del boletín"
+
+msgid "Send now"
+msgstr "Enviar ahora"
+
+msgid "Send test"
+msgstr "Enviar prueba"
+
+msgid ""
+"Sending is paused. Click Resume sending above to continue delivering "
+"remaining emails."
+msgstr ""
+"El envío está en pausa. Haz clic en Reanudar envío arriba para continuar "
+"con los correos pendientes."
+
+msgid "Sending paused."
+msgstr "Envío en pausa."
+
+msgid "Sending resumed."
+msgstr "Envío reanudado."
+
+msgid "Sending speed"
+msgstr "Velocidad de envío"
+
+msgid "Sent"
+msgstr "Enviado"
+
+msgid "Sent issues"
+msgstr "Ediciones enviadas"
+
+msgid "Sent issues cannot be edited."
+msgstr "Las ediciones enviadas no se pueden editar."
+
+msgid "Short ID"
+msgstr "ID corto"
+
+msgid "Short ID is required."
+msgstr "El ID corto es obligatorio."
+
+msgid "Short summary readers see next to the subject line"
+msgstr "Resumen breve que ven los lectores junto al asunto"
+
+msgid "Show in public web archive after sending"
+msgstr "Mostrar en el archivo web público tras enviar"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+msgid "Signup source"
+msgstr "Origen de suscripción"
+
+msgid "Source"
+msgstr "Origen"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Stay signed in"
+msgstr "Mantener sesión iniciada"
+
+msgid "Subject"
+msgstr "Asunto"
+
+msgid "Subject is required."
+msgstr "El asunto es obligatorio."
+
+msgid "Subject line"
+msgstr "Asunto del correo"
+
+msgid "Subscribe"
+msgstr "Suscribirse"
+
+msgid "Subscribe for future issues"
+msgstr "Suscríbete para futuras ediciones"
+
+msgid "Subscribe to the newsletter"
+msgstr "Suscríbete al boletín"
+
+#, python-brace-format
+msgid "Subscribe to {site}"
+msgstr "Suscríbete a {site}"
+
+msgid "Subscriber not found."
+msgstr "Suscriptor no encontrado."
+
+msgid "Subscriber removed."
+msgstr "Suscriptor eliminado."
+
+msgid "Subscriber updated."
+msgstr "Suscriptor actualizado."
+
+msgid "Subscribers"
+msgstr "Suscriptores"
+
+msgid ""
+"Supports plain text, formatting buttons above, and personalization tags "
+"like {{ name | default(\"there\") }}."
+msgstr ""
+"Admite texto plano, los botones de formato de arriba y etiquetas de "
+"personalización como {{ name | default(\"there\") }}."
+
+#, python-brace-format
+msgid "Suppressed ({status})"
+msgstr "Suprimido ({status})"
+
+msgid "Tag"
+msgstr "Etiqueta"
+
+msgid "Tag name"
+msgstr "Nombre de etiqueta"
+
+msgid "Tag name (if tagging)"
+msgstr "Nombre de etiqueta (si etiquetas)"
+
+#, python-brace-format
+msgid "Tagged {count} subscriber(s)."
+msgstr "Se etiquetaron {count} suscriptor(es)."
+
+#, python-brace-format
+msgid "Tagged: {tag}"
+msgstr "Etiquetados: {tag}"
+
+msgid "Tags"
+msgstr "Etiquetas"
+
+msgid "Target list"
+msgstr "Lista destino"
+
+msgid "Template"
+msgstr "Plantilla"
+
+#, python-brace-format
+msgid "Test email sent to {email}."
+msgstr "Correo de prueba enviado a {email}."
+
+#, python-brace-format
+msgid ""
+"Thanks for signing up to {site}.\n"
+"\n"
+"Confirm your subscription here:\n"
+"{link}\n"
+"\n"
+"If you did not request this, you can safely ignore this email."
+msgstr ""
+"Gracias por suscribirte a {site}.\n"
+"\n"
+"Confirma tu suscripción aquí:\n"
+"{link}\n"
+"\n"
+"Si no solicitaste esto, puedes ignorar este correo."
+
+msgid "Thanks for signing up. Click the link below to confirm your email address:"
+msgstr ""
+"Gracias por suscribirte. Haz clic en el siguiente enlace para confirmar "
+"tu correo:"
+
+msgid "Thanks for subscribing. You'll receive future updates in your inbox."
+msgstr "Gracias por suscribirte. Recibirás futuras novedades en tu correo."
+
+msgid "These credentials don't match an account."
+msgstr "Estas credenciales no coinciden con ninguna cuenta."
+
+msgid "This address is skipped automatically on future sends."
+msgstr "Esta dirección se omite automáticamente en futuros envíos."
+
+msgid "This issue is designed visually with drag-and-drop blocks."
+msgstr "Esta edición está diseñada visualmente con bloques arrastrables."
+
+msgid "This link no longer works"
+msgstr "Este enlace ya no funciona"
+
+msgid "Top clicked links"
+msgstr "Enlaces con más clics"
+
+msgid "Topics & lists"
+msgstr "Temas y listas"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Unsubscribe"
+msgstr "Cancelar suscripción"
+
+msgid "Unsubscribe from all"
+msgstr "Cancelar suscripción de todo"
+
+msgid "Unsubscribe from newsletter"
+msgstr "Cancelar suscripción al boletín"
+
+msgid "Unsubscribe selected"
+msgstr "Cancelar suscripción de seleccionados"
+
+msgid "Unsubscribed"
+msgstr "Dado de baja"
+
+#, python-brace-format
+msgid "Unsubscribed {count} subscriber(s)."
+msgstr "Se dio de baja a {count} suscriptor(es)."
+
+msgid ""
+"Upload a .md document or paste formatted text below. Optional header "
+"lines at the top (such as subject or preview_text) are detected "
+"automatically."
+msgstr ""
+"Sube un documento .md o pega texto con formato abajo. Las líneas "
+"opcionales de cabecera (como subject o preview_text) se detectan "
+"automáticamente."
+
+msgid ""
+"Upload a spreadsheet saved as CSV (from Excel or Google Sheets). Only an "
+"email column is required; name, status, lists, tags, and source are "
+"optional."
+msgstr ""
+"Sube una hoja de cálculo guardada como CSV (de Excel o Google Sheets). "
+"Solo la columna email es obligatoria; name, status, lists, tags y source "
+"son opcionales."
+
+msgid "Upload image"
+msgstr "Subir imagen"
+
+msgid "Uploaded image is empty."
+msgstr "La imagen subida está vacía."
+
+msgid "Use template"
+msgstr "Usar plantilla"
+
+msgid "Used in the public web address after sending."
+msgstr "Se usa en la dirección web pública tras enviar."
+
+msgid "Used in web links and signup forms."
+msgstr "Se usa en enlaces web y formularios de suscripción."
+
+msgid "View"
+msgstr "Ver"
+
+msgid "View in archive"
+msgstr "Ver en el archivo"
+
+msgid "Visibility"
+msgstr "Visibilidad"
+
+msgid "Visual Page Builder"
+msgstr "Editor visual"
+
+msgid "Visual block authoring requires PagesPackage."
+msgstr "La edición visual con bloques requiere PagesPackage."
+
+msgid "Web archive and template"
+msgstr "Archivo web y plantilla"
+
+msgid "Web link name"
+msgstr "Nombre del enlace web"
+
+msgid "Welcome email message"
+msgstr "Mensaje del correo de bienvenida"
+
+msgid "Welcome email subject"
+msgstr "Asunto del correo de bienvenida"
+
+msgid "Welcome to our newsletter!"
+msgstr "¡Bienvenido a nuestro boletín!"
+
+msgid "Who should receive this?"
+msgstr "¿Quién debe recibir esto?"
+
+msgid "Write your first issue"
+msgstr "Escribe tu primera edición"
+
+msgid ""
+"Write your newsletter here, or click Open Visual Page Builder above to "
+"design visually..."
+msgstr ""
+"Escribe tu boletín aquí o haz clic en Abrir editor visual arriba para "
+"diseñar visualmente..."
+
+msgid "Written text"
+msgstr "Texto escrito"
+
+msgid "Written text (Markdown)"
+msgstr "Texto escrito (Markdown)"
+
+msgid "You will no longer receive newsletter emails from us."
+msgstr "Ya no recibirás correos de nuestro boletín."
+
+msgid "You're subscribed"
+msgstr "Ya estás suscrito"
+
+msgid "You've been unsubscribed"
+msgstr "Tu suscripción ha sido cancelada"
+
+msgid "Your email address has been confirmed."
+msgstr "Tu dirección de correo ha sido confirmada."
+
+msgid "Your preferences have been saved."
+msgstr "Tus preferencias se han guardado."
+
+#, python-brace-format
+msgid "[Test] {subject}"
+msgstr "[Prueba] {subject}"
+
+msgid "alice@example.com"
+msgstr "alicia@ejemplo.com"
+
+msgid "clicks"
+msgstr "clics"
+
+msgid "comma-separated"
+msgstr "separadas por comas"
+
+msgid "default"
+msgstr "predeterminada"
+
+msgid "e.g. Spring Product Update"
+msgstr "p. ej. Novedades de primavera"
+
+msgid "e.g. homepage, blog, csv_import"
+msgstr "p. ej. portada, blog, csv_import"
+
+msgid "filled in automatically from name"
+msgstr "se completa automáticamente desde el nombre"
+
+msgid "opens"
+msgstr "aperturas"
+
+msgid "optional"
+msgstr "opcional"
+
+msgid "paced automatically to stay within your email provider's limits."
+msgstr ""
+"regulada automáticamente para respetar los límites de tu proveedor de "
+"correo."
+
+msgid "sent"
+msgstr "enviados"
+
+msgid "vip, customer, beta"
+msgstr "vip, cliente, beta"
+
+msgid "you@example.com"
+msgstr "tu@ejemplo.com"
+
+msgid "you@example.com (optional)"
+msgstr "tu@ejemplo.com (opcional)"
+
+#, python-brace-format
+msgid "{count} confirmed subscribers"
+msgstr "{count} suscriptores confirmados"
+
+#, python-brace-format
+msgid "{count} lists"
+msgstr "{count} listas"
+
+#, python-brace-format
+msgid "{count} shown"
+msgstr "{count} mostrados"
+
+#, python-brace-format
+msgid "{email} is subscribed."
+msgstr "{email} está suscrito."
+

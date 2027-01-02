@@ -25,10 +25,15 @@ class NewsletterList(orm.Timestamps, Base):
     is_default: Mapped[bool] = mapped_column(default=False)
     is_public: Mapped[bool] = mapped_column(default=True)
     sort_order: Mapped[int] = mapped_column(default=0)
+    from_name: Mapped[str] = mapped_column(default="")
+    from_email: Mapped[str] = mapped_column(default="")
+    reply_to: Mapped[str] = mapped_column(default="")
+    welcome_subject: Mapped[str] = mapped_column(default="")
+    welcome_markdown: Mapped[str] = mapped_column(default="")
 
 
 class Subscriber(orm.Timestamps, Base):
-    """A newsletter subscriber with double opt-in and one-click unsubscribe state."""
+    """A newsletter subscriber with double opt-in, tags, source, and suppression state."""
 
     __tablename__ = "newsletter_subscribers"
 
@@ -39,11 +44,21 @@ class Subscriber(orm.Timestamps, Base):
     token_hash: Mapped[str] = mapped_column(default="")
     confirmed_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
     unsubscribed_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
+    suppressed_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
+    suppression_reason: Mapped[str] = mapped_column(default="")
+    tags: Mapped[list[str]] = mapped_column(orm.Json, default_factory=list)
+    source: Mapped[str] = mapped_column(default="")
+    custom_fields: Mapped[dict[str, str]] = mapped_column(orm.Json, default_factory=dict)
 
     @property
     def is_confirmed(self) -> bool:
         """Return whether this subscriber should receive newsletter issues."""
         return self.status == "confirmed"
+
+    @property
+    def is_suppressed(self) -> bool:
+        """Return whether this subscriber is suppressed due to a bounce or complaint."""
+        return self.status in ("bounced", "complained")
 
 
 class ListMembership(orm.Timestamps, Base):
@@ -69,10 +84,13 @@ class NewsletterIssue(orm.Timestamps, Base):
     body_markdown: Mapped[str] = mapped_column(default="")
     blocks: Mapped[list[dict[str, Any]]] = mapped_column(orm.Json, default_factory=list)
     list_id: Mapped[int | None] = mapped_column(default=None)
+    segment_filter: Mapped[str] = mapped_column(default="all")
     locale: Mapped[str] = mapped_column(default="en")
     is_public: Mapped[bool] = mapped_column(default=True)
+    is_template: Mapped[bool] = mapped_column(default=False)
     status: Mapped[str] = mapped_column(default="draft")
     scheduled_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
+    paused_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
     sent_at: Mapped[datetime | None] = mapped_column(orm.UtcDateTime, default=None)
     recipient_count: Mapped[int] = mapped_column(default=0)
     sent_count: Mapped[int] = mapped_column(default=0)
