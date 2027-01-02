@@ -55,7 +55,7 @@ def test_root_package_does_not_eagerly_import_submodules() -> None:
 
 def test_module_import_boundaries() -> None:
     violations: list[str] = []
-    for mod in (*MODULES, SHARED):
+    for mod in (*MODULES, SHARED, "_docs"):
         allowed = ALLOWED_CROSS_IMPORTS.get(mod, set())
         mod_dir = SRC_ROOT / mod
         for py_file in sorted(mod_dir.rglob("*.py")):

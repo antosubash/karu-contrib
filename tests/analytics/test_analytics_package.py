@@ -66,6 +66,33 @@ async def test_fail_closed_outside_local_when_can_view_is_none() -> None:
         (await client.get("/analytics")).assert_forbidden()
 
 
+async def test_can_view_requires_authentication_and_authorization() -> None:
+    from dataclasses import dataclass
+
+    @dataclass
+    class _User:
+        id: int
+        is_admin: bool
+
+        def auth_id(self) -> int:
+            return self.id
+
+    async with (
+        TestClient(
+            Options(
+                packages=(AnalyticsPackage(can_view=lambda user: getattr(user, "is_admin", False)),)
+            ),
+            env={"APP_ENV": "production"},
+        ) as client,
+        client.refresh_database(),
+    ):
+        (await client.get("/analytics")).assert_status(401)
+        client.acting_as(_User(id=1, is_admin=False))
+        (await client.get("/analytics")).assert_forbidden()
+        client.acting_as(_User(id=2, is_admin=True))
+        (await client.get("/analytics")).assert_ok()
+
+
 async def test_two_apps_remain_isolated() -> None:
     def make_options(label: str) -> Options:
         def web_routes(router: Router) -> None:
