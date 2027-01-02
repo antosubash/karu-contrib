@@ -84,12 +84,12 @@ ModelSpec(
 `stage_artifact` is an `async def` coroutine that returns a **synchronous** context manager (`StagedArtifact`) backed by a private `0o700` temp directory and `0o600` file, automatically cleaned up on exit:
 
 ```python
-from karu import storage
+import karu
 from karu_contrib.ml import stage_artifact
 
 
 async def load_onnx_model() -> Any:
-    disk = storage.disk("models")
+    disk = karu.require_app().storage.disk("models")
     with await stage_artifact(
         disk,
         "classifier/v1/model.onnx",
@@ -101,7 +101,13 @@ async def load_onnx_model() -> Any:
         return ort.InferenceSession(str(staged.path))
 ```
 
-Note the syntax: `with await stage_artifact(...) as staged:` (not `async with`).
+Note the syntax: `with await stage_artifact(...) as staged:` (not `async with`). Inside an active app scope, `karu.require_app().storage.disk("models")` (or `karu.storage.disk("models")` via the storage facade) resolves the configured disk.
+
+`StagedArtifact` exposes:
+
+- `staged.path` (`Path`) — path to the verified `0o600` staged file (also implements `os.PathLike`).
+- `staged.sha256` (`str`) — verified lowercase 64-character hex SHA-256 digest of the staged bytes.
+- `staged.size` (`int`) — exact size of the staged file in bytes.
 
 ## Model & Readiness Statuses
 
